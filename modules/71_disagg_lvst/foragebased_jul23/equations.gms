@@ -38,10 +38,16 @@ q71_feed_balanceflow_nlp(j2)$(s71_lp_fix=0) ..
 
 *' @stop
 
-* If fixed to linear behaviour (`s71_lp_fix=1`) the balance flow for pasture and fodder production (`kforage`)
-* can be freely distributed among all cells beloning to a region.
+* If fixed to linear behaviour (`s71_lp_fix=1`) the cellular balance flow is proportional to the cell's ruminant
+* production, at the regional balance flow per unit of production of the previous time step (`p71_bf_rate`).
 
-q71_feed_balanceflow_lp(i2)$(s71_lp_fix=1) ..
+q71_feed_balanceflow_lp(j2)$(s71_lp_fix=1 AND sum(cell(i2,j2), p71_prev_prod(i2)) = 1) ..
+             sum(kforage, v71_feed_balanceflow(j2,kforage)) =e=
+             sum((cell(i2,j2),kli_rum), vm_prod(j2,kli_rum) * p71_bf_rate(i2,kli_rum));
+
+* In regions without previous production (see `p71_prev_prod`), only the regional sum is constrained.
+
+q71_feed_balanceflow_lp_reg(i2)$(s71_lp_fix=1 AND p71_prev_prod(i2)=0) ..
             sum((cell(i2,j2),kforage), v71_feed_balanceflow(j2,kforage)) =e=
             sum((ct,kli_rum,kforage), vm_feed_balanceflow(i2,kli_rum,kforage));
 

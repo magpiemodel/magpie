@@ -5,11 +5,11 @@
 *** |  MAgPIE License Exception, version 1.0 (see LICENSE file).
 *** |  Contact: magpie@pik-potsdam.de
 
-*secdforest age class calculation
-pc35_secdforest(j,ac) = v35_secdforest.l(j,ac);
+*secdforest age class calculation (max: LP solves can return levels slightly below zero)
+pc35_secdforest(j,ac) = max(v35_secdforest.l(j,ac), 0);
 
 *other land age class calculation
-pc35_land_other(j,othertype35,ac) = vm_land_other.l(j,othertype35,ac);
+pc35_land_other(j,othertype35,ac) = max(vm_land_other.l(j,othertype35,ac), 0);
 
 * Set the forest establishment bound for the next time step
 pm_max_forest_est(t+1,j) = f35_pot_forest_area(t+1,j) - sum(land_forest, vm_land.l(j,land_forest));

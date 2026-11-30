@@ -6,7 +6,8 @@
 *** |  Contact: magpie@pik-potsdam.de
 *' @code
 *' Exchange land information after optimization
-pc32_land(j,type32,ac) = v32_land.l(j,type32,ac);
+* max: LP solves can return levels slightly below zero
+pc32_land(j,type32,ac) = max(v32_land.l(j,type32,ac), 0);
 *' @stop
 
 *#################### R SECTION START (OUTPUT DEFINITIONS) #####################

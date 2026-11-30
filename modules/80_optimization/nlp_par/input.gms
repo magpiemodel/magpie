@@ -10,4 +10,5 @@ scalars
     s80_optfile         switch to use specfied solver settings (1)          / 1 /
     s80_secondsolve     second solve statement (binary)                     / 0 /
     s80_toloptimal      value for CONOPT4 Tol_Optimality                        / 1e-08 /
+    s80_linear          fix nonlinear terms and solve as LP with CPLEX (binary) / 0 /
 ;

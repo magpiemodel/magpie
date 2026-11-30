@@ -14,6 +14,7 @@
 *' If the optimization returns an infeasible solution the solve is repeated,
 *' either until a feasible solution is found or the maximum number of iterations
 *' as defined in `s80_maxiter` is reached.
+*' With `s80_linear = 1` the nonlinear terms are fixed (`nl_fix`) and each region is solved as LP with CPLEX.
 
 *####################### R SECTION START (PHASES) ##############################
 $Ifi "%phase%" == "declarations" $include "./modules/80_optimization/nlp_par/declarations.gms"
