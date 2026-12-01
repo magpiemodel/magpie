@@ -7,4 +7,8 @@
 
 * ### nl_fix ###
 
+p13_tau_core_lo(h,tautype) = v13_tau_core.lo(h,tautype);
 v13_tau_core.fx(h,tautype) = max(v13_tau_core.lo(h,tautype), min(v13_tau_core.up(h,tautype), v13_tau_core.l(h,tautype)));
+* vm_tau.l from the fixed v13_tau_core, as in q13_tau; used by 14 nl_fix
+v13_tau_consv.l(h,tautype) = max(v13_tau_consv.lo(h,tautype), min(v13_tau_consv.up(h,tautype), p13_croparea_consv_tau_factor(h) * v13_tau_core.l(h,tautype)));
+vm_tau.l(j,tautype) = sum((ct,cell(i,j),supreg(h,i)), (1-p13_cropland_consv_shr(ct,j)) * v13_tau_core.l(h,tautype) + p13_cropland_consv_shr(ct,j) * v13_tau_consv.l(h,tautype));

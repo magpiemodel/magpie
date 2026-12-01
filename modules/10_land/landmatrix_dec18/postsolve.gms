@@ -5,8 +5,8 @@
 *** |  MAgPIE License Exception, version 1.0 (see LICENSE file).
 *** |  Contact: magpie@pik-potsdam.de
 
-*** Land Patterns are transferred to next timestep
-pcm_land(j,land) = vm_land.l(j,land);
+*** Land Patterns are transferred to next timestep (max: LP solves can return levels slightly below zero)
+pcm_land(j,land) = max(vm_land.l(j,land), 0);
 
 *#################### R SECTION START (OUTPUT DEFINITIONS) #####################
  ov_landdiff(t,"marginal")                           = vm_landdiff.m;

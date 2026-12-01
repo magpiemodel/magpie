@@ -28,6 +28,7 @@ parameters
  pc13_tau(h, tautype)                 Tau for conventional cropland  of the previous time step (1)
  pc13_tau_consv(h, tautype)           Tau for cropland within conservation priority areas of the previous time step (1)
  pc13_tcguess(h, tautype)             Guess for annual tc rates in the next time step (1)
+ p13_tau_core_lo(h, tautype)          Lower bound of v13_tau_core before nl_fix (1)
  i13_tc_factor(t)                     Regression factor (USD17MER per ha)
  i13_tc_exponent(t)                   Regression exponent (1)
  p13_cropland_consv_shr(t,j)          Share of cropland within conservation priority areas(1)
