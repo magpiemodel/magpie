@@ -10,7 +10,7 @@ parameters
  pc58_manLand(j,manPeat58)           Managed land area (mio. ha)
  p58_scalingFactorExp(t,j)           Scaling factor for peatland expansion (1)
  p58_scalingFactorRed(t,j,manPeat58) Scaling factor for peatland reduction (1)
- p58_mapping_cell_climate(j,clcl58)  Mapping between cells and climate regions (binary)
+ p58_mapping_cell_climate(j,clcl58)  Share of climate regions per cluster (1)
  i58_cost_rewet_recur(t)             Recurring costs for rewetted peatland (USD17MER per ha)
  i58_cost_drain_recur(t)             Recurring costs for drained and managed peatlands (USD17MER per ha)
  i58_cost_onetime(t,cost58)          One-time costs for peatland rewetting and drainage (USD17MER per ha)
