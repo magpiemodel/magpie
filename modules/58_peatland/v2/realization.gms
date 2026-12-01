@@ -23,6 +23,8 @@
 *'   * Degraded peatland area (crop, past, forestry and unused) depends on managed land. 
 *'   * Area for peat extraction (peatExtract) is fixed. 
 *'   * Rewetted and intact peatland have the same GHG emission factors, which avoids that intact is converted to rewetted peatland area.
+*'   * Drained unused peatland keeps the GHG emission factors of its former land use.
+*'   * Drained peatland on managed land becomes drained unused peatland where it exceeds that land, or where that land is below `s58_min_manland`.
 *'
 *' @stop
 

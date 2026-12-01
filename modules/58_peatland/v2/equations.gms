@@ -55,6 +55,18 @@
   v58_peatlandTargetRed(j2,manPeat58) =l=
     v58_manLandRed(j2,manPeat58) * (1 - sum(ct, p58_scalingFactorRed(ct,j2,manPeat58)));
 
+*' Drained unused peatland is tracked by its former land use.
+
+ q58_peatlandUnused(j2) ..
+  sum(manPeat58, v58_peatlandUnused(j2,manPeat58)) =e= v58_peatland(j2,"unused");
+
+*' Unused peatland of a former land use can only grow by the peatland released from that use.
+
+ q58_peatlandUnusedRelease(j2,manPeat58)$(sum(ct, m_year(ct)) > s58_fix_peatland) ..
+  v58_peatlandUnused(j2,manPeat58) =l= pc58_peatlandUnused(j2,manPeat58)
+    + v58_manLandRed(j2,manPeat58) * sum(ct, p58_scalingFactorRed(ct,j2,manPeat58))
+    + v58_peatlandTargetRed(j2,manPeat58);
+
 *' Annual limit for peatland rewetting based on `s58_annual_rewetting_limit`.
 
  q58_peatlandReductionLimit(j2)$(sum(ct, m_year(ct)) > s58_fix_peatland) ..
@@ -85,11 +97,12 @@
   sum(map_cost58(intact58,cost58), v58_peatlandChange(j2,intact58)) * sum(ct, i58_cost_onetime(ct,cost58))
   * sum((cell(i2,j2),ct),pm_interest(ct,i2)/(1+pm_interest(ct,i2)));
 
-*' Detailed peatland GHG emissions
+*' Detailed peatland GHG emissions; drained unused peatland uses the emission factors of its former land use (IPCC: land converted to other land).
 
  q58_peatland_emis_detail(j2,land58,emis58) ..
   v58_peatland_emis(j2,land58,emis58) =e=
-  v58_peatland(j2,land58) * p58_peatland_ef(j2,land58,emis58);
+  v58_peatland(j2,land58)$(not sameas(land58,"unused")) * p58_peatland_ef(j2,land58,emis58)
+  + sum(manPeat58, v58_peatlandUnused(j2,manPeat58) * p58_peatland_ef(j2,manPeat58,emis58))$sameas(land58,"unused");
 
 *' Aggregation of detailed peatland GHG emissions for interface `vm_emissions_reg`
 

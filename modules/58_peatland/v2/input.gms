@@ -24,6 +24,7 @@ scalars
   s58_intact_prot_exo_noselect   Switch for exogenous protection of intact peatland for all other countries (1) / 0 /
   s58_annual_rewetting_limit     Share of drained peatland that can be rewetted per year (1) / 0.02 /
   s58_ef_tiemeyer                Switch for Tiemeyer et al. 2020 emission factors in ef_countries58 (1) / 0 /
+  s58_min_manland                Threshold for near-empty managed land whose drained peatland becomes unused (mio. ha) / 1e-4 /
 ;
 
 sets

@@ -8,6 +8,8 @@
 parameters
  pc58_peatland(j,land58)             Peatland area (mio. ha)
  pc58_manLand(j,manPeat58)           Managed land area (mio. ha)
+ pc58_peatlandUnused(j,manPeat58)    Drained unused peatland by former land use (mio. ha)
+ p58_peatlandToUnused(j,manPeat58)   Managed peatland moved to unused in presolve (mio. ha)
  p58_scalingFactorExp(t,j)           Scaling factor for peatland expansion (1)
  p58_scalingFactorRed(t,j,manPeat58) Scaling factor for peatland reduction (1)
  p58_mapping_cell_climate(j,clcl58)  Share of climate regions per cluster (1)
@@ -35,6 +37,8 @@ equations
  q58_peatlandMan(j,manPeat58)      Change of managed peatland area (mio. ha)
  q58_peatlandMan2(j,manPeat58)        Constraint for managed peatland area (mio. ha)
  q58_peatlandTargetRed(j,manPeat58)   Upper limit for targeted peatland reduction (mio. ha)
+ q58_peatlandUnused(j)                Sum of drained unused peatland over former land uses (mio. ha)
+ q58_peatlandUnusedRelease(j,manPeat58) Upper limit for unused peatland by former land use (mio. ha)
  q58_rewetting_exo(j,manPeat58)       Constraint for exogenous peatland rewetting (mio. ha)
  q58_peatland_cost(j)                 One-time and recurring cost of peatland conversion and management (mio. USD17MER per yr)
  q58_peatland_cost_annuity(j,cost58)  Annuity costs for peatland conversion in the current timestep (mio. USD17MER per yr)
@@ -55,6 +59,7 @@ positive variables
  v58_manLandExp(j,manPeat58)       Managed land area expansion (mio. ha)
  v58_manLandRed(j,manPeat58)       Managed land area reduction (mio. ha)
  v58_peatlandTargetRed(j,manPeat58) Targeted reduction of drained managed peatland (mio. ha)
+ v58_peatlandUnused(j,manPeat58)  Drained unused peatland by former land use (mio. ha)
  v58_peatland_cost_annuity(j,cost58) Annuity costs for peatland conversion in the current timestep (mio. USD17MER per yr)
 ;
 
@@ -68,6 +73,7 @@ parameters
  ov58_manLandExp(t,j,manPeat58,type)               Managed land area expansion (mio. ha)
  ov58_manLandRed(t,j,manPeat58,type)               Managed land area reduction (mio. ha)
  ov58_peatlandTargetRed(t,j,manPeat58,type)        Targeted reduction of drained managed peatland (mio. ha)
+ ov58_peatlandUnused(t,j,manPeat58,type)           Drained unused peatland by former land use (mio. ha)
  ov58_peatland_cost_annuity(t,j,cost58,type)       Annuity costs for peatland conversion in the current timestep (mio. USD17MER per yr)
  oq58_peatland(t,j,type)                           Constraint for total peatland area (mio. ha)
  oq58_peatlandChange(t,j,land58,type)              Peatland area change (mio. ha)
@@ -77,6 +83,8 @@ parameters
  oq58_peatlandMan(t,j,manPeat58,type)              Change of managed peatland area (mio. ha)
  oq58_peatlandMan2(t,j,manPeat58,type)             Constraint for managed peatland area (mio. ha)
  oq58_peatlandTargetRed(t,j,manPeat58,type)        Upper limit for targeted peatland reduction (mio. ha)
+ oq58_peatlandUnused(t,j,type)                     Sum of drained unused peatland over former land uses (mio. ha)
+ oq58_peatlandUnusedRelease(t,j,manPeat58,type)    Upper limit for unused peatland by former land use (mio. ha)
  oq58_rewetting_exo(t,j,manPeat58,type)            Constraint for exogenous peatland rewetting (mio. ha)
  oq58_peatland_cost(t,j,type)                      One-time and recurring cost of peatland conversion and management (mio. USD17MER per yr)
  oq58_peatland_cost_annuity(t,j,cost58,type)       Annuity costs for peatland conversion in the current timestep (mio. USD17MER per yr)
