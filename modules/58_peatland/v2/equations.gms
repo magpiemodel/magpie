@@ -83,8 +83,7 @@
 
  q58_peatland_emis_detail(j2,land58,emis58) ..
   v58_peatland_emis(j2,land58,emis58) =e=
-  sum(clcl58, v58_peatland(j2,land58) *
-  p58_mapping_cell_climate(j2,clcl58) * f58_ipcc_wetland_ef(clcl58,land58,emis58));
+  v58_peatland(j2,land58) * p58_peatland_ef(j2,land58,emis58);
 
 *' Aggregation of detailed peatland GHG emissions for interface `vm_emissions_reg`
 

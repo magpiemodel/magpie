@@ -44,6 +44,9 @@ sets
   
   clcl58 simple climate classes
   / tropical, temperate, boreal /
+
+  ef_source58 Sources of peatland emission factors
+  / ipcc, tiemeyer /
            
   clcl_mapping(clcl,clcl58) Mapping between detailed and simple climate classes
 * IPCC climate domains: temperate 4 to 8 months above 10 degC, boreal at most 3

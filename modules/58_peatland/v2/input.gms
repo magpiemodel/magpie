@@ -23,6 +23,14 @@ scalars
   s58_intact_prot_exo            Switch for exogenous protection of intact peatland for selected countries (1) / 0 /
   s58_intact_prot_exo_noselect   Switch for exogenous protection of intact peatland for all other countries (1) / 0 /
   s58_annual_rewetting_limit     Share of drained peatland that can be rewetted per year (1) / 0.02 /
+  s58_ef_tiemeyer                Switch for Tiemeyer et al. 2020 emission factors in ef_countries58 (1) / 0 /
+;
+
+sets
+  ef_countries58(iso) countries with Tiemeyer et al. 2020 emission factors if s58_ef_tiemeyer is 1
+                    / AUT,BEL,BGR,CYP,CZE,DEU,DNK,ESP,EST,FIN,
+                      FRA,GBR,GRC,HRV,HUN,IRL,ITA,LTU,LUX,LVA,
+                      MLT,NLD,POL,PRT,ROU,SVK,SVN,SWE /
 ;
 
 * Set-switch for countries affected by certain policies
@@ -70,9 +78,9 @@ $include "./modules/58_peatland/input/f58_peatland_area_iso.cs3"
 $offdelim
 ;
 
-*Wetland GHG emission factors based on IPCC Wetlands 2014 and Tiemeyer et al. 2020 
-table f58_ipcc_wetland_ef(clcl58,land58,emis58) Wetland emission factors (Tg per ha per yr)
+*Wetland GHG emission factors based on IPCC 2013 Wetlands Supplement (Tier 1) and Tiemeyer et al. 2020
+table f58_ipcc_wetland_ef(ef_source58,clcl58,land58,emis58) Wetland emission factors (t per ha per yr)
 $ondelim
-$include "./modules/58_peatland/input/f58_ipcc_wetland_ef2.cs3"
+$include "./modules/58_peatland/input/f58_ipcc_wetland_ef3.cs3"
 $offdelim
 ;

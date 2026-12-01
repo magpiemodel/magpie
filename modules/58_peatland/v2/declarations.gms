@@ -22,6 +22,8 @@ parameters
  p58_country_weight(i)               Policy country weight per region (1)
  i58_rewetting_exo(t,j)              Cellular share of drained peatland in reference period to be rewetted (1)
  i58_intact_protection_exo(j)        Cellular share of intact peatland that should be protected (1)
+ p58_ef_weight(i)                    Regional share of countries with Tiemeyer et al. 2020 emission factors (1)
+ p58_peatland_ef(j,land58,emis58)    Peatland emission factors (t per ha per yr)
 ;
 
 equations
@@ -36,14 +38,14 @@ equations
  q58_peatland_cost(j)                 One-time and recurring cost of peatland conversion and management (mio. USD17MER per yr)
  q58_peatland_cost_annuity(j,cost58)  Annuity costs for peatland conversion in the current timestep (mio. USD17MER per yr)
  q58_peatland_emis_detail(j,land58,emis58) Detailed GHG emissions from peatlands (Tg per yr)
- q58_peatland_emis(i,poll58)          GHG emissions from managed peatland (Tg per yr)
+ q58_peatland_emis(i,poll58)          GHG emissions from peatland incl. intact (Tg per yr)
  q58_peatlandReductionLimit(j)        Annual limit for peatland rewetting (mio. ha per yr)
 ;
 
 variables
  v58_peatlandChange(j,land58)       Peatland area change (mio. ha)
  vm_peatland_cost(j)                One-time and recurring cost of peatland conversion and management (mio. USD17MER per yr)
- v58_peatland_emis(j,land58,emis58) Detailed GHG peatland GHG emissions (Tg per yr)
+ v58_peatland_emis(j,land58,emis58) Detailed peatland GHG emissions (Tg per yr)
 ;
 
 positive variables
@@ -60,7 +62,7 @@ positive variables
 parameters
  ov58_peatlandChange(t,j,land58,type)              Peatland area change (mio. ha)
  ov_peatland_cost(t,j,type)                        One-time and recurring cost of peatland conversion and management (mio. USD17MER per yr)
- ov58_peatland_emis(t,j,land58,emis58,type)        Detailed GHG peatland GHG emissions (Tg per yr)
+ ov58_peatland_emis(t,j,land58,emis58,type)        Detailed peatland GHG emissions (Tg per yr)
  ov58_peatland(t,j,land58,type)                    Peatland area (mio. ha)
  ov58_manLand(t,j,manPeat58,type)                  Managed land area (mio. ha)
  ov58_manLandExp(t,j,manPeat58,type)               Managed land area expansion (mio. ha)
@@ -79,7 +81,7 @@ parameters
  oq58_peatland_cost(t,j,type)                      One-time and recurring cost of peatland conversion and management (mio. USD17MER per yr)
  oq58_peatland_cost_annuity(t,j,cost58,type)       Annuity costs for peatland conversion in the current timestep (mio. USD17MER per yr)
  oq58_peatland_emis_detail(t,j,land58,emis58,type) Detailed GHG emissions from peatlands (Tg per yr)
- oq58_peatland_emis(t,i,poll58,type)               GHG emissions from managed peatland (Tg per yr)
+ oq58_peatland_emis(t,i,poll58,type)               GHG emissions from peatland incl. intact (Tg per yr)
  oq58_peatlandReductionLimit(t,j,type)             Annual limit for peatland rewetting (mio. ha per yr)
 ;
 *##################### R SECTION END (OUTPUT DECLARATIONS) #####################
