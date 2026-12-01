@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **58_peatland** Koeppen classes Dfb, Dsb and Dwb map to the temperate and Csc to the boreal peatland emission factors, following the IPCC climate domains.
 - **58_peatland** Peatland emission factors are IPCC Tier 1 in all climate zones (new input `f58_ipcc_wetland_ef3.cs3`, IPCC default nutrient status, CH4 incl. drainage ditches); temperate factors of Tiemeyer et al. 2020 remain available via `s58_ef_tiemeyer` and `ef_countries58`.
 - **config** additional data updated to `additional_data_rev4.82.tgz` (peatland emission factors `f58_ipcc_wetland_ef3.cs3`)
+- **58_peatland** Drained peatland leaves managed land in proportion to its share of managed land, plus an optional targeted reduction of at most one hectare per hectare of reduced land (`v58_peatlandTargetRed`, tie-breaking cost `s58_target_red_cost`).
   
 ### added
 - **32_forestry** added switch `s32_ndc_aff_limit` (NPI/NDC afforestation lock on natural forest conversion in the afforesting policy regions, 0 off, 1 on) and input `npi_ndc_aff_lock_share.cs3` (share of each cluster's natural forest in policy regions with rising NPI/NDC afforestation)
@@ -29,6 +30,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **30_croparea** Removed the `simple_apr24` realization, the bioenergy tree (betr) target machinery including the `s30_betr_*` switches, and `i30_rotation_rules`.
 - **30_croparea** Removed the `detail_apr24` realization and its switch `s30_implementation`, superseded by `penalties_sep26` (`s30_implementation = 0`) and `rules_sep26` (`s30_implementation = 1`).
 - **35_natveg** removed interface `vm_natforest_reduction` and equation `q35_natforest_reduction`: their only reader was the old lock.
+- **58_peatland** balance variables `v58_balance`, `v58_balance2` and their penalty `s58_balance_penalty`, which capped the reduction of managed land.
 
 ### fixed
 - **58_peatland** CH4 factors of rewetted (and thereby intact) peatland in boreal and tropical zones were used in kg CH4-C instead of kg CH4 (25 % too low).

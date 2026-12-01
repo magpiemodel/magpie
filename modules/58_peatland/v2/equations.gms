@@ -36,18 +36,24 @@
 *' Both scaling factors are time-dynamic, i.e. the scaling factors vary depending on changes in drained peatland and managed land.
 *' The scaling factor for expansion reflects the ratio of available area for peatland drainage and managed land expansion, 
 *' based on the assumption that the expansion of drained peatland is proportional to the expansion of managed land.
-*' The scaling factor for reduction reflects the ratio of drained peatland and total peatland area, 
-*' based on the assumption that the likelihood of peatland rewetting increases with a higher share of 
-*' drained peatland over total peatland area. 
-*' Therefore, the scaling factor for peatland reduction increases with an increasing share of drained peatland 
-*' and decreases with a decreasing share of drained peatland. 
-*' In case managed land remains unchanged, also drained peatland remains unchanged. 
+*' The scaling factor for reduction is the peatland share of managed land, i.e. by default drained peatland
+*' leaves in proportion to managed land. On top, reduction of managed land can target drained peatland
+*' (`v58_peatlandTargetRed`), so that at most one hectare of peatland leaves per hectare of reduced land.
+*' In case managed land remains unchanged, also drained peatland remains unchanged.
 
  q58_peatlandMan(j2,manPeat58)$(sum(ct, m_year(ct)) > s58_fix_peatland) ..
-  v58_peatland(j2,manPeat58) =e= 
-    pc58_peatland(j2,manPeat58) 
-    + v58_manLandExp(j2,manPeat58) * sum(ct, p58_scalingFactorExp(ct,j2)) - v58_balance(j2,manPeat58)
-    - v58_manLandRed(j2,manPeat58) * sum(ct, p58_scalingFactorRed(ct,j2,manPeat58)) + v58_balance2(j2,manPeat58);
+  v58_peatland(j2,manPeat58) =e=
+    pc58_peatland(j2,manPeat58)
+    + v58_manLandExp(j2,manPeat58) * sum(ct, p58_scalingFactorExp(ct,j2))
+    - v58_manLandRed(j2,manPeat58) * sum(ct, p58_scalingFactorRed(ct,j2,manPeat58))
+    - v58_peatlandTargetRed(j2,manPeat58);
+
+*' Targeted peatland reduction is limited to the reduced managed land not covered by the proportional share,
+*' i.e. peatland released per hectare of land reduction cannot exceed one hectare.
+
+ q58_peatlandTargetRed(j2,manPeat58)$(sum(ct, m_year(ct)) > s58_fix_peatland) ..
+  v58_peatlandTargetRed(j2,manPeat58) =l=
+    v58_manLandRed(j2,manPeat58) * (1 - sum(ct, p58_scalingFactorRed(ct,j2,manPeat58)));
 
 *' Annual limit for peatland rewetting based on `s58_annual_rewetting_limit`.
 
@@ -66,13 +72,13 @@
   v58_peatland(j2,"rewetted") =g= 
   sum(drained58, p58_peatland_ref(j2,drained58)) * sum(ct, i58_rewetting_exo(ct,j2));
 
-*' Costs for peatland degradation and rewetting
+*' Costs for peatland degradation and rewetting, and the tie-breaking cost of targeted reduction
 
  q58_peatland_cost(j2) ..
   vm_peatland_cost(j2) =e= sum(cost58, v58_peatland_cost_annuity(j2,cost58))
               + v58_peatland(j2,"rewetted") * sum(ct, i58_cost_rewet_recur(ct))
               + sum(manPeat58, v58_peatland(j2,manPeat58)) * sum(ct, i58_cost_drain_recur(ct))
-              + sum(manPeat58, v58_balance(j2,manPeat58)+v58_balance2(j2,manPeat58)) * s58_balance_penalty;
+              + sum(manPeat58, v58_peatlandTargetRed(j2,manPeat58)) * s58_target_red_cost;
 
  q58_peatland_cost_annuity(j2,cost58) ..
   v58_peatland_cost_annuity(j2,cost58) =g=

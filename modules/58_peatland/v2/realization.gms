@@ -11,7 +11,7 @@
 *' [Global Peatland Map 2.0](https://globalpeatlands.org/resource-library/global-peatland-map-20) 
 *' and the [Global Peatland Database](https://greifswaldmoor.de/global-peatland-database-en.html), both for the year 2022. 
 *' Therefore, it is advised to set `s58_fix_peatland` to `2020` when using this realisation (2022 is not available as time step in MAgPIE). 
-*' Future peatland dynamics are estimated by multiplying changes in managed land with a peatland scaling factor. 
+*' Future peatland dynamics follow changes in managed land, multiplied with peatland scaling factors; reduction of managed land can in addition target drained peatland.
 *' GHG emissions from drained and rewetted peatlands as well as from peat extraction are calculated based on GHG emission factors.
 *' Peatland GHG emission factors are the Tier 1 values of @IPCC_wetland_2013 and @wilson_2016, including CH4 from drainage ditches.
 *' Optionally (`s58_ef_tiemeyer`), temperate peatland uses the factors of @tiemeyer_peatland_2020, weighted by the peatland area share of `ef_countries58` in each region.

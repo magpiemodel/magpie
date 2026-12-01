@@ -13,7 +13,7 @@ scalars
   s58_cost_drain_rewet_onetime   One-time costs for drainage of rewetted peatland (USD17MER per ha) / 0 /
   s58_rewetting_switch           Peatland rewetting on (Inf) or off (0) / Inf /
   s58_fix_peatland               Year indicating until when peatland area should be fixed (year) / 2020 /
-  s58_balance_penalty            Penalty for technical peatland balance term (USD17MER) / 1e+06 /
+  s58_target_red_cost            Cost of targeted reduction of drained managed peatland (USD17MER per ha) / 1 /
   s58_rewetting_exo              Switch for exogenous peatland rewetting for selected countries (1) / 0 /
   s58_rewetting_exo_noselect     Switch for exogenous peatland rewetting for all other countries (1) / 0 /
   s58_rewet_exo_start_year       Start year for exogenous peatland rewetting (1) / 2025 /
