@@ -34,12 +34,12 @@
 *' depending on `s58_fix_peatland`. Organic carbon stocks in peatlands are not accounted for. 
 
 *####################### R SECTION START (PHASES) ##############################
-$Ifi "%phase%" == "sets" $include "./modules/58_peatland/v2/sets.gms"
-$Ifi "%phase%" == "declarations" $include "./modules/58_peatland/v2/declarations.gms"
-$Ifi "%phase%" == "input" $include "./modules/58_peatland/v2/input.gms"
-$Ifi "%phase%" == "equations" $include "./modules/58_peatland/v2/equations.gms"
-$Ifi "%phase%" == "scaling" $include "./modules/58_peatland/v2/scaling.gms"
-$Ifi "%phase%" == "preloop" $include "./modules/58_peatland/v2/preloop.gms"
-$Ifi "%phase%" == "presolve" $include "./modules/58_peatland/v2/presolve.gms"
-$Ifi "%phase%" == "postsolve" $include "./modules/58_peatland/v2/postsolve.gms"
+$Ifi "%phase%" == "sets" $include "./modules/58_peatland/ipcc2013/sets.gms"
+$Ifi "%phase%" == "declarations" $include "./modules/58_peatland/ipcc2013/declarations.gms"
+$Ifi "%phase%" == "input" $include "./modules/58_peatland/ipcc2013/input.gms"
+$Ifi "%phase%" == "equations" $include "./modules/58_peatland/ipcc2013/equations.gms"
+$Ifi "%phase%" == "scaling" $include "./modules/58_peatland/ipcc2013/scaling.gms"
+$Ifi "%phase%" == "preloop" $include "./modules/58_peatland/ipcc2013/preloop.gms"
+$Ifi "%phase%" == "presolve" $include "./modules/58_peatland/ipcc2013/presolve.gms"
+$Ifi "%phase%" == "postsolve" $include "./modules/58_peatland/ipcc2013/postsolve.gms"
 *######################## R SECTION END (PHASES) ###############################
