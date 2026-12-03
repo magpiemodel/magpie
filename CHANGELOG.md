@@ -17,6 +17,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **38_factor_costs** `sticky_labor`: `nl_release` closes the bounds of `v38_relax_CES_lp` without resetting its level, so that LP solves report it.
 - **scripts/output/extra/highres.R** exogenous tau is taken from `ov13_tau_core` (`f13_tau_scenario` if the base run used exo tc); base runs solved as LP are accepted; optional arguments `file`, `gms`, `tag`, `qos` and `cfgSet` via `highresArgs`.
 - **scripts/npi_ndc/start_npi_ndc.R** also computes the afforestation policies per policy region and writes the lock share (`npi_ndc_aff_lock_share.cs3`, read into `p32_aff_lock_share`); the per-cluster afforestation policy table is unchanged. `scripts/downloader/inputdelete.cfg` removes the file when new input data are downloaded. `scripts/start_functions.R` recalculates the NPI/NDC tables when this file is missing.
+- **58_peatland** realization `v2` renamed to `ipcc2013`; IPCC Tier 1 emission factors in all climate zones (Tiemeyer et al. 2020 optional) and corrected Koeppen mapping.
+- **inputdata** additional data updated to `additional_data_rev4.82.tgz` (peatland emission factors `f58_ipcc_wetland_ef3.cs3`)
+- **58_peatland** drained peatland leaves managed land proportionally, plus optional targeted reduction; unused drained peatland keeps the emission factors of its former use.
   
 ### added
 - **80_optimization** `nlp_par`: switch `s80_linear` fixes the nonlinear terms (`nl_fix`) and solves each region as LP with CPLEX (default 0); requires `tc = exo`.
@@ -30,6 +33,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **30_croparea** Removed the `simple_apr24` realization, the bioenergy tree (betr) target machinery including the `s30_betr_*` switches, and `i30_rotation_rules`.
 - **30_croparea** Removed the `detail_apr24` realization and its switch `s30_implementation`, superseded by `penalties_sep26` (`s30_implementation = 0`) and `rules_sep26` (`s30_implementation = 1`).
 - **35_natveg** removed interface `vm_natforest_reduction` and equation `q35_natforest_reduction`: their only reader was the old lock.
+- **58_peatland** removed balance variables `v58_balance`, `v58_balance2` and their penalty `s58_balance_penalty`, which capped the reduction of managed land.
 
 ### fixed
 - **14_yields** `nl_fix` of `managementcalib_aug19` and `dynRegPastrTau_apr26` referred to `vm_tau` and `pcm_tau` by superregion, although both are cluster-level.
@@ -37,6 +41,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **80_optimization** `lp_nlp_apr17` did not compile, and `c80_nlp_solver` had no effect: `s80_add_cplex`, `s80_add_conopt3` and `c80_nlp_solver` are defined in `input.gms` again.
 - **13_tc** `endo_jan22` `nl_fix` computes `vm_tau.l` from the fixed tau levels, so that `nl_fix` of 14_yields uses the tau of the current time step instead of the previous one (`lp_nlp_apr17` LP infeasible from 2000).
 - **13_tc** `endo_jan22` `nl_release` restores the lower bound of `v13_tau_core` set in presolve; before, it dropped the historical bound (`s13_ignore_tau_historical = 0`).
+- **58_peatland** CH4 factors of rewetted (and thereby intact) peatland in boreal and tropical zones were used in kg CH4-C instead of kg CH4 (25 % too low).
 - **29_cropland/detail_apr24** Fixed edge-case infeasibility where the SNV-reduced cropland cap fell below the non-removable tree cover on cropland
 - **15_food** Food demand no longer jumps when the regression parameters switch from SSP2 to the scenario after `sm_fix_SSP2`. The difference between the SSP2 and the scenario parametrization in the last time step before the switch is added to the calibration and follows the fade-out of `c15_calibscen`. `pm_kcal_pc_initial` is rounded to 2 decimals like `p15_kcal_pc_calibrated`. SSP2 results are unchanged except for rounding-related changes.
 - **32_forestry** NPI/NDC afforestation lock (`q32_ndc_aff_limit`). Before, any NPI/NDC afforestation in a cluster set all natural forest reduction there to zero, so one country's afforestation froze the natural forest of every country in the cluster and also blocked timber harvest of secondary forest. Now natural forest conversion (`vm_natforest_conversion`) in such a cluster may not exceed the natural forest outside the policy regions whose afforestation rises in the time step (`p32_aff_lock_share`, new switch `s32_ndc_aff_limit`: 0 off, 1 on, default 1). Secondary forest can be harvested for timber but not cleared; primary forest can be neither. Land use changes from 2000 on (default run, World 2050: forest -79 Mha, other land +71 Mha); in 1995, with no cluster locked, the reformulation gives another optimum (prices, timber emissions). The land-conversion cost calibration is not updated.
