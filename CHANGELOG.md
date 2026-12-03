@@ -37,7 +37,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### fixed
 - **14_yields** `nl_fix` of `managementcalib_aug19` and `dynRegPastrTau_apr26` referred to `vm_tau` and `pcm_tau` by superregion, although both are cluster-level.
-- **10_land**, **32_forestry**, **35_natveg**, **58_peatland** postsolve clips the land areas carried over to the next time step at zero; LP solves can return levels slightly below zero, which can make the next time step infeasible.
+- **10_land**, **32_forestry**, **35_natveg**, **58_peatland** postsolve sets land areas carried over to the next time step to 0 below 1e-10; LP solves can return levels slightly below zero (next time step infeasible), CONOPT can return denormals (division by zero in the next presolve).
 - **80_optimization** `lp_nlp_apr17` did not compile, and `c80_nlp_solver` had no effect: `s80_add_cplex`, `s80_add_conopt3` and `c80_nlp_solver` are defined in `input.gms` again.
 - **13_tc** `endo_jan22` `nl_fix` computes `vm_tau.l` from the fixed tau levels, so that `nl_fix` of 14_yields uses the tau of the current time step instead of the previous one (`lp_nlp_apr17` LP infeasible from 2000).
 - **13_tc** `endo_jan22` `nl_release` restores the lower bound of `v13_tau_core` set in presolve; before, it dropped the historical bound (`s13_ignore_tau_historical = 0`).
