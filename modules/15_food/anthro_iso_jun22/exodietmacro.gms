@@ -751,8 +751,8 @@ elseif s15_exo_diet = 3,
     );
 
 
-* Food commodities that are not included in diet recommendations are set to zero (alcohol: see below):
- p15_intake_detailed_scen_target(t,iso,kfo_norec)$(not sameas(kfo_norec,"alcohol")) = 0;
+* Food commodities that are not included in diet recommendations are set to zero:
+ p15_intake_detailed_scen_target(t,iso,kfo_norec) = 0;
 
 * Optionally, there is an exception for alcohol if s15_exo_alcohol = 1:
 * Even though it would be 0 following the EAT Lancet recommendation,
