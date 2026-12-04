@@ -11,6 +11,9 @@
 
 if (!is.null(renv::project()) && !exists("source_include") && Sys.getenv("SLURM_JOB_ID") == "") {
   ask <- function(question) {
+    if (!isatty(stdin())) {
+      return(FALSE)
+    }
     message(question, appendLF = FALSE)
     return(tolower(gms::getLine()) %in% c("", "y", "yes"))
   }
@@ -24,7 +27,7 @@ if (!is.null(renv::project()) && !exists("source_include") && Sys.getenv("SLURM_
   message("Update check done.")
 
   message("Checking package version requirements... ", appendLF = FALSE)
-  updates <- piamenv::fixDeps(ask = TRUE)
+  updates <- piamenv::fixDeps(ask = isatty(stdin()))
   piamenv::stopIfLoaded(names(updates))
   message("Requirements check done.")
 }
