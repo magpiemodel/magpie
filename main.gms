@@ -244,7 +244,7 @@ $setglobal phosphorus  off
 $setglobal awms  ipcc2006_aug16
 $setglobal ghg_policy  price_aug22
 $setglobal maccs  on_aug22
-$setglobal peatland  v2
+$setglobal peatland  ipcc2013
 $setglobal som  cellpool_jan23
 
 $setglobal bioenergy  1st2ndgen_priced_feb24

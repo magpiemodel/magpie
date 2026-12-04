@@ -13,7 +13,8 @@ if (m_year(t) <= s58_fix_peatland,
 * Initialization of peatland area. Drained and used peatland area cannot exceed the corresponding managed area
   pc58_peatland(j,manPeat58) = min(f58_peatland_area(j,manPeat58),pc58_manLand(j,manPeat58));
 * The residual is added to an "unused" category, which represents drained but unused peatland.
-  pc58_peatland(j,"unused") = sum(manPeat58, f58_peatland_area(j,manPeat58) - pc58_peatland(j,manPeat58));
+  pc58_peatlandUnused(j,manPeat58) = f58_peatland_area(j,manPeat58) - pc58_peatland(j,manPeat58);
+  pc58_peatland(j,"unused") = sum(manPeat58, pc58_peatlandUnused(j,manPeat58));
 * Area used for peat extraction 
   pc58_peatland(j,"peatExtract") = f58_peatland_area(j,"peatExtract");
 * Intact peatland area
@@ -21,8 +22,8 @@ if (m_year(t) <= s58_fix_peatland,
 
 * Peatland area is fixed to `pc58_peatland` until the year given by s58_fix_peatland 
   v58_peatland.fx(j,land58) = pc58_peatland(j,land58);
-  v58_balance.fx(j,manPeat58) = 0;
-  v58_balance2.fx(j,manPeat58) = 0;
+  v58_peatlandUnused.fx(j,manPeat58) = pc58_peatlandUnused(j,manPeat58);
+  v58_peatlandTargetRed.fx(j,manPeat58) = 0;
 
   i58_cost_rewet_recur(t) = 0;
   i58_cost_drain_recur(t) = 0;
@@ -31,7 +32,15 @@ if (m_year(t) <= s58_fix_peatland,
 * save area in reference period
   p58_peatland_ref(j,land58)$(m_year(t) = s58_fix_peatland) = pc58_peatland(j,land58);
 else
-* Define bounds and costs for peatland area after the year given by s58_fix_peatland 
+* Drained peatland of a managed land type becomes drained unused peatland where it exceeds that land,
+* and entirely where that land is below s58_min_manland.
+  p58_peatlandToUnused(j,manPeat58) = max(0, pc58_peatland(j,manPeat58) - pc58_manLand(j,manPeat58));
+  p58_peatlandToUnused(j,manPeat58)$(pc58_manLand(j,manPeat58) < s58_min_manland) = pc58_peatland(j,manPeat58);
+  pc58_peatlandUnused(j,manPeat58) = pc58_peatlandUnused(j,manPeat58) + p58_peatlandToUnused(j,manPeat58);
+  pc58_peatland(j,"unused") = pc58_peatland(j,"unused") + sum(manPeat58, p58_peatlandToUnused(j,manPeat58));
+  pc58_peatland(j,manPeat58) = pc58_peatland(j,manPeat58) - p58_peatlandToUnused(j,manPeat58);
+
+* Define bounds and costs for peatland area after the year given by s58_fix_peatland
   v58_peatland.lo(j,land58) = 0;
   v58_peatland.l(j,land58) = pc58_peatland(j,land58);
   v58_peatland.up(j,drained58) = sum(land58, pc58_peatland(j,land58));
@@ -39,10 +48,10 @@ else
   v58_peatland.lo(j,"intact") = pc58_peatland(j,"intact") * i58_intact_protection_exo(j);
   v58_peatland.up(j,"intact") = pc58_peatland(j,"intact");
   v58_peatland.fx(j,"peatExtract") = pc58_peatland(j,"peatExtract");
-  v58_balance.lo(j,manPeat58) = 0;
-  v58_balance.up(j,manPeat58) = Inf;
-  v58_balance2.lo(j,manPeat58) = 0;
-  v58_balance2.up(j,manPeat58) = Inf;
+  v58_peatlandTargetRed.lo(j,manPeat58) = 0;
+  v58_peatlandTargetRed.up(j,manPeat58) = Inf;
+  v58_peatlandUnused.lo(j,manPeat58) = 0;
+  v58_peatlandUnused.up(j,manPeat58) = Inf;
 
   i58_cost_rewet_recur(t) = s58_cost_rewet_recur;
   i58_cost_drain_recur(t) = s58_cost_drain_recur;
@@ -66,12 +75,10 @@ p58_scalingFactorExp(t,j) =
     + 0$(p58_availPeatlandExp(t,j) <= 1e-4 OR p58_availLandExp(t,j) <= 1e-4);
 p58_scalingFactorExp(t,j)$(p58_scalingFactorExp(t,j) > 1) = 1; 
 
-*' Peatland scaling factor for reduction: manPeatland / totalPeatland
+*' Peatland scaling factor for reduction: manPeatland / manLand (peatland share of managed land)
 
-p58_scalingFactorRed(t,j,manPeat58) = 
-    (pc58_peatland(j,manPeat58) / sum(land58, pc58_peatland(j,land58)))
-    $(pc58_peatland(j,manPeat58) > 1e-4 AND sum(land58, pc58_peatland(j,land58)) > 1e-4)
-    + 0$(pc58_peatland(j,manPeat58) <= 1e-4 OR sum(land58, pc58_peatland(j,land58)) <= 1e-4);
-p58_scalingFactorRed(t,j,manPeat58)$(p58_scalingFactorRed(t,j,manPeat58) > 1) = 1; 
+p58_scalingFactorRed(t,j,manPeat58) = 0;
+p58_scalingFactorRed(t,j,manPeat58)$(pc58_manLand(j,manPeat58) > 0) =
+    min(1, pc58_peatland(j,manPeat58) / pc58_manLand(j,manPeat58));
 
 *' @stop
