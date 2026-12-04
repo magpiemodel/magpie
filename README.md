@@ -243,3 +243,6 @@ See list of authors in CITATION.cff
 
 ## CHANGELOG
 See log on GitHub (https://github.com/magpiemodel)
+
+## FUNDING
+Funded by the [Deutsche Forschungsgemeinschaft (DFG, German Research Foundation)](https://www.dfg.de/en) – Project number 528702387 (PREMUS).
