@@ -29,7 +29,7 @@ $onecho > conopt4.op2
 Lim_Variable = 1.e25
 $offecho
 
-* s80_linear: barrier, one thread per region (regions are solved in parallel)
+* s80_nlppar_lp: barrier, one thread per region (regions are solved in parallel)
 option lp = cplex;
 $onecho > cplex.opt
 lpmethod 4
@@ -37,9 +37,9 @@ threads 1
 $offecho
 
 * fixing tau at its first guess would bias endogenous tc
-$ifi not "%tc%" == "exo" if(s80_linear = 1, abort "s80_linear = 1 requires tc = exo"; );
+$ifi not "%tc%" == "exo" if(s80_nlppar_lp = 1, abort "s80_nlppar_lp = 1 requires tc = exo"; );
 
-if(s80_linear = 1,
+if(s80_nlppar_lp = 1,
 $batinclude "./modules/include.gms" nl_fix
 * async solves apply holdfixed only with holdFixedAsync, else fixed nonlinear terms stay nonlinear
   option holdFixedAsync = 1;
@@ -85,7 +85,7 @@ repeat
       magpie.modelStat$(magpie.modelStat=NA) = 13;
       
       p80_modelstat(t,h) = magpie.modelStat;
-      if(s80_linear = 1 AND p80_modelstat(t,h) = 2,
+      if(s80_nlppar_lp = 1 AND p80_modelstat(t,h) = 2,
         abort "Unfixed nonlinear terms in linear solve!";
       );
 
@@ -138,7 +138,7 @@ repeat
           magpie.optfile = 0;
          );
 * LP retry with CPLEX default settings (automatic method)
-        if(s80_linear = 1, magpie.optfile = 0; );
+        if(s80_nlppar_lp = 1, magpie.optfile = 0; );
         if(execerror > 0, execerror = 0);
 
         solve magpie USING nlp MINIMIZING vm_cost_glo;
@@ -158,7 +158,7 @@ display$sleep(card(p80_handle)*0.2) 'sleep some time';
 display$readyCollect(p80_handle,INF) 'Problem waiting for next instance to complete';
 until card(p80_handle) = 0 OR smax(h, p80_counter(h)) >= s80_maxiter;
 
-if(s80_linear = 1,
+if(s80_nlppar_lp = 1,
 $batinclude "./modules/include.gms" nl_release
   option holdFixedAsync = 0;
   magpie.trylinear = 0;

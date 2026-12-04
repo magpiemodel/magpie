@@ -27,6 +27,7 @@ equations
 
 parameters
  i71_urban_area_share(j)                           Share of urban area within a region (1)
+ p71_prod_reg_prev(i,kli_rum)                      Regional ruminant production of the previous time step or historical (mio. tDM per yr)
  p71_bf_rate(i,kli_rum)                            Forage balance flow per unit of ruminant production in the previous time step (1)
  p71_bf_endo(i,kli_rum)                            Endogenous part of the forage balance flow in the previous time step (mio. tDM)
  p71_prev_prod(i)                                  Previous production of all ruminant types with balance flow available (binary)
