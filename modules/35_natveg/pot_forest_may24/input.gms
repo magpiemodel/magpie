@@ -31,11 +31,20 @@ s35_secdf_distribution Flag for secdf initialization (0=all secondary forest in 
 s35_forest_damage Damage simulation in forests (0=none 1=shifting agriculture 2= Damage from shifting agriculture is faded out by c35_forest_damage_end 4= f35_forest_shock scenario) / 2 /
 s35_forest_damage_end   Year of forest damage end  (1)              / 2050 /
 s35_npi_ndc_reversal    Year in which NPI NDC reversal should take place (1) / Inf /
+s35_stand_dens_cap      Cap of the secondary-forest stand density state relative to the acx stock of the curve (0 = off) (1) / 1 /
+s35_log_cycle           Cutting cycle of selective logging (yr) / 30 /
+s35_log_rec_exp         Exponent of the recovery time over the percent of stand carbon lost by logging (Rutishauser et al. 2015) (1) / 1.106 /
 ;
 
 table f35_forest_lost_share(i,driver_source) Share of area damaged by forest fires (1)
 $ondelim
 $include "./modules/35_natveg/input/f35_forest_lost_share.cs3"
+$offdelim
+;
+
+table f35_logging(i,log_par35) Selective logging per logged ha with extracted log volume over bark (m3 per ha) and carbon lost per m3 extracted (tC per m3)
+$ondelim
+$include "./modules/35_natveg/input/f35_logging.cs3"
 $offdelim
 ;
 

@@ -24,7 +24,19 @@
 *' the module `22_land_conservation` and the interface `pm_land_conservation` are larger.
 *' Additionally, this module includes forest damage and provides the ability to
 *' harvest natural vegetation for timber. Wood and woodfuel can be produced from
-*' primary forest, secondary forest and other land.
+*' primary forest, secondary forest and other land. Wood production from other land is limited to its
+*' sustained yield (stands at or above the rotation of maximum mean annual increment, cut over that rotation,
+*' plus the increment of the younger stands).
+*' Wood production from secondary forest is limited to its sustained yield in the same way.
+*' The managed share of secondary forest can be thinned from a minimum age on: thinned stands yield a share
+*' of their increment and stay in their age class. Where an inventory gives the increment of managed stands
+*' by age (`f52_incr_rel`), the increment that is not thinned stays in the stand as a density state, up to
+*' the old-growth stock of the growth curve (`s35_stand_dens_cap`); wood and vegetation carbon follow it.
+*' Where `f35_logging` gives a log volume per ha and a carbon loss per m3, the tropical share of industrial
+*' roundwood from secondary forest comes from selective logging: a logged stand stays in its age class,
+*' loses density, and recovers with the recovery time of Rutishauser et al. (2015).
+*' Stocks are stem volume over bark; removals are under bark and net of felling losses.
+*' Land conversion clears the age classes of a cell in proportion to their area.
 *' This realization differs from `pot_forest_may24` only in the forest damage from shifting
 *' cultivation: the share of forest disturbed per year is derived from the tree cover loss by
 *' dominant driver of @sims_global_2025 instead of the regional table of @curtis_classifying_2018.
@@ -33,8 +45,8 @@
 *' @limitations The satellite age-class data (module [28_ageclass]) contain a large share of very
 *' young secondary forest whose regrowth MAgPIE would over-credit, because disturbances that keep this
 *' forest young in reality (shifting cultivation, fire, small-scale clearing) are not represented
-*' explicitly; shifting cultivation enters only as the uniform regional loss rate above. To avoid this, the youngest secondary-forest age classes are initialised with the area
-*' of the ~35-year class. Additionally, in this module realization, harvested secondary forest stays
+*' explicitly; shifting cultivation enters only as the uniform regional loss rate above. With GFAD ages (`c28_ageclass_source = gfad`) module [28_ageclass] therefore
+*' sets the youngest classes to the ~35-year class area; with GAMI ages (default) the observed ages are used. Additionally, in this module realization, harvested secondary forest stays
 *' secondary forest and harvested primary forest is reclassified as secondary forest.
 *' Secondary-forest harvest is not age-differentiated, so cost-minimising harvest draws first on the
 *' oldest, highest-carbon stands (the planted-forest pools are instead harvested at their rotation age).

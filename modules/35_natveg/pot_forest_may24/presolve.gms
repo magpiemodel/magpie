@@ -90,6 +90,11 @@ s35_shift = m_timestep_length_forestry/5;
 * account for cases at the end of the age class set (s35_shift > 1) which are not shifted by the above calculation
     p35_secdforest(t,j,"acx") = p35_secdforest(t,j,"acx")
                   + sum(ac$(ord(ac) > card(ac)-s35_shift), pc35_secdforest(j,ac));
+* the stand density state moves with the area; acx merges by area
+    p35_dens(t,j,ac) = 1;
+    p35_dens(t,j,ac)$(ord(ac) > s35_shift) = pc35_dens(j,ac-s35_shift);
+    p35_dens(t,j,"acx")$(p35_secdforest(t,j,"acx") > 0) =
+      sum(ac$(ord(ac) >= card(ac)-s35_shift), pc35_secdforest(j,ac) * pc35_dens(j,ac)) / p35_secdforest(t,j,"acx");
 
 
 * -------------------------------------------------------
@@ -107,8 +112,60 @@ p35_maturesecdf(t,j,ac)$(not sameas(ac,"acx")) =
 p35_land_other(t,j,"youngsecdf",ac) = p35_land_other(t,j,"youngsecdf",ac) - p35_maturesecdf(t,j,ac);
 p35_secdforest(t,j,ac) = p35_secdforest(t,j,ac) + p35_maturesecdf(t,j,ac);
 *' @stop
+p35_dens(t,j,ac)$(p35_secdforest(t,j,ac) > 0) =
+  (p35_dens(t,j,ac) * (p35_secdforest(t,j,ac) - p35_maturesecdf(t,j,ac)) + p35_maturesecdf(t,j,ac)) / p35_secdforest(t,j,ac);
 
 pc35_secdforest(j,ac) = p35_secdforest(t,j,ac);
+*' Stand density state: unthinned secondary forest keeps its thinnable yield (inventory increment, module 52) up to the
+*' acx stock of its curve; wood and vegetation carbon scale with it. No gain in the first (calibration) step.
+p35_dens_max(t,j,ac) = 1;
+p35_dens_max(t,j,ac)$(s35_stand_dens_cap > 0 AND im_growing_stock(t,j,ac,"secdforest") > 0) =
+  max(1, s35_stand_dens_cap * im_growing_stock(t,j,"acx","secdforest") / im_growing_stock(t,j,ac,"secdforest"));
+p35_dens(t,j,ac) = min(p35_dens(t,j,ac), p35_dens_max(t,j,ac));
+p35_dens_rate(t,j,ac) = 0;
+p35_dens_rate(t,j,ac)$(ord(t) > 1 AND s35_stand_dens_cap > 0 AND pm_incr_on(j) > 0 AND im_growing_stock(t,j,ac,"secdforest") > 0) =
+  min(im_thin_yield_secdforest(t,j,ac) / im_growing_stock(t,j,ac,"secdforest"), (p35_dens_max(t,j,ac) / p35_dens(t,j,ac) - 1) / m_timestep_length_forestry);
+p35_gs_secdforest(t,j,ac) = im_growing_stock(t,j,ac,"secdforest") * p35_dens(t,j,ac);
+p35_thin_yield_secdforest(t,j,ac) = im_thin_yield_secdforest(t,j,ac) * p35_dens(t,j,ac);
+p35_carbon_density_secdforest(t,j,ac,ag_pools) = pm_carbon_density_secdforest_eff(t,j,ac,ag_pools);
+p35_carbon_density_secdforest(t,j,ac,"vegc") = pm_carbon_density_secdforest_eff(t,j,ac,"vegc") * p35_dens(t,j,ac);
+p35_carbon_accum(t,j,ac,ag_pools) = 0;
+p35_carbon_accum(t,j,ac,"vegc") = p35_carbon_density_secdforest(t,j,ac,"vegc") * m_timestep_length_forestry * p35_dens_rate(t,j,ac);
+* forgone gain per unit of thinning wood, weighted with the start-of-step area of the thinnable classes
+p35_thin_closs(t,j,ag_pools) = 0;
+p35_thin_closs(t,j,ag_pools)$(sum(ac_sub$(im_thin_yield_secdforest(t,j,ac_sub) > 0), p35_secdforest(t,j,ac_sub) * p35_thin_yield_secdforest(t,j,ac_sub)) > 0) =
+  sum(ac_sub$(im_thin_yield_secdforest(t,j,ac_sub) > 0), p35_secdforest(t,j,ac_sub) * p35_carbon_accum(t,j,ac_sub,ag_pools))
+  / sum(ac_sub$(im_thin_yield_secdforest(t,j,ac_sub) > 0), p35_secdforest(t,j,ac_sub) * p35_thin_yield_secdforest(t,j,ac_sub));
+*' Selective logging in the tropical share (`f35_logging`), from the minimum thinning age on: log volume per logged ha at most
+*' the stand's stem; the stand loses the logging carbon per m3 (Pearson et al. 2017) and at least its felled stem.
+p35_trop_shr(j) = 0;
+p35_trop_shr(j)$(sum(clcl, pm_climate_class(j,clcl)) > 0) =
+  sum(clcl_trop, pm_climate_class(j,clcl_trop)) / sum(clcl, pm_climate_class(j,clcl));
+p35_log_vol(t,j,ac) = 0;
+p35_log_vol(t,j,ac)$(sum(cell(i,j), f35_logging(i,"extract")) > 0 AND p35_trop_shr(j) > 0 AND ac.off >= pm_thin_min_ac(j)
+                     AND p35_gs_secdforest(t,j,ac) > 0 AND p35_carbon_density_secdforest(t,j,ac,"vegc") > 0) =
+  min(sum(cell(i,j), f35_logging(i,"extract")) * min(1, p35_dens(t,j,ac)),
+      p35_gs_secdforest(t,j,ac) * sum(cell(i,j), pm_removal_factor(i,"wood") / pm_bark_ratio(i,"wood") / im_vol_conv(i)));
+p35_log_stem(t,j,ac) = p35_log_vol(t,j,ac) * sum(cell(i,j), im_vol_conv(i) * pm_bark_ratio(i,"wood") / pm_removal_factor(i,"wood"));
+p35_log_loss(t,j,ac) = 0;
+p35_log_loss(t,j,ac)$(p35_log_vol(t,j,ac) > 0) =
+  min(1, max(p35_log_vol(t,j,ac) * sum(cell(i,j), f35_logging(i,"cfac")) / p35_carbon_density_secdforest(t,j,ac,"vegc"),
+             p35_log_stem(t,j,ac) / p35_gs_secdforest(t,j,ac)));
+p35_log_closs(t,j,ac,ag_pools) = 0;
+p35_log_closs(t,j,ac,"vegc") = p35_log_loss(t,j,ac) * p35_carbon_density_secdforest(t,j,ac,"vegc");
+*' Recovery of the logging deficit (1 - stand density state): exponential approach with mean lag T/2 per class,
+*' T = (percent of stand carbon lost)^s35_log_rec_exp yr (Rutishauser et al. 2015), the larger of the class loss and its deficit.
+p35_dens_rec(t,j,ac) = 0;
+p35_dens_rec(t,j,ac)$(p35_dens(t,j,ac) < 1 - 1e-9) = (1 - p35_dens(t,j,ac))
+  * (1 - exp(-2 * m_timestep_length_forestry / ((100 * max(p35_log_loss(t,j,ac), 1 - p35_dens(t,j,ac))) ** s35_log_rec_exp)));
+p35_carbon_rec(t,j,ac,ag_pools) = 0;
+p35_carbon_rec(t,j,ac,"vegc") = pm_carbon_density_secdforest_eff(t,j,ac,"vegc") * p35_dens_rec(t,j,ac);
+v35_log_secdforest.lo(j,ac) = 0;
+v35_log_secdforest.up(j,ac) = Inf;
+v35_log_secdforest.fx(j,ac)$(p35_log_vol(t,j,ac) = 0) = 0;
+* stem biomass increment of the standing secondary forest per yr, read by module 73
+pm_secdforest_incr(j) = sum(ac$(ord(ac) < card(ac)), pc35_secdforest(j,ac) * p35_dens(t,j,ac)
+  * (im_growing_stock(t,j,ac+1,"secdforest") - im_growing_stock(t,j,ac,"secdforest"))) / 5;
 v35_secdforest.l(j,ac) = pc35_secdforest(j,ac);
 vm_land.l(j,"secdforest") = sum(ac, pc35_secdforest(j,ac));
 pcm_land(j,"secdforest") = sum(ac, pc35_secdforest(j,ac));
@@ -246,11 +303,15 @@ v35_hvarea_secdforest.fx(j,ac_est) = 0;
 v35_hvarea_other.fx(j,othertype35,ac_est) = 0;
 v35_secdforest_reduction.fx(j,ac_est) = 0;
 v35_other_reduction.fx(j,othertype35,ac_est) = 0;
+v35_secdforest_conv_shr.up(j) = 1;
+v35_other_conv_shr.up(j,othertype35) = 1;
 
 if(s35_hvarea = 0,
  v35_hvarea_secdforest.fx(j,ac_sub) = 0;
  v35_hvarea_primforest.fx(j) = 0;
  v35_hvarea_other.fx(j,othertype35,ac_sub) = 0;
+ v35_prod_thin_secdforest.fx(j) = 0;
+ v35_log_secdforest.fx(j,ac) = 0;
 elseif s35_hvarea = 1,
  v35_hvarea_secdforest.fx(j,ac_sub) = (v35_secdforest.l(j,ac_sub) - v35_secdforest.lo(j,ac_sub))*s35_hvarea_secdforest*m_timestep_length_forestry;
  v35_hvarea_primforest.fx(j) = (vm_land.l(j,"primforest") - vm_land.lo(j,"primforest"))*s35_hvarea_primforest*m_timestep_length_forestry;
@@ -268,3 +329,29 @@ vm_bv.l(j,"secdforest",potnatveg) =
 vm_bv.l(j,"other",potnatveg) = 
   sum(bii_class_secd, sum(ac_to_bii_class_secd(ac,bii_class_secd), sum(othertype35, pc35_land_other(j,othertype35,ac))) *
   fm_bii_coeff(bii_class_secd,potnatveg)) * fm_luh2_side_layers(j,potnatveg);
+
+** Sustained yield of other land (Hanzlik 1922): stock of the stands at or above the rotation, cut over the
+** rotation, plus the increment of the younger stands. The rotation is the age of maximum mean annual increment
+** of the cell's other-land growth curve (im_growing_stock). Limits wood production in q35_sustained_yield_other.
+p35_rotation_other(j) = 1;
+p35_rotation_other(j)$(smax(ac$(ac.off > 0), im_growing_stock(t,j,ac,"other") / max(ac.off, 1)) > 0) =
+  smin(ac$(ac.off > 0 AND im_growing_stock(t,j,ac,"other") / max(ac.off, 1)
+           >= smax(ac2$(ac2.off > 0), im_growing_stock(t,j,ac2,"other") / max(ac2.off, 1)) * (1 - 1e-6)), ac.off);
+p35_sustained_yield_other(j) =
+  ( sum(ac$(ac.off >= p35_rotation_other(j)),
+        pc35_land_other(j,"othernat",ac) * im_growing_stock(t,j,ac,"other")
+      + pc35_land_other(j,"youngsecdf",ac) * im_growing_stock(t,j,ac,"secdforest")) / p35_rotation_other(j)
+  + sum(ac$(ac.off < p35_rotation_other(j)),
+        pc35_land_other(j,"othernat",ac) * (im_growing_stock(t,j,ac+1,"other") - im_growing_stock(t,j,ac,"other"))
+      + pc35_land_other(j,"youngsecdf",ac) * (im_growing_stock(t,j,ac+1,"secdforest") - im_growing_stock(t,j,ac,"secdforest")))
+  ) / 5;
+
+** Sustained yield of secondary forest, the same rule on the standing secondary forest. Limits wood production in q35_sustained_yield_secdforest.
+p35_rotation_secdforest(j) = 1;
+p35_rotation_secdforest(j)$(smax(ac$(ac.off > 0), im_growing_stock(t,j,ac,"secdforest") / max(ac.off, 1)) > 0) =
+  smin(ac$(ac.off > 0 AND im_growing_stock(t,j,ac,"secdforest") / max(ac.off, 1)
+           >= smax(ac2$(ac2.off > 0), im_growing_stock(t,j,ac2,"secdforest") / max(ac2.off, 1)) * (1 - 1e-6)), ac.off);
+p35_sustained_yield_secdforest(j) =
+  ( sum(ac$(ac.off >= p35_rotation_secdforest(j)), pc35_secdforest(j,ac) * p35_gs_secdforest(t,j,ac)) / p35_rotation_secdforest(j)
+  + sum(ac$(ac.off < p35_rotation_secdforest(j)), pc35_secdforest(j,ac) * p35_dens(t,j,ac) * (im_growing_stock(t,j,ac+1,"secdforest") - im_growing_stock(t,j,ac,"secdforest")))
+  ) / 5;
