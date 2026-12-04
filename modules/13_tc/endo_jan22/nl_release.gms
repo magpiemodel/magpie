@@ -7,5 +7,5 @@
 
 * ### nl_release ###
 
-v13_tau_core.lo(h,tautype) =    pc13_tau(h,tautype);
+v13_tau_core.lo(h,tautype) =    p13_tau_core_lo(h,tautype);
 v13_tau_core.up(h,tautype) =  2*pc13_tau(h,tautype);

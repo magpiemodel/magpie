@@ -6,7 +6,8 @@
 *** |  Contact: magpie@pik-potsdam.de
 *' @code
 *' Exchange land information after optimization
-pc32_land(j,type32,ac) = v32_land.l(j,type32,ac);
+* levels below 1e-10 set to 0 (negative LP levels, denormals)
+pc32_land(j,type32,ac) = v32_land.l(j,type32,ac)$(v32_land.l(j,type32,ac) >= 1e-10);
 *' @stop
 
 *#################### R SECTION START (OUTPUT DEFINITIONS) #####################
