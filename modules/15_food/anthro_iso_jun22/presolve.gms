@@ -290,7 +290,8 @@ v15_income_pc_real_ppp_iso.up(iso)=Inf;
 *' are met. For this purpose, the residual between the regression fit and the
 *' observation is calculated for the historical period. When the historical period
 *' ends, the calibration factor is fixed at the value of the last historical time
-*' step. Additionally, a second calibration is required to meet the world totals
+*' step. The kcal calibration can be extended beyond `t_past` with
+*' `s15_kcal_calib_end`. Additionally, a second calibration is required to meet the world totals
 *' of FAOSTAT food demand for different foods. While the food demand model estimates
 *' the demand for all countries of the world, FAOSTAT only covers a subset of
 *' countries. To match FAOSTAT totals, the food demand of countries not included

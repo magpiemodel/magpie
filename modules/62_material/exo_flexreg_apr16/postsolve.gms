@@ -7,8 +7,8 @@
 *' @code
 *' The parameters `p62_dem_material_lastcalibyear` and `p62_dem_food_lastcalibyear` 
 *' are overwritten based on each time step optimization, in order to be used in next step.
-*' This is only carried out when the model is still running in the time period
-*' before (and including) y2010 with this model version.
+*' This is only carried out in the historical period (`t_past`, extended to
+*' `s62_hist_end` if later).
 
 if (sum(sameas(t_past,t),1) = 1 or m_year(t) <= s62_hist_end,
  p62_dem_material_lastcalibyear(i,kall) = f62_dem_material(t,i,kall);
