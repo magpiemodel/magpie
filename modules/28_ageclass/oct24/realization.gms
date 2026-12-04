@@ -11,8 +11,8 @@
 
 *' @limitations The age-class data give the age of forest but not why it is young. In reality much
 *' young forest is repeatedly reset by disturbances (shifting cultivation, fire, small-scale clearing)
-*' that MAgPIE does not represent explicitly, so it would not all grow into old forest. Module
-*' [35_natveg] accounts for this when it initialises secondary forest from `im_forest_ageclass`.
+*' that MAgPIE does not represent explicitly, so it would not all grow into old forest. With GFAD
+*' ages the youngest classes therefore take the area of the ~35-year class.
 
 *####################### R SECTION START (PHASES) ##############################
 $Ifi "%phase%" == "sets" $include "./modules/28_ageclass/oct24/sets.gms"

@@ -12,3 +12,7 @@ im_forest_ageclass(j,ac)  = sum(ac_gfad_to_ac(ac_gfad,ac),f28_forestageclasses(j
 * `class15` in GFAD1.1 includes forests that are 150 years or older, also including primary forest.
 * Therefore, `class15` is mapped to the highest age-class `acx`.
 im_forest_ageclass(j,"acx")  = f28_forestageclasses(j,"class15");
+$ifthen "%c28_ageclass_source%" == "gfad"
+* GFAD's young classes include forest that recurring disturbances keep young; they take the ~35-year class area.
+im_forest_ageclass(j,ac_young) = im_forest_ageclass(j,"ac35");
+$endif
