@@ -15,9 +15,9 @@ p73_income_elasticity(t_all,iso,total_wood_products) = f73_income_elasticity(tot
 p73_income_elasticity(t_all,iso,total_wood_products)$(im_gdp_pc_ppp_iso(t_all,iso) > s73_income_threshold) = 0;
 p73_income_elasticity(t_all,iso,"wood_fuel") = f73_income_elasticity("wood_fuel");
 
-** Loop over time to calculate future demand
+** Loop over time to calculate future demand after the last observed year
 ** Calculations based on Lauri et al. 2019
-loop(t_all$(m_year(t_all) > 1995 AND m_year(t_all) <= 2150),
+loop(t_all$(not t_past_forestry(t_all) AND m_year(t_all) <= 2150),
    p73_forestry_demand_prod_specific(t_all,iso,total_wood_products)$(im_gdp_pc_ppp_iso(t_all,iso)>0 AND im_pop_iso(t_all,iso)>0)
           = p73_forestry_demand_prod_specific(t_all-1,iso,total_wood_products)
           *
@@ -34,12 +34,6 @@ p73_timber_demand_gdp_pop(t_all,i,kforestry) = sum((i_to_iso(i,iso),kforestry_to
 $ifthen "%c73_wood_scen%" == "construction"
 p73_timber_demand_gdp_pop(t_all,i,"wood") = p73_timber_demand_gdp_pop(t_all,i,"wood") * f73_demand_modifier(t_all,"%c73_wood_scen%");
 $endif
-
-** FAO woodfuel stacking correction: FAO woodfuel statistics are widely reported
-** in stacked m3 (stere) rather than solid m3, overstating volumes by ~35%.
-** Standard stacking factor: 1 stere = 0.65 solid m3.
-** Sources: FAO (2004) UWET Section 5.1.3; FAO/ITTO/UNECE (2020) Table 2.2.
-p73_timber_demand_gdp_pop(t_all,i,"woodfuel") = p73_timber_demand_gdp_pop(t_all,i,"woodfuel") * s73_woodfuel_stacking_factor;
 
 ** Convert from mio m3 to mio tDM using region-specific basic wood density D (tDM/m3)
 ** p73_timber_demand_gdp_pop is in mio m^3
@@ -96,3 +90,5 @@ i73_timber_prod_cost_natveg(i,"woodfuel") = im_timber_prod_cost(i,"woodfuel") * 
 
 ** Initialise the sticky harvest-capacity capital stock (populated per timestep in postsolve).
 p73_hvcapital(t,j,land_natveg) = 0;
+
+p73_nonstem_woody_share(j) = sum(clcl, pm_climate_class(j,clcl) * f73_nonstem_woody_share(clcl)) / sum(clcl, pm_climate_class(j,clcl));

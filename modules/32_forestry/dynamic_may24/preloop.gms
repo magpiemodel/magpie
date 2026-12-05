@@ -7,8 +7,6 @@
 
 i32_recurring_cost(type32) = s32_recurring_cost;
 
-m_sigmoid_time_interpol(i32_plant_contr_growth_fader,s32_plant_contr_growth_startyear,s32_plant_contr_growth_endyear,s32_plant_contr_growth_startvalue,s32_plant_contr_growth_endvalue);
-
 p32_est_cost("plant") = s32_est_cost_plant;
 p32_est_cost("ndc") = s32_est_cost_natveg;
 p32_est_cost("aff") = s32_est_cost_natveg$(s32_aff_plantation = 0) + s32_est_cost_plant$(s32_aff_plantation = 1);
@@ -18,17 +16,19 @@ p32_est_cost("other_planted") = s32_est_cost_plant;
 ** External per-biome plantation rotation -- the single source of truth for both the cellular
 ** (establishment/harvest) rotation and the regional (economic) rotation. The plantation carbon curve
 ** (module 52) describes carbon, not merchantable stem volume, so a silvicultural rotation cannot be derived from it; the
-** rotation is instead an explicit management input: f32_plant_rotation (years by Koeppen biome),
+** rotation is instead an explicit management input: f32_planted_rotation (years by Koeppen biome),
 ** area-weighted per cell and converted to 5-yr age classes. It is time-invariant, so the establishment
 ** rotation is constant across t_all and the harvesting rotation is identical.
 
 ** Number of cells in each region (divisor for the regional rotation average)
 p32_ncells(i) = sum(cell(i,j),1);
 
-** Cellular area-weighted external rotation length (years) from the per-biome Koeppen input
+** Cellular area-weighted external rotation length (years) from the per-biome Koeppen input; national statistics
+** (f32_planted_rotation_reg) replace the class value where given
 p32_plant_rotation_yr(j) = 0;
-p32_plant_rotation_yr(j)$(sum(clcl, pm_climate_class(j,clcl)) > 0)
-    = sum(clcl, pm_climate_class(j,clcl) * f32_plant_rotation(clcl)) / sum(clcl, pm_climate_class(j,clcl));
+p32_plant_rotation_yr(j)$(sum(clcl, fm_plant_clcl(j,clcl)) > 0)
+    = sum(clcl, fm_plant_clcl(j,clcl) * sum(cell(i,j), f32_planted_rotation(clcl,"plantation")$(f32_planted_rotation_reg(i,"plantation",clcl) = 0) + f32_planted_rotation_reg(i,"plantation",clcl)))
+    / sum(clcl, fm_plant_clcl(j,clcl));
 
 ** Convert to age-class equivalent (s32_ageclass_length-yr classes), clamped to [1, s32_max_rotation/s32_ageclass_length]
 pm_rotation_cellular_estb(t_all,j)       = round(p32_plant_rotation_yr(j)/s32_ageclass_length);
@@ -43,6 +43,14 @@ p32_rotation_cellular_harvesting(t_all,j) = pm_rotation_cellular_estb(t_all,j);
 ** rotation consistent with the harvest rotation. Age-class-equivalent units (as before).
 p32_rotation_regional(t_all,i) = ceil(sum(cell(i,j), pm_rotation_cellular_estb(t_all,j))/p32_ncells(i));
 
+** Other planted forest is harvestable from the harvest age in f32_planted_rotation (f32_planted_rotation_reg where
+** given); its initial age structure is the FAO 2006 survey, else uniform up to the harvest age, as for plantations.
+p32_rotation_harvest(t_all,j,harvest32) = p32_rotation_cellular_harvesting(t_all,j);
+p32_rotation_harvest(t_all,j,"other_planted") =
+  max(1, round(sum(clcl, pm_climate_class(j,clcl) * sum(cell(i,j), f32_planted_rotation(clcl,"other_planted")$(f32_planted_rotation_reg(i,"other_planted",clcl) = 0) + f32_planted_rotation_reg(i,"other_planted",clcl)))
+               / sum(clcl, pm_climate_class(j,clcl)) / s32_ageclass_length));
+pm_rotation_oplant(j) = p32_rotation_harvest("y1995",j,"other_planted");
+
 p32_cdr_ac(t,j,ac) = 0;
 
 ** Define ini32 set. ac0 is included here. Therefore, initial shifting in presolve.
@@ -50,22 +58,36 @@ ini32(j,ac) = no;
 ini32(j,ac) = yes$(ord(ac) >= 1 AND ac.off < p32_rotation_cellular_harvesting("y1995",j));
 
 ** Set minimum share of plantations in planted forest
-p32_plantedforest(i) = f32_plantedforest(i);
-p32_plantedforest(i)$(p32_plantedforest(i) < s32_min_plant_shr) = s32_min_plant_shr;
+p32_plantedforest(j) = f32_plantedforest(j);
+p32_plantedforest(j)$(p32_plantedforest(j) < s32_min_plant_shr) = s32_min_plant_shr;
 
+** Survey age structure here; module 52 may replace it in the first step (pm_plant_ageshare, pm_oplant_ageshare).
 ** Split the initial forestry area into timber plantations ("plant", the p32_plantedforest share) and the
 ** pre-existing other planted forest ("other_planted", the remaining share). Both are harvestable and
 ** self-replanting. "ndc" and "aff" stay empty at init and fill only via afforestation policies over time
-** (q32_aff_pol). Total forestry area and its age distribution are unchanged, so no land input change is needed.
+** (q32_aff_pol). Total forestry area is unchanged.
 if(s32_initial_distribution = 0,
 ** Initialize with highest age class
-  p32_land_start_ac(j,"plant","acx")         = pcm_land(j,"forestry") * sum(cell(i,j),p32_plantedforest(i));
-  p32_land_start_ac(j,"other_planted","acx") = pcm_land(j,"forestry") * sum(cell(i,j),1-p32_plantedforest(i));
+  p32_land_start_ac(j,"plant","acx")         = pcm_land(j,"forestry") * p32_plantedforest(j);
+  p32_land_start_ac(j,"other_planted","acx") = pcm_land(j,"forestry") * (1-p32_plantedforest(j));
 
 elseif s32_initial_distribution = 1,
 ** Initialize with equal distribution among rotation age classes
-  p32_land_start_ac(j,"plant",ac)$(ini32(j,ac))         = pm_land_start(j,"forestry") * sum(cell(i,j),p32_plantedforest(i))/p32_rotation_cellular_harvesting("y1995",j);
-  p32_land_start_ac(j,"other_planted",ac)$(ini32(j,ac)) = pm_land_start(j,"forestry") * sum(cell(i,j),1-p32_plantedforest(i))/p32_rotation_cellular_harvesting("y1995",j);
+** Timber plantations: the FAO 2006 survey structure (f32_planted_ageclass, zero where a country does not report, so
+** the regional shares sum to the reporting share) truncated at the rotation; the unreported remainder, and the
+** reported part where no class below the rotation has a share, is the uniform estate over the rotation.
+  p32_plant_obs(j) = sum((cell(i,j),ac2), f32_planted_ageclass(i,"plantation",ac2));
+  p32_plant_obs_rot(j) = sum((cell(i,j),ac2)$ini32(j,ac2), f32_planted_ageclass(i,"plantation",ac2));
+  p32_plant_obs(j)$(p32_plant_obs_rot(j) <= 0) = 0;
+  p32_land_start_ac(j,"plant",ac)$ini32(j,ac) = pm_land_start(j,"forestry") * p32_plantedforest(j)
+    * ((sum(cell(i,j), f32_planted_ageclass(i,"plantation",ac)) * p32_plant_obs(j) / p32_plant_obs_rot(j))$(p32_plant_obs(j) > 0)
+       + (1 - p32_plant_obs(j)) / p32_rotation_cellular_harvesting("y1995",j));
+  p32_land_start_ac(j,"other_planted",ac)$(ac.off < p32_rotation_harvest("y1995",j,"other_planted")) =
+    pm_land_start(j,"forestry") * (1-p32_plantedforest(j)) / p32_rotation_harvest("y1995",j,"other_planted");
+** Other planted forest on the FAO 2006 survey structure (f32_planted_ageclass) where the region reports one.
+  p32_land_start_ac(j,"other_planted",ac)$(sum((cell(i,j),ac2), f32_planted_ageclass(i,"other_planted",ac2)) > 0) =
+    pm_land_start(j,"forestry") * (1-p32_plantedforest(j))
+    * sum(cell(i,j), f32_planted_ageclass(i,"other_planted",ac)) / sum((cell(i,j),ac2), f32_planted_ageclass(i,"other_planted",ac2));
 
 );
 
@@ -86,6 +108,11 @@ pc32_land(j,type32,ac) = p32_land_start_ac(j,type32,ac);
 
 ** Provide timber plantation area as interface for module 52 growing stock calibration
 pm_land_plantation(j,ac) = pc32_land(j,"plant",ac);
+pm_land_other_planted(j,ac) = pc32_land(j,"other_planted",ac);
+** Observed removals and FRA area path of the plantation estate, also for the fit of the initial estate in module 52
+pm_plant_harvest(i) = f32_plant_harvest(i);
+pm_plant_area_index(t_all,i) = 0;
+pm_plant_area_index(t_all,i)$(f32_plant_area("y1995",i) > 0) = f32_plant_area(t_all,i) / f32_plant_area("y1995",i);
 
 ** Afforestation policies NPI and NDCs
 p32_aff_pol(t,j) = round(f32_aff_pol(t,j,"%c32_aff_policy%"),6);
@@ -125,6 +152,8 @@ p32_bii_coeff("other_planted",bii_class_secd,potnatveg) = fm_bii_coeff(bii_class
 
 * initialize parameter
 p32_land(t,j,type32,ac) = 0;
+p32_plant_contr(t,i) = 0;
+p32_plant_area_target(t,i) = 0;
 
 * initialize forest disturbance losses
 p32_disturbance_loss_ftype32(t,j,"aff",ac) = 0;

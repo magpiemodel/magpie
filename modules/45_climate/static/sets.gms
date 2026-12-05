@@ -43,6 +43,9 @@ sets
            EF "Ice cap climate"
            ET "Tundra"
            / 
+
+   clcl_trop(clcl) Tropical climate classes
+           / Af, Am, As, Aw /
 ;
 
 *' @stop
