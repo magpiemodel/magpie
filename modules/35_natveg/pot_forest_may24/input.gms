@@ -20,9 +20,9 @@ $setglobal c35_pot_forest_correction  on
 
 scalars
 s35_hvarea Flag for harvested area and establishment (0=zero 1=exogenous 2=endogenous) / 2 /
-s35_hvarea_secdforest annual secdforest harvest rate for s35_hvarea equals 1 (percent per year) / 0 /
-s35_hvarea_primforest annual primforest harvest rate for s35_hvarea equals 1 (percent per year) / 0 /
-s35_hvarea_other annual other land harvest rate for s35_hvarea equals 1 (percent per year) / 0 /
+s35_hvarea_secdforest annual secdforest harvest rate for s35_hvarea equals 1 (share of the harvestable area per year) / 0 /
+s35_hvarea_primforest annual primforest harvest rate for s35_hvarea equals 1 (share of the harvestable area per year) / 0 /
+s35_hvarea_other annual other land harvest rate for s35_hvarea equals 1 (share of the harvestable area per year) / 0 /
 s35_timber_harvest_cost_secdforest   Cost for harvesting from secondary forest (USD17MER per ha) / 2460/
 s35_timber_harvest_cost_other        Cost for harvesting from other land (USD17MER per ha) / 3075 /
 s35_timber_harvest_cost_primforest   Cost for harvesting from primary forest (USD17MER per ha) / 3690 /

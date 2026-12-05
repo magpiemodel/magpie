@@ -457,6 +457,11 @@ start_run <- function(cfg, scenario = NULL, codeCheck = TRUE, lock_model = TRUE,
           if yield calibration is desired, or `cfg$recalibrate <- FALSE` if not.
           Note that the current default is to not use yield calibration.")
   }
+  # without timber demand the wood of the exogenous plantation harvest has no use
+  if (cfg$gms$s73_timber_demand_switch == 0 && cfg$gms$s32_hvarea == 1) {
+    stop("`cfg$gms$s73_timber_demand_switch <- 0` (no timber demand) cannot be combined with
+          `cfg$gms$s32_hvarea <- 1` (all planted stands harvested at the harvest age). Use `s32_hvarea <- 0`.")
+  }
 
   # decide if calibration is needed if "ifneeded" is specified
   calib_file <- "modules/14_yields/input/f14_yld_calib.csv"

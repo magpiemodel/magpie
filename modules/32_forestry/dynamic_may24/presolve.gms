@@ -127,9 +127,10 @@ if(s32_hvarea = 0,
   s32_establishment_static = 1;
   s32_establishment_dynamic = 0;
 elseif s32_hvarea = 1,
-*** exogenous. All timber plantations are harvested at rotation age and are re-established such that the total plantation area remains constant.
+*** exogenous. Stands can be harvested from the harvest age; harvested area is re-established, so the area remains constant.
   v32_land.fx(j,harvest32,ac)$(ac.off < p32_rotation_harvest(t,j,harvest32)) = pc32_land(j,harvest32,ac);
-  v32_land.fx(j,harvest32,ac)$(ac.off >= p32_rotation_harvest(t,j,harvest32)) = 0;
+  v32_land.lo(j,harvest32,ac)$(ac.off >= p32_rotation_harvest(t,j,harvest32)) = 0;
+  v32_land.up(j,harvest32,ac)$(ac.off >= p32_rotation_harvest(t,j,harvest32)) = pc32_land(j,harvest32,ac);
   v32_prod_thin_forestry.fx(j) = 0;
   s32_establishment_static = 1;
   s32_establishment_dynamic = 0;
