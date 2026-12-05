@@ -38,9 +38,8 @@ q71_feed_balanceflow_nlp(j2)$(s71_lp_fix=0) ..
 
 *' @stop
 
-* If fixed to linear behaviour (`s71_lp_fix=1`) the cellular balance flow is proportional to the cell's ruminant
-* production, at the regional balance flow per unit of production of the previous time step (`p71_bf_rate`;
-* first time step: historical production).
+* With `s71_lp_fix=1` the cellular balance flow is proportional to the cell's ruminant production,
+* at the regional rate `p71_bf_rate` (previous time step; first time step: historical production).
 
 q71_feed_balanceflow_lp(j2)$(s71_lp_fix=1 AND sum(cell(i2,j2), p71_prev_prod(i2)) = 1) ..
              sum(kforage, v71_feed_balanceflow(j2,kforage)) =e=

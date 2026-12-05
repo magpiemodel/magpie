@@ -36,9 +36,6 @@ lpmethod 4
 threads 1
 $offecho
 
-* fixing tau at its first guess would bias endogenous tc
-$ifi not "%tc%" == "exo" if(s80_nlppar_lp = 1, abort "s80_nlppar_lp = 1 requires tc = exo"; );
-
 if(s80_nlppar_lp = 1,
 $batinclude "./modules/include.gms" nl_fix
 * async solves apply holdfixed only with holdFixedAsync, else fixed nonlinear terms stay nonlinear
@@ -137,8 +134,8 @@ repeat
           option nlp = conopt3;
           magpie.optfile = 0;
          );
-* LP retry with CPLEX default settings (automatic method)
-        if(s80_nlppar_lp = 1, magpie.optfile = 0; );
+* LP retry with CPLEX default settings (automatic method), only once
+        if(s80_nlppar_lp = 1, magpie.optfile = 0; p80_counter(h) = s80_maxiter - 1; );
         if(execerror > 0, execerror = 0);
 
         solve magpie USING nlp MINIMIZING vm_cost_glo;
