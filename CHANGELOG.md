@@ -69,6 +69,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **73_timber** the demand projection no longer overwrites the observed years after 1995
 - **73_timber** wood fuel demand in solid m3 as FAO reports it
 - **32_forestry** future demand of the establishment decision read at the intended year: before `sm_fix_SSP2` also in calibration solves (from `t_ext`), afterwards one rotation ahead
+- **32_forestry** exogenous plantation mode (`s32_hvarea` 1) no longer infeasible: harvest optional from the harvest age, area kept by replanting
 
 
 
