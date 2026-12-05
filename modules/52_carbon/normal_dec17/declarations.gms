@@ -27,6 +27,7 @@ parameters
  i52_land_carbon_sink(t_all,i)        Land carbon sink adjustment factors from Grassi et al 2021 (GtCO2 per year)
  im_vol_conv(i)                       Regional basic wood density (tDM per m3)
  i52_bef_avg(i)                       Regional average biomass expansion factor (1)
+ i52_bef_pla(i)                       Regional biomass expansion factor of the initial plantation estate (1)
  i52_gs_curve_nrf(i)                  Growing stock the carbon curve implies for natural forest (age-area-weighted) - reference the FRA wood multiplier calibrates against (m3 per ha)
  i52_land_nrf(j,ac)                   Initial natural forest by age class - secdforest (module 35) plus primforest in acx (mio. ha)
  i52_gs_curve_pla_cell(j)                     Plantation carbon curve averaged over the initial estate per cell (tC per ha)

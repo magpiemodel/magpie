@@ -73,9 +73,8 @@ if(s32_initial_distribution = 0,
 
 elseif s32_initial_distribution = 1,
 ** Initialize with equal distribution among rotation age classes
-** Timber plantations: the FAO 2006 survey structure (f32_planted_ageclass, zero where a country does not report, so
-** the regional shares sum to the reporting share) truncated at the rotation; the unreported remainder, and the
-** reported part where no class below the rotation has a share, is the uniform estate over the rotation.
+** Timber plantations: FAO 2006 survey ages (f32_planted_ageclass) truncated at the rotation; the unreported remainder
+** stays uniform over the rotation.
   p32_plant_obs(j) = sum((cell(i,j),ac2), f32_planted_ageclass(i,"plantation",ac2));
   p32_plant_obs_rot(j) = sum((cell(i,j),ac2)$ini32(j,ac2), f32_planted_ageclass(i,"plantation",ac2));
   p32_plant_obs(j)$(p32_plant_obs_rot(j) <= 0) = 0;

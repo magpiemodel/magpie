@@ -67,9 +67,7 @@ p32_carbon_density_ac(t,j,"plant",ac,ag_pools) = pm_carbon_density_plantation_ac
 *' NDC carbon densities are natveg carbon densities.
 p32_carbon_density_ac(t,j,"ndc",ac,ag_pools) = pm_carbon_density_secdforest_ac(t,j,ac,ag_pools);
 
-*' Other-planted (FRA "other planted") carbon densities: its own growth curve (f52_growth_par
-*' other_planted, built in module 52). CRITICAL:
-*' must be set before q32_carbon (which sums the full type32 set) or other_planted would be booked at density 0.
+*' Other planted carbon densities from its own growth curve (module 52); set before q32_carbon, which sums all of type32.
 p32_carbon_density_ac(t,j,"other_planted",ac,ag_pools) = pm_carbon_density_other_planted_ac(t,j,ac,ag_pools);
 
 *' CDR from afforestation for each age-class, depending on planning horizon.
@@ -132,6 +130,7 @@ elseif s32_hvarea = 1,
 *** exogenous. All timber plantations are harvested at rotation age and are re-established such that the total plantation area remains constant.
   v32_land.fx(j,harvest32,ac)$(ac.off < p32_rotation_harvest(t,j,harvest32)) = pc32_land(j,harvest32,ac);
   v32_land.fx(j,harvest32,ac)$(ac.off >= p32_rotation_harvest(t,j,harvest32)) = 0;
+  v32_prod_thin_forestry.fx(j) = 0;
   s32_establishment_static = 1;
   s32_establishment_dynamic = 0;
 
@@ -226,16 +225,15 @@ p32_forestry_product_dist(t,i,kforestry)$(sum(kforestry2, p32_demand_forestry_fu
 p32_future_to_current_demand_ratio(t,i)$(pm_demand_forestry(t,i,"wood") > 0) = sum(kforestry, p32_demand_forestry_future(t,i,kforestry)) / pm_demand_forestry(t,i,"wood");
 p32_future_to_current_demand_ratio(t,i)$(pm_demand_forestry(t,i,"wood") = 0) = 0;
 
-* Plantation establishment: in the FRA years the estate follows the scaled FRA plantation area (q32_establishment_area);
-* afterwards the demand share is the sustainable harvest of the estate at the end of the FRA period over the future
-* demand of that year, held constant.
+* In the FRA years the estate follows the scaled FRA plantation area; afterwards, or from the first step in a region
+* without FRA data, its demand share is held at the estate's sustainable harvest over future demand.
 if(ord(t) = 1,
   pc32_plant_area_ini(i) = sum(cell(i,j), sum(ac, p32_land(t,j,"plant",ac)));
 );
 p32_plant_area_target(t,i) = pc32_plant_area_ini(i) * pm_plant_area_index(t,i);
 p32_plant_contr(t,i) = p32_plant_contr(t-1,i);
 p32_plant_contr(t,i)$(p32_plant_area_target(t,i) > 0) = 0;
-p32_plant_contr(t,i)$(p32_plant_area_target(t,i) = 0 AND p32_plant_area_target(t-1,i) > 0 AND sum(kforestry, p32_demand_forestry_future(t,i,kforestry)) > 0) =
+p32_plant_contr(t,i)$(p32_plant_area_target(t,i) = 0 AND (p32_plant_area_target(t-1,i) > 0 OR ord(t) = 1) AND sum(kforestry, p32_demand_forestry_future(t,i,kforestry)) > 0) =
   sum(cell(i,j), sum(ac, pc32_land(j,"plant",ac)) / (p32_rotation_cellular_harvesting(t,j) * s32_ageclass_length) * i32_growing_stock_at_harvest(t,j))
   / sum(kforestry, p32_demand_forestry_future(t,i,kforestry));
 p32_plant_contr(t,i)$(p32_plant_contr(t,i) > s32_plant_contr_max) = s32_plant_contr_max;

@@ -5,14 +5,8 @@
 *** |  MAgPIE License Exception, version 1.0 (see LICENSE file).
 *** |  Contact: magpie@pik-potsdam.de
 
-*' Growing-stock calibration of secdforest and plantation WOOD only (carbon is never bent). Per region an
-*' analytic wood multiplier lambda = FRA growing-stock target / area-weighted growing stock of the
-*' observation-based carbon curve, applied to im_growing_stock in module 14:
-*'   - Natural forest (pm_lambda_nrf): weighted by the initial secdforest (pm_land_secdforest, module 35) plus primforest
-*'   - Plantations (pm_lambda_pla): weighted by the initial estate (pm_land_plantation, module 32)
-*'   - Other planted forest (pm_lambda_opl): weighted by the initial estate (pm_land_other_planted, module 32)
-*' All three reference the model's base year 1995 (initial forest, FRA target interpolated to 1995, carbon density of
-*' 1995). Runs in preloop after module 35 initialises the forest. Conversion C_density (tC/ha) -> GS (m3/ha):
+*' Wood-only calibration (carbon untouched): per region, multiplier = FRA growing stock in 1995 over the stock the carbon
+*' curve gives on the initial estate, for natural forest, plantations and other planted forest; applied in module 14.
 *'   GS = C_density / carbon_fraction * aboveground_fraction / BEF / D  (D = wood density tDM/m3, BEF = expansion factor)
 
 * Compute regional wood density (always needed, also used in M73 for demand conversion and cost regionalization)
@@ -82,6 +76,11 @@ if(s52_growingstock_calib = 1,
   i52_bef_avg(i)$(sum(cell(i,j), pcm_land(j,"secdforest") + pcm_land(j,"primforest") + pcm_land(j,"forestry")) > 0) =
     sum((cell(i,j), clcl), pm_climate_class(j,clcl) * fm_ipcc_bef(clcl) * (pcm_land(j,"secdforest") + pcm_land(j,"primforest") + pcm_land(j,"forestry")))
     / sum(cell(i,j), pcm_land(j,"secdforest") + pcm_land(j,"primforest") + pcm_land(j,"forestry"));
+* Plantation BEF as in module 14 (climate classes of the estate), weighted by the initial estate.
+  i52_bef_pla(i) = i52_bef_avg(i);
+  i52_bef_pla(i)$(sum((cell(i,j),ac), pm_land_plantation(j,ac)) > 0) =
+    sum((cell(i,j),clcl), sum(ac, pm_land_plantation(j,ac)) * fm_plant_clcl(j,clcl) * fm_ipcc_bef(clcl))
+    / sum((cell(i,j),ac), pm_land_plantation(j,ac));
 
 * Wood-only niche floor (s52_gs_niche_floor, tC/ha): per-cell factor lifting arid low-asymptote cells' curve so
 * mature stock >= the floor, applied identically to the lambda denominators (below) and the harvest base (module
@@ -89,9 +88,8 @@ if(s52_growingstock_calib = 1,
   pm_gs_niche_fac(j)$(s52_gs_niche_floor > 0 and fm_carbon_density("y1995",j,"secdforest","vegc") > 1e-6) =
     max(1, s52_gs_niche_floor / fm_carbon_density("y1995",j,"secdforest","vegc"));
 
-* Natural forest (NRF) wood multiplier: FRA base-year target over the growing stock the carbon curves give on the
-* initial natural forest (secdforest on the thinned trajectory plus primforest, cell BEF). The first step ages every
-* pool by one class before its solve, so the reference weights the initial forest shifted by one class.
+* Natural forest multiplier: FRA 1995 target over the curve's stock on the initial natural forest (cell BEF), shifted by
+* one class because the first step ages every pool before its solve.
   i52_land_nrf(j,ac) = 0;
   i52_land_nrf(j,ac)$(ord(ac) > 1) = pm_land_secdforest(j,ac-1);
   i52_land_nrf(j,"acx") = i52_land_nrf(j,"acx") + pm_land_secdforest(j,"acx");
@@ -123,15 +121,15 @@ if(s52_growingstock_calib = 1,
     sum(ac2, i52_land_pla(j,ac2) * pm_carbon_density_plantation_ac("y1995",j,ac2,"vegc"))
     / sum(ac2, i52_land_pla(j,ac2));
   i52_gs_curve_pla(i)$(sum(cell(i,j), sum(ac, pm_land_plantation(j,ac))) > 0) =
-    sum(cell(i,j),
+    sum(cell(i,j)$(sum(clcl, fm_plant_clcl(j,clcl)) > 0),
       sum(ac, pm_land_plantation(j,ac))
       * i52_gs_curve_pla_cell(j)
       * pm_gs_niche_fac(j)
+      / sum(clcl, fm_plant_clcl(j,clcl) * fm_ipcc_bef(clcl))
     )
     / sum(cell(i,j), sum(ac, pm_land_plantation(j,ac)))
     / sm_carbon_fraction
     * fm_aboveground_fraction("forestry")
-    / i52_bef_avg(i)
     / im_vol_conv(i)
   ;
 
@@ -154,8 +152,7 @@ if(s52_growingstock_calib = 1,
 
   pm_lambda_opl(i)$(i52_gs_curve_opl(i) > 0) = f52_fra_gs("y1995",i,"other_planted") / i52_gs_curve_opl(i);
 * Fit of the initial planted estates where FRA measures the stock series: age shares exp(-rate x age) below the harvest
-* age, a regional multiplier per rate meeting the base-year stock, the rate with the smallest rms against the aged and
-* harvested series; module 32 applies the shares (pm_plant_ageshare, pm_oplant_ageshare) in its first step.
+* age; per rate a multiplier meets the 1995 stock, and the rate with the smallest rms against the series is kept.
   i52_fit_unit("plant",t,j,ac)$(sum(clcl, fm_plant_clcl(j,clcl)) > 0) =
     pm_carbon_density_plantation_ac(t,j,ac,"vegc") * pm_gs_niche_fac(j)
     / sm_carbon_fraction * fm_aboveground_fraction("forestry")
@@ -267,20 +264,19 @@ if(s52_growingstock_calib = 1,
     loop(i$(pm_lambda_nrf(i) > i52_bef_avg(i)),
       put_utility "log" / "  lambda_nrf capped at BEF in " i.tl:3 ": " pm_lambda_nrf(i):8:3 " -> " i52_bef_avg(i):8:3;
     );
-    loop(i$(i52_lambda_pla_reg(i) > i52_bef_avg(i)),
-      put_utility "log" / "  lambda_pla capped at BEF in " i.tl:3 ": " i52_lambda_pla_reg(i):8:3 " -> " i52_bef_avg(i):8:3;
+    loop(i$(i52_lambda_pla_reg(i) > i52_bef_pla(i)),
+      put_utility "log" / "  lambda_pla capped at BEF in " i.tl:3 ": " i52_lambda_pla_reg(i):8:3 " -> " i52_bef_pla(i):8:3;
     );
     loop(i$(pm_lambda_opl(i) > i52_bef_avg(i)),
       put_utility "log" / "  lambda_opl capped at BEF in " i.tl:3 ": " pm_lambda_opl(i):8:3 " -> " i52_bef_avg(i):8:3;
     );
     pm_lambda_nrf(i)$(pm_lambda_nrf(i) > i52_bef_avg(i)) = i52_bef_avg(i);
-    i52_lambda_pla_reg(i)$(i52_lambda_pla_reg(i) > i52_bef_avg(i)) = i52_bef_avg(i);
+    i52_lambda_pla_reg(i)$(i52_lambda_pla_reg(i) > i52_bef_pla(i)) = i52_bef_pla(i);
     pm_lambda_opl(i)$(pm_lambda_opl(i) > i52_bef_avg(i)) = i52_bef_avg(i);
   );
 
-* Plantation multiplier per climate class: the FAO 2006 stand stock at the rotation (f52_plant_yield) over the
-* stand stock the carbon curve gives at the cell's rotation with multiplier 1, plantation-area weighted over the
-* cells of the class; capped at the class BEF. Classes without a value keep the regional FRA multiplier.
+* Plantation multiplier per climate class: FAO 2006 stand stock at the rotation over the curve's stock there, capped at
+* the class BEF; classes without a value keep the regional FRA multiplier.
   i52_gs_rot_pla_cell(j)$(i52_fit_area("plant",j) > 0) = sum((t,ac)$(ord(t) = 1 AND ac.off = pm_rotation_cellular_estb("y1995",j)), i52_fit_unit("plant",t,j,ac));
   i52_gs_rot_pla(clcl)$(sum(j, sum(ac, pm_land_plantation(j,ac)) * fm_plant_clcl(j,clcl)) > 0) =
     sum(j, sum(ac, pm_land_plantation(j,ac)) * fm_plant_clcl(j,clcl) * i52_gs_rot_pla_cell(j))

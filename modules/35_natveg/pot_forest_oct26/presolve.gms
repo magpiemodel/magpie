@@ -311,6 +311,8 @@ elseif s35_hvarea = 1,
  v35_hvarea_secdforest.fx(j,ac_sub) = (v35_secdforest.l(j,ac_sub) - v35_secdforest.lo(j,ac_sub))*s35_hvarea_secdforest*m_timestep_length_forestry;
  v35_hvarea_primforest.fx(j) = (vm_land.l(j,"primforest") - vm_land.lo(j,"primforest"))*s35_hvarea_primforest*m_timestep_length_forestry;
  v35_hvarea_other.fx(j,othertype35,ac_sub) = (vm_land_other.l(j,othertype35,ac_sub) - vm_land_other.lo(j,othertype35,ac_sub))*s35_hvarea_other*m_timestep_length_forestry;
+ v35_prod_thin_secdforest.fx(j) = 0;
+ v35_log_secdforest.fx(j,ac) = 0;
 );
 
 * Update biodiversity value
@@ -325,9 +327,8 @@ vm_bv.l(j,"other",potnatveg) =
   sum(bii_class_secd, sum(ac_to_bii_class_secd(ac,bii_class_secd), sum(othertype35, pc35_land_other(j,othertype35,ac))) *
   fm_bii_coeff(bii_class_secd,potnatveg)) * fm_luh2_side_layers(j,potnatveg);
 
-** Sustained yield of other land (Hanzlik 1922): stock of the stands at or above the rotation, cut over the
-** rotation, plus the increment of the younger stands. The rotation is the age of maximum mean annual increment
-** of the cell's other-land growth curve (im_growing_stock). Limits wood production in q35_sustained_yield_other.
+** Sustained yield of other land (Hanzlik 1922): stock at or above the rotation (age of maximum mean annual increment)
+** cut over the rotation, plus the increment of the younger stands.
 p35_rotation_other(j) = 1;
 p35_rotation_other(j)$(smax(ac$(ac.off > 0), im_growing_stock(t,j,ac,"other") / max(ac.off, 1)) > 0) =
   smin(ac$(ac.off > 0 AND im_growing_stock(t,j,ac,"other") / max(ac.off, 1)

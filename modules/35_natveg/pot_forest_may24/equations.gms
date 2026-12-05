@@ -38,8 +38,7 @@
 *' (e.g. due to cropland expansion into forests).
 *' In case of abandoned agricultural land (increase of other natural land),
 *' natural succession, represented by age-class growth, results in increasing carbon stocks.
-*' Secondary forest adds the density gain of unthinned stands and the recovery after logging and subtracts the
-*' carbon lost by selective logging.
+*' Secondary forest also books the density gain of unthinned stands, the recovery after logging and the logging loss.
 
  q35_carbon_primforest(j2,ag_pools,stockType) ..
     vm_carbon_stock(j2,"primforest",ag_pools,stockType) =e=
@@ -161,11 +160,8 @@ q35_prod_secdforest(j2)..
              + v35_prod_thin_secdforest(j2)
              + sum(ac_sub, v35_log_secdforest(j2,ac_sub) * sum(ct, p35_log_stem(ct,j2,ac_sub))) / m_timestep_length_forestry;
 
-*' Thinning: the managed share of the standing secondary forest (module 52) can be thinned each year from the minimum
-*' thinning age on; the yield per hectare (module 14) is the thinning share of the age-class increment. Thinned stands
-*' stay in their age class. Thinning wood pays the production cost of module 73, not the per-hectare clear-cut cost.
-*' The cell's thinning wood is bounded by the managed area not taken by selective logging; postsolve spreads the thinned
-*' area over the age classes in proportion to that area.
+*' Thinning: from the minimum thinning age, the managed share of standing secondary forest (module 52) yields the
+*' thinning share of its increment (module 14) and stays in its age class; selectively logged area is not thinned.
 
 q35_thin_secdforest(j2)..
                v35_prod_thin_secdforest(j2)
@@ -183,18 +179,16 @@ q35_log_managed(j2,ac_sub)$(sum(ct, p35_log_vol(ct,j2,ac_sub)) > 0)..
                =l=
                pm_managed_shr(j2) * p35_trop_shr(j2) * v35_secdforest(j2,ac_sub);
 
-*' The tropical share of a cell's industrial roundwood from natural forest comes from selective logging (a cell's harvest is
-*' attributed to its tropical and non-tropical parts in proportion to their shares). Primary-forest roundwood counts
-*' against the same capacity, although only secondary forest is logged.
+*' The tropical share of a cell's industrial roundwood from natural forest, primary forest included, must come from
+*' selective logging of secondary forest.
 
-q35_log_wood(j2)$(p35_trop_shr(j2) > 0 AND sum(cell(i2,j2), f35_logging(i2,"extract")) > 0)..
+q35_log_wood(j2)$(s35_hvarea = 2 AND p35_trop_shr(j2) > 0 AND sum(cell(i2,j2), f35_logging(i2,"extract")) > 0)..
                p35_trop_shr(j2) * (vm_prod_natveg(j2,"secdforest","wood") + vm_prod_natveg(j2,"primforest","wood")) / sum(cell(i2,j2), pm_removal_factor(i2,"wood"))
                =l=
                sum(ac_sub, v35_log_secdforest(j2,ac_sub) * sum(ct, p35_log_stem(ct,j2,ac_sub))) / m_timestep_length_forestry;
 
-*' Sawlog-grade wood for the floor of module 73: clear-cut wood times the age-dependent sawlog fraction of module 52,
-*' primary forest at the mature fraction, thinning wood at its fixed share; other land yields no sawlogs. Sawlog-grade wood
-*' cannot exceed the physical sawlog content of the harvest nor the part of it sold as industrial roundwood.
+*' Sawlog-grade wood for the floor of module 73, at most the sawlog content of the harvest (module 52 fractions) and the
+*' part of it sold as industrial roundwood; other land yields no sawlogs.
 
 q35_prod_sawlog(j2)..
                vm_prod_sawlog_natveg(j2)
@@ -247,19 +241,16 @@ q35_sustained_yield_secdforest(j2)$(s35_hvarea = 2)..
               =l=
               p35_sustained_yield_secdforest(j2);
 
-*' Harvested area of primary forest can be lower than or equal to its land reduction, as not all
-*' lost area is (or should be) used for production. For secondary forest and other land the split
-*' of the reduction below sets the same limit.
+*' Harvested area of primary forest is at most its land reduction; for secondary forest and other land the split of the
+*' reduction below sets the same limit.
 
 q35_hvarea_primforest(j2)..
                 v35_hvarea_primforest(j2)
                 =l=
                 v35_primforest_reduction(j2);
 
-*' The reduction of each age class consists of its harvested area and its conversion to another land use.
-*' Conversion takes the same share of every age class of a cell, so that the carbon released per hectare is
-*' the pool average and not that of the youngest classes. Harvest keeps its free age-class choice. Classes fixed by
-*' their bounds (free range below 1e-6 mio. ha, `m_boundfix`) take no conversion.
+*' Each age class is reduced by its harvested area plus its conversion; conversion takes the same share of every class of
+*' the cell (except classes fixed by `m_boundfix`), so cleared carbon per hectare is the pool average.
 
 q35_secdforest_conv(j2,ac_sub)..
                 v35_secdforest_reduction(j2,ac_sub)

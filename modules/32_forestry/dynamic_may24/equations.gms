@@ -206,9 +206,8 @@ q32_prod_forestry_future(i2) ..
               sum(cell(i2,j2), (sum(ac_est, v32_land(j2,"plant",ac_est)) + v32_land_missing(j2)) * sum(ct, i32_growing_stock_at_harvest(ct,j2))) / m_timestep_length_forestry
               ;
 
-*' The sustainable supply of the plantation estate after establishment (area / rotation x stock at rotation age, plus
-*' the technical balance term) has to be equal or larger than future demand multiplied with the plantation contribution
-*' factor.
+*' The sustainable supply of the plantation estate (area / rotation x stock at rotation age) covers at least the
+*' plantation share of future demand.
 
 q32_establishment_demand(i2)$(s32_establishment_dynamic = 1 AND sum(ct, p32_plant_contr(ct,i2)) > 0) ..
               sum(cell(i2,j2), (sum(ac, v32_land(j2,"plant",ac)) + v32_land_missing(j2))
@@ -226,10 +225,8 @@ q32_establishment_area(i2)$(s32_establishment_dynamic = 1 AND sum(ct, p32_plant_
               sum(ct, p32_plant_area_target(ct,i2))
               ;
 
-*' After the FRA period the sustainable supply of the estate may not exceed the larger of the demand-based need and the
-*' standing estate's supply, so timber plantations are established for wood demand only (a carbon price acts on the
-*' afforestation pool). A region without an initial plantation estate has no FRA target and no demand share and
-*' establishes no plantations.
+*' After the FRA period the estate's sustainable supply is at most the larger of the demand-based need and the standing
+*' estate's supply, so plantations are established for wood demand only.
 
 q32_establishment_cap(i2)$(s32_establishment_dynamic = 1 AND sum(ct, p32_plant_area_target(ct,i2)) = 0) ..
               sum(cell(i2,j2), sum(ac, v32_land(j2,"plant",ac))
@@ -241,7 +238,7 @@ q32_establishment_cap(i2)$(s32_establishment_dynamic = 1 AND sum(ct, p32_plant_a
 *' In the years with observed data the harvest of the timber plantation estate is limited to the observed wood
 *' removals per ha of estate (`f32_plant_harvest`).
 
-q32_plant_harvest_bound(i2)$(sum(ct, p32_plant_harvest_bound(ct,i2)) > 0) ..
+q32_plant_harvest_bound(i2)$(s32_hvarea = 2 AND sum(ct, p32_plant_harvest_bound(ct,i2)) > 0) ..
               sum(cell(i2,j2), vm_prod_wood_plant(j2))
               =l=
               sum(ct, p32_plant_harvest_bound(ct,i2))
@@ -253,9 +250,8 @@ q32_plant_harvest_bound(i2)$(sum(ct, p32_plant_harvest_bound(ct,i2)) > 0) ..
 q32_oplant_hold(j2)$s32_establishment_dynamic ..
               sum(ac, v32_land(j2,"other_planted",ac)) =l= sum(ac, pc32_land(j2,"other_planted",ac));
 
-*' The clear-cut harvest of each managed pool in a cell is limited to the sustained yield of its estate (stock above the
-*' harvest age spread over one harvest age plus the increment of the younger stands), as for natural vegetation; thinning
-*' has its own limit (`q32_thin_forestry`).
+*' The clear-cut harvest of each managed pool is limited to its sustained yield (stock above the harvest age over one
+*' harvest age, plus the increment of the younger stands).
 
 q32_sustained_yield(j2,harvest32)$(s32_hvarea = 2) ..
               sum(ac_sub, v32_hvarea_forestry(j2,harvest32,ac_sub) * p32_gs_forestry(j2,ac_sub,harvest32)) / m_timestep_length_forestry
@@ -306,19 +302,16 @@ q32_prod_forestry(j2)..
                          / m_timestep_length_forestry
                        + v32_prod_thin_forestry(j2);
 
-*' Thinning of other planted forest (as in module 35 for secondary forest): standing stands from the minimum thinning
-*' age on yield the thinning share of their increment (module 14) and stay in their age class. The cell's thinning wood
-*' is bounded by its standing other planted forest; postsolve spreads the thinned area over the age classes by area.
+*' Thinning of other planted forest, as for secondary forest: from the minimum thinning age, stands yield the thinning
+*' share of their increment (module 14) and stay in their age class.
 
 q32_thin_forestry(j2)..
                          v32_prod_thin_forestry(j2)
                          =l=
                          sum(ac_sub, v32_land(j2,"other_planted",ac_sub) * sum(ct, im_thin_yield_oplant(ct,j2,ac_sub)));
 
-*' Sawlog-grade wood for the floor of module 73: plantations at the fraction of their class, other planted forest at the
-*' age-dependent fraction of natural stands (module 52), thinning wood at its fixed share. Sawlog-grade wood cannot exceed
-*' the physical sawlog content of the harvest nor the part of it sold as industrial roundwood (plantation wood, all of it
-*' industrial roundwood, at its sawlog fraction).
+*' Sawlog-grade wood for the floor of module 73, at most the sawlog content of the harvest (module 52 fractions) and the
+*' part of it sold as industrial roundwood.
 
 q32_prod_sawlog(j2)..
                          vm_prod_sawlog_forestry(j2)
