@@ -5,6 +5,15 @@
 *** |  MAgPIE License Exception, version 1.0 (see LICENSE file).
 *** |  Contact: magpie@pik-potsdam.de
 
+*' Switch for tree cover on cropland (set here, after module 52 has completed the curves in its preloop):
+*' 0 = Use natveg growth curve towards LPJmL natural vegetation
+*' 1 = Use plantation growth curve (faster than natveg) capped at the LPJmL natural vegetation density (tree cover is not harvested)
+if(s29_treecover_plantation = 0,
+ p29_carbon_density_ac(t,j,ac,ag_pools) = pm_carbon_density_secdforest_ac(t,j,ac,ag_pools);
+elseif s29_treecover_plantation = 1,
+ p29_carbon_density_ac(t,j,ac,ag_pools) = min(pm_carbon_density_plantation_ac(t,j,ac,ag_pools), fm_carbon_density(t,j,"secdforest",ag_pools));
+);
+
 * -------------------------------------------------------
 * Semi-Natural Vegetation (SNV)
 * ------------------------------------------------------- 

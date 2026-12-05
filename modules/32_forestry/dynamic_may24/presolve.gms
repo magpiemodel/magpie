@@ -81,8 +81,8 @@ pc32_land(j,"aff",ac_est) = pc32_land(j,"aff",ac_est) + sum(ac_sub,p32_disturban
 pc32_land(j,"aff",ac_sub) = pc32_land(j,"aff",ac_sub) - p32_disturbance_loss_ftype32(t,j,"aff",ac_sub);
 
 * First step: the initial estates of the planted pools take the age shares fitted in module 52 (the fit needs the
-* carbon curves, which module 52 completes after the preloop of this module).
-if(ord(t) = 1,
+* carbon curves, which module 52 completes after the preloop of this module); a mature start stays mature.
+if(ord(t) = 1 AND s32_initial_distribution = 1,
   p32_land_start_ac(j,"plant",ac)$(sum(ac2, pm_plant_ageshare(j,ac2)) > 0) = sum(ac2, pc32_land(j,"plant",ac2)) * pm_plant_ageshare(j,ac);
   p32_land_start_ac(j,"other_planted",ac)$(sum(ac2, pm_oplant_ageshare(j,ac2)) > 0) = sum(ac2, pc32_land(j,"other_planted",ac2)) * pm_oplant_ageshare(j,ac);
   pc32_land(j,harvest32,ac) = p32_land_start_ac(j,harvest32,ac);
@@ -194,8 +194,9 @@ v32_land.fx(j,"aff",ac_est)$(fm_carbon_density(t,j,"forestry","vegc") <= 20) = 0
 
 m_boundfix(v32_land,(j,type32,ac_sub));
 
-** Calculate expected growing stock at rotation age
-i32_growing_stock_at_harvest(t,j) = sum(ac$(ac.off = pm_rotation_cellular_estb(t,j)), im_growing_stock(t,j,ac,"forestry"));
+** Expected removals at rotation age (growing stock times the removal factor), comparable with timber demand
+i32_growing_stock_at_harvest(t,j) = sum(ac$(ac.off = pm_rotation_cellular_estb(t,j)), im_growing_stock(t,j,ac,"forestry"))
+                                    * sum(cell(i,j), pm_removal_factor(i,"wood"));
 
 ** Growing stock of the harvestable forestry pools by harvest sub-pool, so q32_prod_forestry sums over
 ** harvest32 in one term (pure re-indexing of im_growing_stock + im_growing_stock_oplant).
@@ -249,9 +250,8 @@ p32_sustained_yield(j,harvest32) =
   ) / s32_ageclass_length;
 
 * Avoid conflict between afforestation for carbon uptake on land and secdforest restoration
-pm_land_conservation(t,j,"secdforest","restore")$(pm_land_conservation(t,j,"secdforest","restore") > sum(ac, p32_land(t,j,"ndc",ac) + p32_land(t,j,"other_planted",ac) + v32_land.lo(j,"plant",ac) + p32_land(t,j,"aff",ac))+ p32_aff_pol_timestep(t,j))
-        = pm_land_conservation(t,j,"secdforest","restore") - (sum(ac, p32_land(t,j,"ndc",ac) + p32_land(t,j,"other_planted",ac) + p32_land(t,j,"aff",ac) + v32_land.lo(j,"plant",ac)) + p32_aff_pol_timestep(t,j));
-pm_land_conservation(t,j,"secdforest","restore")$(pm_land_conservation(t,j,"secdforest","restore") <= sum(ac, p32_land(t,j,"ndc",ac) + p32_land(t,j,"other_planted",ac) + p32_land(t,j,"aff",ac) + v32_land.lo(j,"plant",ac)) + p32_aff_pol_timestep(t,j)) = 0;
+pm_land_conservation(t,j,"secdforest","restore") = max(0, pm_land_conservation(t,j,"secdforest","restore")
+        - (sum(ac, p32_land(t,j,"ndc",ac) + p32_land(t,j,"other_planted",ac) + p32_land(t,j,"aff",ac) + v32_land.lo(j,"plant",ac)) + p32_aff_pol_timestep(t,j)));
 
 * Update biodiversity value
 vm_bv.l(j,"aff_co2p",potnatveg) =
