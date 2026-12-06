@@ -25,6 +25,8 @@ parameters
  pm_opl_unthinned_ratio(t_all,j,ac)                             Other planted carbon of the unthinned over the thinned curve (1)
  p52_plant_thin_shr(j)                                          Share of the plantation estate in thinned classes outside the tropics (1)
  pm_thin_yield_plant(t_all,j,ac)                                Thinning yield per ha of plantations by age class before the harvest-age window (tC per ha per yr)
+ pm_fit_plant(t_all,j)                                          Flag for a plantation estate fitted to the FRA series in the years of the series (1)
+ pm_fit_oplant(t_all,j)                                         Flag for an other planted estate fitted to the FRA series in the years of the series (1)
  p52_incr_rel(j,ac)                                             Relative net increment of managed stands from inventories (1 per yr)
  pm_incr_on(j)                                                  Flag for a region with an inventory increment (1)
  p52_sawlog_age_ac(j)                                           Age of the full sawlog fraction in age classes (1)

@@ -224,6 +224,9 @@ p32_stocking(t,j,harvest32,ac) = min(p32_stocking(t,j,harvest32,ac), p32_stockin
 p32_stocking_rate(t,j,harvest32,ac) = 0;
 p32_stocking_rate(t,j,harvest32,ac)$(ord(t) > 1 AND p32_thin_yield(t,j,harvest32,ac) > 0 AND p32_gs_curve(j,ac,harvest32) > 0) =
   min(p32_thin_yield(t,j,harvest32,ac) / p32_gs_curve(j,ac,harvest32), (p32_stocking_max(t,j,harvest32,ac) / p32_stocking(t,j,harvest32,ac) - 1) / m_timestep_length_forestry);
+* estates fitted to the FRA series (module 52) follow it up to its last year without a stocking gain
+p32_stocking_rate(t,j,"plant",ac)$(pm_fit_plant(t,j) > 0) = 0;
+p32_stocking_rate(t,j,"other_planted",ac)$(pm_fit_oplant(t,j) > 0) = 0;
 p32_gs_forestry(j,ac,harvest32) = p32_gs_curve(j,ac,harvest32) * p32_stocking(t,j,harvest32,ac);
 p32_thin_yield(t,j,harvest32,ac) = p32_thin_yield(t,j,harvest32,ac) * p32_stocking(t,j,harvest32,ac);
 p32_carbon_density_ac(t,j,harvest32,ac,"vegc") = p32_carbon_density_ac(t,j,harvest32,ac,"vegc") * p32_stocking(t,j,harvest32,ac);

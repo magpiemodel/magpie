@@ -68,6 +68,8 @@ p52_plant_curve_obs(t_all,j,ac)$(i52_plant_obs_shr(j) > 0) = m_growth_vegc(pc52_
 pm_carbon_density_plantation_ac(t_all,j,ac,"vegc")$(i52_plant_obs_shr(j) > 0) =
   i52_plant_obs_shr(j) * p52_plant_curve_obs(t_all,j,ac) + (1 - i52_plant_obs_shr(j)) * pm_carbon_density_plantation_ac(t_all,j,ac,"vegc");
 
+pm_fit_plant(t_all,j) = 0;
+pm_fit_oplant(t_all,j) = 0;
 if(s52_growingstock_calib = 1,
 
 * Compute regional averages for conversion factors
@@ -238,6 +240,9 @@ if(s52_growingstock_calib = 1,
     put_utility "log" / "  not applied for " pool52.tl:7 i.tl:4 "(rate at the edge of the candidate range)";
   );
   i52_fit_reg(pool52,i)$(i52_fit_best(pool52,i) = 1 OR i52_fit_best(pool52,i) = card(rate52)) = 0;
+* the fitted estates follow the FRA series up to its last year, so their stocking degree (module 32) starts after it
+  pm_fit_plant(t_all,j)$(m_year(t_all) <= s52_fit_end) = sum(cell(i,j), i52_fit_reg("plant",i));
+  pm_fit_oplant(t_all,j)$(m_year(t_all) <= s52_fit_end) = sum(cell(i,j), i52_fit_reg("oplant",i));
   i52_fit_lambda(pool52,i) = sum(rate52$(ord(rate52) = i52_fit_best(pool52,i)), p52_fit_lambda(pool52,i,rate52))$(i52_fit_reg(pool52,i) = 1);
   pm_plant_ageshare(j,ac) = sum((cell(i,j),rate52)$(i52_fit_reg("plant",i) = 1 AND ord(rate52) = i52_fit_best("plant",i)), i52_fit_share("plant",rate52,j,ac));
   pm_oplant_ageshare(j,ac) = sum((cell(i,j),rate52)$(i52_fit_reg("oplant",i) = 1 AND ord(rate52) = i52_fit_best("oplant",i)), i52_fit_share("oplant",rate52,j,ac));
