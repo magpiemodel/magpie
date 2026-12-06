@@ -9,11 +9,17 @@
 pc32_land(j,type32,ac) = v32_land.l(j,type32,ac);
 *' @stop
 
-* thinned area per age class (reporting): the cell's thinning wood spread in proportion to the standing area
-p32_thin_wmax(j) = sum(ac_sub, v32_land.l(j,"other_planted",ac_sub) * im_thin_yield_oplant(t,j,ac_sub));
-o32_thin_forestry(t,j,ac) = 0;
-o32_thin_forestry(t,j,ac_sub)$(p32_thin_wmax(j) > 0 AND im_thin_yield_oplant(t,j,ac_sub) > 0) =
-  v32_land.l(j,"other_planted",ac_sub) * v32_prod_thin_forestry.l(j) / p32_thin_wmax(j);
+* thinned area per age class: the pool's thinning wood spread in proportion to the standing area
+p32_thin_wmax(j,harvest32) = sum(ac_sub, v32_land.l(j,harvest32,ac_sub) * p32_thin_yield(t,j,harvest32,ac_sub));
+o32_thin_forestry(t,j,harvest32,ac) = 0;
+o32_thin_forestry(t,j,"other_planted",ac_sub)$(p32_thin_wmax(j,"other_planted") > 0 AND p32_thin_yield(t,j,"other_planted",ac_sub) > 0) =
+  v32_land.l(j,"other_planted",ac_sub) * v32_prod_thin_forestry.l(j) / p32_thin_wmax(j,"other_planted");
+o32_thin_forestry(t,j,"plant",ac_sub)$(p32_thin_wmax(j,"plant") > 0 AND p32_thin_yield(t,j,"plant",ac_sub) > 0) =
+  v32_land.l(j,"plant",ac_sub) * v32_prod_thin_plant.l(j) / p32_thin_wmax(j,"plant");
+* stocking degree at the end of the step: the unthinned part keeps its gain
+pc32_stocking(j,harvest32,ac) = p32_stocking(t,j,harvest32,ac) * (1 + m_timestep_length_forestry * p32_stocking_rate(t,j,harvest32,ac)
+  * max(0, 1 - o32_thin_forestry(t,j,harvest32,ac) / max(v32_land.l(j,harvest32,ac), 1e-12)));
+x32_stocking_post(t,j,harvest32,ac) = pc32_stocking(j,harvest32,ac);
 
 *#################### R SECTION START (OUTPUT DEFINITIONS) #####################
  ov_cost_fore(t,i,"marginal")                        = vm_cost_fore.m(i);
@@ -27,6 +33,7 @@ o32_thin_forestry(t,j,ac_sub)$(p32_thin_wmax(j) > 0 AND im_thin_yield_oplant(t,j
  ov32_cost_establishment(t,i,"marginal")             = v32_cost_establishment.m(i);
  ov32_hvarea_forestry(t,j,harvest32,ac,"marginal")   = v32_hvarea_forestry.m(j,harvest32,ac);
  ov32_prod_thin_forestry(t,j,"marginal")             = v32_prod_thin_forestry.m(j);
+ ov32_prod_thin_plant(t,j,"marginal")                = v32_prod_thin_plant.m(j);
  ov_prod_branch_forestry(t,j,"marginal")             = vm_prod_branch_forestry.m(j);
  ov_prod_sawlog_forestry(t,j,"marginal")             = vm_prod_sawlog_forestry.m(j);
  ov_prod_wood_plant(t,j,"marginal")                  = vm_prod_wood_plant.m(j);
@@ -51,6 +58,7 @@ o32_thin_forestry(t,j,ac_sub)$(p32_thin_wmax(j) > 0 AND im_thin_yield_oplant(t,j
  oq32_aff_est(t,j,"marginal")                        = q32_aff_est.m(j);
  oq32_hvarea_forestry(t,j,harvest32,ac,"marginal")   = q32_hvarea_forestry.m(j,harvest32,ac);
  oq32_thin_forestry(t,j,"marginal")                  = q32_thin_forestry.m(j);
+ oq32_thin_plant(t,j,"marginal")                     = q32_thin_plant.m(j);
  oq32_prod_branch(t,j,"marginal")                    = q32_prod_branch.m(j);
  oq32_prod_sawlog(t,j,"marginal")                    = q32_prod_sawlog.m(j);
  oq32_sawlog_wood(t,j,"marginal")                    = q32_sawlog_wood.m(j);
@@ -91,6 +99,7 @@ o32_thin_forestry(t,j,ac_sub)$(p32_thin_wmax(j) > 0 AND im_thin_yield_oplant(t,j
  ov32_cost_establishment(t,i,"level")                = v32_cost_establishment.l(i);
  ov32_hvarea_forestry(t,j,harvest32,ac,"level")      = v32_hvarea_forestry.l(j,harvest32,ac);
  ov32_prod_thin_forestry(t,j,"level")                = v32_prod_thin_forestry.l(j);
+ ov32_prod_thin_plant(t,j,"level")                   = v32_prod_thin_plant.l(j);
  ov_prod_branch_forestry(t,j,"level")                = vm_prod_branch_forestry.l(j);
  ov_prod_sawlog_forestry(t,j,"level")                = vm_prod_sawlog_forestry.l(j);
  ov_prod_wood_plant(t,j,"level")                     = vm_prod_wood_plant.l(j);
@@ -115,6 +124,7 @@ o32_thin_forestry(t,j,ac_sub)$(p32_thin_wmax(j) > 0 AND im_thin_yield_oplant(t,j
  oq32_aff_est(t,j,"level")                           = q32_aff_est.l(j);
  oq32_hvarea_forestry(t,j,harvest32,ac,"level")      = q32_hvarea_forestry.l(j,harvest32,ac);
  oq32_thin_forestry(t,j,"level")                     = q32_thin_forestry.l(j);
+ oq32_thin_plant(t,j,"level")                        = q32_thin_plant.l(j);
  oq32_prod_branch(t,j,"level")                       = q32_prod_branch.l(j);
  oq32_prod_sawlog(t,j,"level")                       = q32_prod_sawlog.l(j);
  oq32_sawlog_wood(t,j,"level")                       = q32_sawlog_wood.l(j);
@@ -155,6 +165,7 @@ o32_thin_forestry(t,j,ac_sub)$(p32_thin_wmax(j) > 0 AND im_thin_yield_oplant(t,j
  ov32_cost_establishment(t,i,"upper")                = v32_cost_establishment.up(i);
  ov32_hvarea_forestry(t,j,harvest32,ac,"upper")      = v32_hvarea_forestry.up(j,harvest32,ac);
  ov32_prod_thin_forestry(t,j,"upper")                = v32_prod_thin_forestry.up(j);
+ ov32_prod_thin_plant(t,j,"upper")                   = v32_prod_thin_plant.up(j);
  ov_prod_branch_forestry(t,j,"upper")                = vm_prod_branch_forestry.up(j);
  ov_prod_sawlog_forestry(t,j,"upper")                = vm_prod_sawlog_forestry.up(j);
  ov_prod_wood_plant(t,j,"upper")                     = vm_prod_wood_plant.up(j);
@@ -179,6 +190,7 @@ o32_thin_forestry(t,j,ac_sub)$(p32_thin_wmax(j) > 0 AND im_thin_yield_oplant(t,j
  oq32_aff_est(t,j,"upper")                           = q32_aff_est.up(j);
  oq32_hvarea_forestry(t,j,harvest32,ac,"upper")      = q32_hvarea_forestry.up(j,harvest32,ac);
  oq32_thin_forestry(t,j,"upper")                     = q32_thin_forestry.up(j);
+ oq32_thin_plant(t,j,"upper")                        = q32_thin_plant.up(j);
  oq32_prod_branch(t,j,"upper")                       = q32_prod_branch.up(j);
  oq32_prod_sawlog(t,j,"upper")                       = q32_prod_sawlog.up(j);
  oq32_sawlog_wood(t,j,"upper")                       = q32_sawlog_wood.up(j);
@@ -219,6 +231,7 @@ o32_thin_forestry(t,j,ac_sub)$(p32_thin_wmax(j) > 0 AND im_thin_yield_oplant(t,j
  ov32_cost_establishment(t,i,"lower")                = v32_cost_establishment.lo(i);
  ov32_hvarea_forestry(t,j,harvest32,ac,"lower")      = v32_hvarea_forestry.lo(j,harvest32,ac);
  ov32_prod_thin_forestry(t,j,"lower")                = v32_prod_thin_forestry.lo(j);
+ ov32_prod_thin_plant(t,j,"lower")                   = v32_prod_thin_plant.lo(j);
  ov_prod_branch_forestry(t,j,"lower")                = vm_prod_branch_forestry.lo(j);
  ov_prod_sawlog_forestry(t,j,"lower")                = vm_prod_sawlog_forestry.lo(j);
  ov_prod_wood_plant(t,j,"lower")                     = vm_prod_wood_plant.lo(j);
@@ -243,6 +256,7 @@ o32_thin_forestry(t,j,ac_sub)$(p32_thin_wmax(j) > 0 AND im_thin_yield_oplant(t,j
  oq32_aff_est(t,j,"lower")                           = q32_aff_est.lo(j);
  oq32_hvarea_forestry(t,j,harvest32,ac,"lower")      = q32_hvarea_forestry.lo(j,harvest32,ac);
  oq32_thin_forestry(t,j,"lower")                     = q32_thin_forestry.lo(j);
+ oq32_thin_plant(t,j,"lower")                        = q32_thin_plant.lo(j);
  oq32_prod_branch(t,j,"lower")                       = q32_prod_branch.lo(j);
  oq32_prod_sawlog(t,j,"lower")                       = q32_prod_sawlog.lo(j);
  oq32_sawlog_wood(t,j,"lower")                       = q32_sawlog_wood.lo(j);

@@ -29,9 +29,8 @@
 *' plus the increment of the younger stands).
 *' Wood production from secondary forest is limited to its sustained yield in the same way.
 *' The managed share of secondary forest can be thinned from a minimum age on: thinned stands yield a share
-*' of their increment and stay in their age class. Where an inventory gives the increment of managed stands
-*' by age (`f52_incr_rel`), the increment that is not thinned stays in the stand as a density state, up to
-*' the old-growth stock of the growth curve (`s35_stand_dens_cap`); wood and vegetation carbon follow it.
+*' of their increment and stay in their age class. Thinning that is not taken stays in the stand as a stocking
+*' degree, up to the unthinned trajectory (`s35_stocking_cap`); wood and vegetation carbon follow it.
 *' Where `f35_logging` gives a log volume per ha and a carbon loss per m3, the tropical share of industrial
 *' roundwood from secondary forest comes from selective logging: a logged stand stays in its age class,
 *' loses density, and recovers with the recovery time of Rutishauser et al. (2015).

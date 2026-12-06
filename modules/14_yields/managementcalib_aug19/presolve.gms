@@ -98,6 +98,8 @@ im_thin_yield_secdforest(t,j,ac) = pm_thin_yield_secdforest(t,j,ac) / sm_carbon_
     / p14_bef(j) * pm_gs_niche_fac(j) * sum(cell(i,j), pm_lambda_nrf(i));
 im_thin_yield_oplant(t,j,ac) = pm_thin_yield_oplant(t,j,ac) / sm_carbon_fraction * fm_aboveground_fraction("secdforest")
     / p14_bef(j) * pm_gs_niche_fac(j) * sum(cell(i,j), pm_lambda_opl(i));
+im_thin_yield_plant(t,j,ac) = pm_thin_yield_plant(t,j,ac) / sm_carbon_fraction * fm_aboveground_fraction("forestry")
+    / p14_bef_plant(j) * pm_gs_niche_fac(j) * pm_lambda_pla(j);
 
 ** Non-stem wood of a felled stand per unit stem stock: the above-ground biomass of the carbon chain beyond the calibrated
 ** stem, at most the BEF remainder. Other land carries no stem multiplier above 1, so it holds the BEF remainder.

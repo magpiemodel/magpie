@@ -84,7 +84,7 @@ m_sigmoid_time_interpol(p35_damage_fader,sm_fix_SSP2,s35_forest_damage_end,0,1);
 * ---------------------------------------
 
   pc35_secdforest(j,ac) = i35_secdforest(j,ac);
-  pc35_dens(j,ac) = 1;
+  pc35_stocking(j,ac) = 1;
   pc35_land_other(j,othertype35,ac) = i35_land_other(j,othertype35,ac);
 
 * Initialize biodiversity value

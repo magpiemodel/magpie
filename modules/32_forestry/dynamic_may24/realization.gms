@@ -37,6 +37,8 @@
 *' Other planted forest is a harvestable pool of its own: it starts on a survey age structure where one exists or the fitted one (`pm_oplant_ageshare`),
 *' is harvested from a harvest age per climate class (`f32_planted_rotation`) or per region where an inventory
 *' gives it (`f32_planted_rotation_reg`), can be thinned like managed secondary forest, and does not expand.
+*' Timber plantations in the temperate and boreal classes can be thinned from half the rotation. Thinning that is not
+*' taken stays in the stand as a stocking degree, as for secondary forest.
 *' The harvest of each pool is limited to the sustained yield of its estate; in the years with data the
 *' plantation harvest of a region with a fitted estate is also limited to the observed removals per ha (`f32_plant_harvest`).
 *' Plantations supply industrial roundwood only; wood fuel from the managed pools comes from other planted forest

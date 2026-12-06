@@ -22,6 +22,7 @@ parameters
  im_nonstem_frac(t,j,land_timber)                        Non-stem above-ground wood per unit stem growing stock (1)
  im_nonstem_frac_oplant(t,j)                             Non-stem above-ground wood per unit stem growing stock of other-planted forest (1)
  im_thin_yield_oplant(t,j,ac)                            Thinning yield of other-planted forest by age class (tDM per ha per yr)
+ im_thin_yield_plant(t,j,ac)                             Thinning yield of timber plantations by age class (tDM per ha per yr)
  pm_yields_semi_calib(j,kve,w)                           Potential yields calibrated to FAO regional levels (tDM per ha per yr)
  i14_calib_yields_hist(i,w)                              Calibrated yields average over region and crop type at the historical reference year (tDM per ha per yr)
  i14_calib_yields_ratio(i)                               Irrigated to rainfed yield ratio for calibrated yields (1)

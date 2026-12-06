@@ -104,6 +104,12 @@ p32_land(t,j,type32,"acx") = p32_land(t,j,type32,"acx") + sum(ac$(ord(ac) > card
 * set ac_est to zero
 p32_land(t,j,type32,ac_est) = 0;
 *' @stop
+* the stocking degree moves with the area; acx merges by area; new stands start at 1
+p32_stocking(t,j,harvest32,ac) = 1;
+p32_stocking(t,j,harvest32,ac)$(ord(ac) > s32_shift) = pc32_stocking(j,harvest32,ac-s32_shift);
+p32_stocking(t,j,harvest32,"acx")$(p32_land(t,j,harvest32,"acx") > 0) =
+  sum(ac$(ord(ac) >= card(ac)-s32_shift), pc32_land(j,harvest32,ac) * pc32_stocking(j,harvest32,ac)) / p32_land(t,j,harvest32,"acx");
+p32_stocking(t,j,harvest32,ac_est) = 1;
 
 ** Calculate v32_land.l
 v32_land.l(j,type32,ac) = p32_land(t,j,type32,ac);
@@ -123,6 +129,7 @@ if(s32_hvarea = 0,
 *** zero. Fixed timber plantations. No harvest. No establisment.
   v32_hvarea_forestry.fx(j,harvest32,ac_sub) = 0;
   v32_prod_thin_forestry.fx(j) = 0;
+  v32_prod_thin_plant.fx(j) = 0;
   v32_land.fx(j,harvest32,ac) = pc32_land(j,harvest32,ac);
   s32_establishment_static = 1;
   s32_establishment_dynamic = 0;
@@ -132,6 +139,7 @@ elseif s32_hvarea = 1,
   v32_land.lo(j,harvest32,ac)$(ac.off >= p32_rotation_harvest(t,j,harvest32)) = 0;
   v32_land.up(j,harvest32,ac)$(ac.off >= p32_rotation_harvest(t,j,harvest32)) = pc32_land(j,harvest32,ac);
   v32_prod_thin_forestry.fx(j) = 0;
+  v32_prod_thin_plant.fx(j) = 0;
   s32_establishment_static = 1;
   s32_establishment_dynamic = 0;
 
@@ -200,11 +208,35 @@ i32_growing_stock_at_harvest(t,j) = sum(ac$(ac.off = pm_rotation_cellular_estb(t
 
 ** Growing stock of the harvestable forestry pools by harvest sub-pool, so q32_prod_forestry sums over
 ** harvest32 in one term (pure re-indexing of im_growing_stock + im_growing_stock_oplant).
-p32_gs_forestry(j,ac,"plant")         = im_growing_stock(t,j,ac,"forestry");
-p32_gs_forestry(j,ac,"other_planted") = im_growing_stock_oplant(t,j,ac);
+p32_gs_curve(j,ac,"plant")         = im_growing_stock(t,j,ac,"forestry");
+p32_gs_curve(j,ac,"other_planted") = im_growing_stock_oplant(t,j,ac);
+** Stocking degree (as module 35): unthinned stands keep their thinning yield up to the unthinned trajectory, the acx stock
+** of the curve, in the lowered share of other planted forest the unlowered curve (module 52). Plantations thin from half the rotation.
+p32_thin_yield(t,j,harvest32,ac) = 0;
+p32_thin_yield(t,j,"other_planted",ac) = im_thin_yield_oplant(t,j,ac);
+p32_thin_yield(t,j,"plant",ac)$(ac.off >= p32_rotation_harvest(t,j,"plant") / 2 AND ac.off < p32_rotation_harvest(t,j,"plant")) =
+  im_thin_yield_plant(t,j,ac);
+p32_stocking_max(t,j,harvest32,ac) = 1;
+p32_stocking_max(t,j,harvest32,ac)$(p32_gs_curve(j,ac,harvest32) > 0) = max(1, p32_gs_curve(j,"acx",harvest32) / p32_gs_curve(j,ac,harvest32));
+p32_stocking_max(t,j,"other_planted",ac)$(p32_gs_curve(j,ac,"other_planted") > 0) =
+  pm_thin_frame(j) * p32_stocking_max(t,j,"other_planted",ac) + (1 - pm_thin_frame(j)) * pm_opl_unthinned_ratio(t,j,ac);
+p32_stocking(t,j,harvest32,ac) = min(p32_stocking(t,j,harvest32,ac), p32_stocking_max(t,j,harvest32,ac));
+p32_stocking_rate(t,j,harvest32,ac) = 0;
+p32_stocking_rate(t,j,harvest32,ac)$(ord(t) > 1 AND p32_thin_yield(t,j,harvest32,ac) > 0 AND p32_gs_curve(j,ac,harvest32) > 0) =
+  min(p32_thin_yield(t,j,harvest32,ac) / p32_gs_curve(j,ac,harvest32), (p32_stocking_max(t,j,harvest32,ac) / p32_stocking(t,j,harvest32,ac) - 1) / m_timestep_length_forestry);
+p32_gs_forestry(j,ac,harvest32) = p32_gs_curve(j,ac,harvest32) * p32_stocking(t,j,harvest32,ac);
+p32_thin_yield(t,j,harvest32,ac) = p32_thin_yield(t,j,harvest32,ac) * p32_stocking(t,j,harvest32,ac);
+p32_carbon_density_ac(t,j,harvest32,ac,"vegc") = p32_carbon_density_ac(t,j,harvest32,ac,"vegc") * p32_stocking(t,j,harvest32,ac);
+p32_carbon_accum(t,j,harvest32,ac,ag_pools) = 0;
+p32_carbon_accum(t,j,harvest32,ac,"vegc") = p32_carbon_density_ac(t,j,harvest32,ac,"vegc") * m_timestep_length_forestry * p32_stocking_rate(t,j,harvest32,ac);
+* forgone gain per unit of thinning wood, weighted with the start-of-step area of the thinnable classes
+p32_thin_closs(t,j,harvest32,ag_pools) = 0;
+p32_thin_closs(t,j,harvest32,ag_pools)$(sum(ac_sub, p32_land(t,j,harvest32,ac_sub) * p32_thin_yield(t,j,harvest32,ac_sub)) > 0) =
+  sum(ac_sub, p32_land(t,j,harvest32,ac_sub) * p32_carbon_accum(t,j,harvest32,ac_sub,ag_pools))
+  / sum(ac_sub, p32_land(t,j,harvest32,ac_sub) * p32_thin_yield(t,j,harvest32,ac_sub));
 * stem biomass increment of the standing other planted forest per yr, read by module 73
-pm_oplant_incr(j) = sum(ac$(ord(ac) < card(ac)), pc32_land(j,"other_planted",ac)
-  * (p32_gs_forestry(j,ac+1,"other_planted") - p32_gs_forestry(j,ac,"other_planted"))) / s32_ageclass_length;
+pm_oplant_incr(j) = sum(ac$(ord(ac) < card(ac)), pc32_land(j,"other_planted",ac) * p32_stocking(t,j,"other_planted",ac)
+  * (p32_gs_curve(j,ac+1,"other_planted") - p32_gs_curve(j,ac,"other_planted"))) / s32_ageclass_length;
 
 ** demand for establishment decision depends on s32_demand_establishment:
 ** s32_demand_establishment = 0 static (establishment based on current demand)
@@ -246,7 +278,7 @@ p32_plant_supply_cap(t,i) = max(sum(kforestry, p32_demand_forestry_future(t,i,kf
 * Sustained yield of the managed pools at their harvest age, as for secondary forest in module 35
 p32_sustained_yield(j,harvest32) =
   ( sum(ac$(ac.off >= p32_rotation_harvest(t,j,harvest32)), pc32_land(j,harvest32,ac) * p32_gs_forestry(j,ac,harvest32)) / p32_rotation_harvest(t,j,harvest32)
-  + sum(ac$(ac.off < p32_rotation_harvest(t,j,harvest32)), pc32_land(j,harvest32,ac) * (p32_gs_forestry(j,ac+1,harvest32) - p32_gs_forestry(j,ac,harvest32)))
+  + sum(ac$(ac.off < p32_rotation_harvest(t,j,harvest32)), pc32_land(j,harvest32,ac) * p32_stocking(t,j,harvest32,ac) * (p32_gs_curve(j,ac+1,harvest32) - p32_gs_curve(j,ac,harvest32)))
   ) / s32_ageclass_length;
 
 * Avoid conflict between afforestation for carbon uptake on land and secdforest restoration

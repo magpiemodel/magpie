@@ -47,7 +47,7 @@
  q35_carbon_secdforest(j2,ag_pools,stockType) ..
     vm_carbon_stock(j2,"secdforest",ag_pools,stockType) =e=
       m_carbon_stock_ac(v35_secdforest,p35_carbon_density_secdforest,"ac","ac_sub")
-    + sum(ac_sub, v35_secdforest(j2,ac_sub) * sum(ct, p35_carbon_accum(ct,j2,ac_sub,ag_pools)))
+    + p35_gain_shr(j2) * sum(ac_sub, v35_secdforest(j2,ac_sub) * sum(ct, p35_carbon_accum(ct,j2,ac_sub,ag_pools)))
     - v35_prod_thin_secdforest(j2) * sum(ct, p35_thin_closs(ct,j2,ag_pools))
     + sum(ac_sub, v35_secdforest(j2,ac_sub) * sum(ct, p35_carbon_rec(ct,j2,ac_sub,ag_pools)))
     - sum(ac_sub, v35_log_secdforest(j2,ac_sub) * sum(ct, p35_log_closs(ct,j2,ac_sub,ag_pools)));

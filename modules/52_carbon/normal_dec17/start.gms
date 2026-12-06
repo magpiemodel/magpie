@@ -47,14 +47,16 @@ pm_carbon_density_secdforest_ac(t_all,j,ac,"litc") = m_growth_litc_soilc(pc52_ca
 pm_carbon_density_other_planted_ac(t_all,j,ac,"vegc") = m_growth_vegc(pc52_carbon_density_start(t_all,j,"vegc"),fm_carbon_density(t_all,j,"secdforest","vegc"),sum(clcl,pm_climate_class(j,clcl)*f52_growth_par(clcl,"k","other_planted")),sum(clcl,pm_climate_class(j,clcl)*f52_growth_par(clcl,"m","other_planted")),(ord(ac)-1));
 pm_carbon_density_other_planted_ac(t_all,j,ac,"litc") = m_growth_litc_soilc(pc52_carbon_density_start(t_all,j,"litc"),fm_carbon_density(t_all,j,"secdforest","litc"),(ord(ac)-1));
 
-*** Thinning: from the minimum age a managed stand yields s52_thin_share of the curve increment per year and stands at the
-*** curve minus the removals; secondary forest weights it by the managed share (f52_managed_share), afforestation and
-*** young forest on other land stay unthinned, other planted forest is managed throughout.
+*** Thinning: from the minimum age a managed stand yields s52_thin_share of the curve increment per year, on the cell's
+*** share of thinned classes (arid and polar never); secondary forest is managed in the share f52_managed_share, other
+*** planted forest throughout; afforestation and young forest on other land stay unthinned.
 pm_thin_min_ac(j) = round(sum(clcl, pm_climate_class(j,clcl) * f52_thin_min_age(clcl)) / sum(clcl, pm_climate_class(j,clcl)) / 5);
 *** Classes whose minimum age is the oldest age class (arid and polar: never thinned) stay out of the mean.
 p52_thin_cl_shr(j) = sum(clcl$(f52_thin_min_age(clcl) < 5 * (card(ac) - 2)), pm_climate_class(j,clcl));
 pm_thin_min_ac(j)$(p52_thin_cl_shr(j) > 0) = round(sum(clcl$(f52_thin_min_age(clcl) < 5 * (card(ac) - 2)), pm_climate_class(j,clcl) * f52_thin_min_age(clcl)) / p52_thin_cl_shr(j) / 5);
 pm_managed_shr(j) = sum(cell(i,j), f52_managed_share(i));
+p52_thin_shr(j) = 0;
+p52_thin_shr(j)$(sum(clcl, pm_climate_class(j,clcl)) > 0) = p52_thin_cl_shr(j) / sum(clcl, pm_climate_class(j,clcl));
 pm_thin_yield_secdforest(t_all,j,ac) = 0;
 pm_thin_yield_secdforest(t_all,j,ac)$(ac.off >= pm_thin_min_ac(j) AND ord(ac) < card(ac)) =
   s52_thin_share * (pm_carbon_density_secdforest_ac(t_all,j,ac+1,"vegc") - pm_carbon_density_secdforest_ac(t_all,j,ac,"vegc")) / 5;
@@ -70,12 +72,24 @@ pm_thin_yield_secdforest(t_all,j,ac)$(s52_thin_share > 0 AND pm_incr_on(j) AND a
   max(0, p52_incr_rel(j,ac) * pm_carbon_density_secdforest_ac(t_all,j,ac,"vegc") - (pm_carbon_density_secdforest_ac(t_all,j,ac+1,"vegc") - pm_carbon_density_secdforest_ac(t_all,j,ac,"vegc"))$(ord(ac) < card(ac)) / 5);
 pm_thin_yield_oplant(t_all,j,ac)$(s52_thin_share > 0 AND pm_incr_on(j) AND ac.off >= pm_thin_min_ac(j)) =
   max(0, p52_incr_rel(j,ac) * pm_carbon_density_other_planted_ac(t_all,j,ac,"vegc") - (pm_carbon_density_other_planted_ac(t_all,j,ac+1,"vegc") - pm_carbon_density_other_planted_ac(t_all,j,ac,"vegc"))$(ord(ac) < card(ac)) / 5);
+pm_thin_yield_secdforest(t_all,j,ac) = pm_thin_yield_secdforest(t_all,j,ac) * p52_thin_shr(j);
+pm_thin_yield_oplant(t_all,j,ac) = pm_thin_yield_oplant(t_all,j,ac) * p52_thin_shr(j);
 p52_mnet_shr(j) = s52_managed_net * sum(clcl_mnet52, pm_climate_class(j,clcl_mnet52));
+*** Frame of the curve: the thinned stand where an inventory increment is given or in clcl_mnet52 (observed biomass at or
+*** above the LPJmL asymptote); in the tropical share the unmanaged ceiling (observed biomass below it), lowered by the removals.
+p52_lower_shr(j) = (1 - pm_incr_on(j)) * max(0, p52_thin_shr(j) - p52_mnet_shr(j));
+pm_thin_frame(j) = 1;
+pm_thin_frame(j)$(p52_thin_shr(j) > 0) = 1 - p52_lower_shr(j) / p52_thin_shr(j);
 pm_carbon_density_secdforest_eff(t_all,j,ac,ag_pools) = pm_carbon_density_secdforest_ac(t_all,j,ac,ag_pools);
 pm_carbon_density_secdforest_eff(t_all,j,ac,"vegc")$(ac.off >= pm_thin_min_ac(j)) = pm_carbon_density_secdforest_ac(t_all,j,ac,"vegc")
-  - (1 - max(p52_mnet_shr(j), pm_incr_on(j))) * pm_managed_shr(j) * s52_thin_share * (pm_carbon_density_secdforest_ac(t_all,j,ac,"vegc") - sum(ac2$(ac2.off = pm_thin_min_ac(j)), pm_carbon_density_secdforest_ac(t_all,j,ac2,"vegc")));
-pm_carbon_density_other_planted_ac(t_all,j,ac,"vegc")$(ac.off >= pm_thin_min_ac(j)) = pm_carbon_density_other_planted_ac(t_all,j,ac,"vegc")
-  - (1 - max(p52_mnet_shr(j), pm_incr_on(j))) * s52_thin_share * (pm_carbon_density_other_planted_ac(t_all,j,ac,"vegc") - sum(ac2$(ac2.off = pm_thin_min_ac(j)), pm_carbon_density_other_planted_ac(t_all,j,ac2,"vegc")));
+  - p52_lower_shr(j) * pm_managed_shr(j) * s52_thin_share * (pm_carbon_density_secdforest_ac(t_all,j,ac,"vegc") - sum(ac2$(ac2.off = pm_thin_min_ac(j)), pm_carbon_density_secdforest_ac(t_all,j,ac2,"vegc")));
+p52_opl_removed(t_all,j,ac) = 0;
+p52_opl_removed(t_all,j,ac)$(ac.off >= pm_thin_min_ac(j)) =
+  p52_lower_shr(j) * s52_thin_share * (pm_carbon_density_other_planted_ac(t_all,j,ac,"vegc") - sum(ac2$(ac2.off = pm_thin_min_ac(j)), pm_carbon_density_other_planted_ac(t_all,j,ac2,"vegc")));
+pm_opl_unthinned_ratio(t_all,j,ac) = 1;
+pm_opl_unthinned_ratio(t_all,j,ac)$(pm_carbon_density_other_planted_ac(t_all,j,ac,"vegc") - p52_opl_removed(t_all,j,ac) > 0) =
+  pm_carbon_density_other_planted_ac(t_all,j,ac,"vegc") / (pm_carbon_density_other_planted_ac(t_all,j,ac,"vegc") - p52_opl_removed(t_all,j,ac));
+pm_carbon_density_other_planted_ac(t_all,j,ac,"vegc") = pm_carbon_density_other_planted_ac(t_all,j,ac,"vegc") - p52_opl_removed(t_all,j,ac);
 
 *** Sawlog floor (module 73): a natural or other planted stand yields its Koeppen sawlog fraction from the sawlog age on,
 *** rising linearly from zero at half that age; plantations yield the fraction of their class; thinning wood a fixed share.

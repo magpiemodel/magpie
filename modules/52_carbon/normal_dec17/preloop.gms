@@ -332,3 +332,12 @@ if(s52_growingstock_calib = 1,
   );
 
 );
+
+*** Plantation thinning on the final curve, temperate and boreal classes only (tropical and arid plantations are short-rotation
+*** pulpwood); module 32 applies it from half the rotation to the rotation.
+p52_plant_thin_shr(j) = 0;
+p52_plant_thin_shr(j)$(sum(clcl, fm_plant_clcl(j,clcl)) > 0) =
+  sum(clcl$(not clcl_trop(clcl) AND f52_thin_min_age(clcl) < 5 * (card(ac) - 2)), fm_plant_clcl(j,clcl)) / sum(clcl, fm_plant_clcl(j,clcl));
+pm_thin_yield_plant(t_all,j,ac) = 0;
+pm_thin_yield_plant(t_all,j,ac)$(ord(ac) < card(ac)) = s52_thin_share * p52_plant_thin_shr(j)
+  * max(0, pm_carbon_density_plantation_ac(t_all,j,ac+1,"vegc") - pm_carbon_density_plantation_ac(t_all,j,ac,"vegc")) / 5;

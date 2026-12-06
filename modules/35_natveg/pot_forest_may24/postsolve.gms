@@ -15,12 +15,12 @@ p35_thin_secdforest(t,j,ac)$(p35_thin_wmax(j) <= 0) = 0;
 
 *secdforest age class calculation
 pc35_secdforest(j,ac) = v35_secdforest.l(j,ac);
-* stand density at the end of the step: the unthinned part keeps its gain
-pc35_dens(j,ac) = p35_dens(t,j,ac) * (1 + m_timestep_length_forestry * p35_dens_rate(t,j,ac)
-  * (1 - p35_thin_secdforest(t,j,ac) / max(v35_secdforest.l(j,ac), 1e-12))
+* stocking degree at the end of the step: the unthinned part of the gaining share keeps its gain
+pc35_stocking(j,ac) = p35_stocking(t,j,ac) * (1 + m_timestep_length_forestry * p35_stocking_rate(t,j,ac)
+  * max(0, p35_gain_shr(j) - p35_thin_secdforest(t,j,ac) / max(v35_secdforest.l(j,ac), 1e-12))
   - p35_log_loss(t,j,ac) * v35_log_secdforest.l(j,ac) / max(v35_secdforest.l(j,ac), 1e-12))
-  + p35_dens_rec(t,j,ac);
-x35_dens_post(t,j,ac) = pc35_dens(j,ac);
+  + p35_stocking_rec(t,j,ac);
+x35_stocking_post(t,j,ac) = pc35_stocking(j,ac);
 
 *other land age class calculation
 pc35_land_other(j,othertype35,ac) = vm_land_other.l(j,othertype35,ac);

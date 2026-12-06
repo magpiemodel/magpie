@@ -107,10 +107,14 @@ sum(ac_est, v32_land(j2,"aff",ac_est)) =l= sum(ac, v32_land(j2,"aff",ac)) - sum(
 ************** Carbon stock ********************
 *-----------------------------------------------
 *' Forestry above ground carbon stocks are calculated as the product of forestry land (`v32_land`) and the area
-*' weighted mean of carbon density for carbon pools (`p32_carbon_density_ac`).
+*' weighted mean of carbon density for carbon pools (`p32_carbon_density_ac`), plus the gain of unthinned stands
+*' minus the gain forgone by thinning, as for secondary forest.
 
  q32_carbon(j2,ag_pools,stockType) .. vm_carbon_stock(j2,"forestry",ag_pools,stockType) =e=
-            m_carbon_stock_ac(v32_land,p32_carbon_density_ac,"type32,ac","type32,ac_sub");
+            m_carbon_stock_ac(v32_land,p32_carbon_density_ac,"type32,ac","type32,ac_sub")
+          + sum((harvest32,ac_sub), v32_land(j2,harvest32,ac_sub) * sum(ct, p32_carbon_accum(ct,j2,harvest32,ac_sub,ag_pools)))
+          - v32_prod_thin_forestry(j2) * sum(ct, p32_thin_closs(ct,j2,"other_planted",ag_pools))
+          - v32_prod_thin_plant(j2) * sum(ct, p32_thin_closs(ct,j2,"plant",ag_pools));
 
 *' Forestry land expansion and reduction is calculated as follows:
 
@@ -300,15 +304,20 @@ q32_prod_forestry(j2)..
                          =e=
                          sum((harvest32,ac_sub), v32_hvarea_forestry(j2,harvest32,ac_sub) * p32_gs_forestry(j2,ac_sub,harvest32))
                          / m_timestep_length_forestry
-                       + v32_prod_thin_forestry(j2);
+                       + v32_prod_thin_forestry(j2) + v32_prod_thin_plant(j2);
 
-*' Thinning of other planted forest, as for secondary forest: from the minimum thinning age, stands yield the thinning
-*' share of their increment (module 14) and stay in their age class.
+*' Thinning, as for secondary forest: other planted forest from the minimum thinning age, timber plantations in the
+*' temperate and boreal classes from half the rotation; stands yield the thinning share of their increment and stay in their age class.
 
 q32_thin_forestry(j2)..
                          v32_prod_thin_forestry(j2)
                          =l=
-                         sum(ac_sub, v32_land(j2,"other_planted",ac_sub) * sum(ct, im_thin_yield_oplant(ct,j2,ac_sub)));
+                         sum(ac_sub, v32_land(j2,"other_planted",ac_sub) * sum(ct, p32_thin_yield(ct,j2,"other_planted",ac_sub)));
+
+q32_thin_plant(j2)..
+                         v32_prod_thin_plant(j2)
+                         =l=
+                         sum(ac_sub, v32_land(j2,"plant",ac_sub) * sum(ct, p32_thin_yield(ct,j2,"plant",ac_sub)));
 
 *' Sawlog-grade wood for the floor of module 73, at most the sawlog content of the harvest (module 52 fractions) and the
 *' part of it sold as industrial roundwood.
@@ -319,20 +328,22 @@ q32_prod_sawlog(j2)..
                          sum(cell(i2,j2), pm_removal_factor(i2,"wood")) * (
                          sum(ac_sub, v32_hvarea_forestry(j2,"plant",ac_sub) * p32_gs_forestry(j2,ac_sub,"plant")) * pm_sawlog_frac_plant(j2) / m_timestep_length_forestry
                        + sum(ac_sub, v32_hvarea_forestry(j2,"other_planted",ac_sub) * p32_gs_forestry(j2,ac_sub,"other_planted") * pm_sawlog_frac(j2,ac_sub)) / m_timestep_length_forestry
-                       + v32_prod_thin_forestry(j2) * pm_sawlog_frac_thin);
+                       + (v32_prod_thin_forestry(j2) + v32_prod_thin_plant(j2)) * pm_sawlog_frac_thin);
 
 q32_sawlog_wood(j2)..
                          vm_prod_sawlog_forestry(j2)
                          =l=
-                         vm_prod_forestry(j2,"wood") - (1 - pm_sawlog_frac_plant(j2)) * vm_prod_wood_plant(j2);
+                         vm_prod_forestry(j2,"wood") - (1 - pm_sawlog_frac_plant(j2)) * vm_prod_wood_plant(j2)
+                       + (pm_sawlog_frac_thin - pm_sawlog_frac_plant(j2)) * sum(cell(i2,j2), pm_removal_factor(i2,"wood")) * v32_prod_thin_plant(j2);
 
-*' Plantation harvest volume for the sawlog floor of module 73.
+*' Plantation wood (clear-cut and thinning) as industrial roundwood volume, for the sawlog floor of module 73.
 
 q32_prod_wood_plant(j2)..
                          vm_prod_wood_plant(j2)
                          =e=
                          sum(cell(i2,j2), pm_removal_factor(i2,"wood"))
-                         * sum(ac_sub, v32_hvarea_forestry(j2,"plant",ac_sub) * p32_gs_forestry(j2,ac_sub,"plant")) / m_timestep_length_forestry;
+                         * (sum(ac_sub, v32_hvarea_forestry(j2,"plant",ac_sub) * p32_gs_forestry(j2,ac_sub,"plant")) / m_timestep_length_forestry
+                            + v32_prod_thin_plant(j2));
 
 *' Plantation harvest is sold as industrial roundwood, so wood fuel from the managed pools comes only from other planted
 *' forest (harvest and thinning).
@@ -356,7 +367,8 @@ q32_cost_hvarea(i2)..
 q32_prod_branch(j2)..
                          vm_prod_branch_forestry(j2)
                          =e=
-                         sum(ac_sub, v32_hvarea_forestry(j2,"plant",ac_sub) * p32_gs_forestry(j2,ac_sub,"plant")) / m_timestep_length_forestry * sum(ct, im_nonstem_frac(ct,j2,"forestry"))
+                         (sum(ac_sub, v32_hvarea_forestry(j2,"plant",ac_sub) * p32_gs_forestry(j2,ac_sub,"plant")) / m_timestep_length_forestry
+                          + v32_prod_thin_plant(j2)) * sum(ct, im_nonstem_frac(ct,j2,"forestry"))
                        + (sum(ac_sub, v32_hvarea_forestry(j2,"other_planted",ac_sub) * p32_gs_forestry(j2,ac_sub,"other_planted")) / m_timestep_length_forestry
                           + v32_prod_thin_forestry(j2)) * sum(ct, im_nonstem_frac_oplant(ct,j2));
 

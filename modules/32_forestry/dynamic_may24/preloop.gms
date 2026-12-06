@@ -104,6 +104,7 @@ abort$(abs(p32_forestry_check) > 1e-6) "forestry sub-pool initialisation broke a
 
 ** Initialize forestry land types
 pc32_land(j,type32,ac) = p32_land_start_ac(j,type32,ac);
+pc32_stocking(j,harvest32,ac) = 1;
 
 ** Provide timber plantation area as interface for module 52 growing stock calibration
 pm_land_plantation(j,ac) = pc32_land(j,"plant",ac);
