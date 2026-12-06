@@ -37,7 +37,6 @@ scalars
   s32_plant_contr_max               Maximum plantation contribution for establishment decision (percent) / 1 /
   s32_demand_establishment          Boolean switch for establishment demand assumption 1=forward looking 0=static (1) / 1 /
   s32_npi_ndc_reversal              Year in which NPI NDC reversal should take place (1) / Inf /
-  s32_min_plant_shr                 Minimum share of plantations in planted forests (1) / 0 /
   s32_annual_aff_limit              Annual upper limit for re-afforestation as share of overall forest establishment potential (1) / 0.03 /
   s32_max_rotation                  Maximum commercial plantation rotation (yr) / 90 /
   s32_ageclass_length               Length of one age class (yr) / 5 /

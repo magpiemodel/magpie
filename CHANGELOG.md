@@ -8,29 +8,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### changed
 - **32_forestry** other planted forest is a harvestable pool of its own: survey age structure where reported (`f32_planted_ageclass.cs3`), harvest age per climate class or region (`f32_planted_rotation.cs3`, `f32_planted_rotation_reg.cs3`), thinning, no expansion; deducted from the secondary-forest restoration target like the NDC pool
-- **32_forestry** timber plantations start on a survey age structure (`f32_planted_ageclass.cs3`), follow the FRA 2025 plantation area until 2025 (`f32_plant_area.cs4`, `q32_establishment_area`) and are established for wood demand afterwards; `s32_min_plant_shr` 0.05 to 0
+- **32_forestry** timber plantations start on a survey age structure (`f32_planted_ageclass.cs3`), follow the FRA 2025 plantation area until 2025 (`f32_plant_area.cs4`, `q32_establishment_area`) and are established for wood demand afterwards
 - **32_forestry** plantation quantities per cluster on the climate-class shares of its plantation estate (`f32_plant_clcl.cs3`, `f32_plantedforest.cs2` per cluster); rotation per region and class where national statistics exist (`f32_planted_rotation_reg.cs3`)
 - **32_forestry** harvest of plantations and other planted forest limited to the sustained yield of the estate (`q32_sustained_yield`); plantation harvest until 2025 at most the observed removals per ha (`f32_plant_harvest.cs4`)
 - **32_forestry** plantations supply industrial roundwood only, wood fuel from the managed pools comes from other planted forest (`q32_woodfuel_oplant`) and harvest residues (module 73)
 - **35_natveg** wood from secondary forest and other land limited to the sustained yield (`q35_sustained_yield_secdforest`, `q35_sustained_yield_other`)
 - **35_natveg, 52_carbon, 32_forestry** thinning of managed secondary forest, other planted forest and temperate and boreal timber plantations (`s52_thin_share`, `f52_managed_share.cs4`, `f52_thin_min_age.cs4`), at the inventory increment where given (`f52_incr_rel.cs3`)
-- **35_natveg, 32_forestry** thinning not taken stays in the stand as a stocking degree up to the unthinned trajectory (`s35_stocking_cap`); wood and vegetation carbon follow it
+- **35_natveg, 32_forestry** thinning not taken stays in the stand as a stocking degree up to the unthinned trajectory; wood and vegetation carbon follow it
 - **35_natveg, 73_timber** selective logging of secondary forest in the tropical share of a region where `f35_logging.cs3` gives a log volume per ha and a carbon loss per m3; natural forest supplies at least `f73_natforest_share.cs4` of the region's industrial roundwood there
-- **28_ageclass, 35_natveg** the youngest age classes take the ~35-year class area with GFAD ages only, now set in module 28 (`c28_ageclass_source`)
+- **28_ageclass** forest age classes from GAMI v2.1 only, without the ~35-year flatten of the youngest classes
 - **52_carbon, 14_yields** wood multipliers calibrated to the FRA 2025 growing stock in the base year 1995 on the initial estates (`pm_land_secdforest`, `pm_land_other_planted`); other planted forest with its own multiplier (`pm_lambda_opl`)
 - **52_carbon** FRA growing stock of all categories in `f52_fra_gs.cs3` (replaces `f52_fra_nrf_gs.cs4`, `f52_fra_pla_gs.cs4`); BEF cap of the natural-forest multiplier on the forest-area-weighted regional BEF
 - **52_carbon** calibration reference of other planted forest counts the stands at the harvest age as cut in the first step
 - **52_carbon, 32_forestry** initial age structure and wood multiplier of timber plantations and other planted forest fitted in the preloop to the FRA growing-stock series, in regions with a measured series (`f52_fra_gs.cs3`, `f52_fra_measured.cs3`, `s52_fit_measured_shr`); the observed removals bound the plantation harvest there
 - **52_carbon** plantation multiplier per climate class from the FAO 2006 stand yield (`f52_plant_yield.cs4`), per region and class where national statistics exist (`f52_plant_yield_reg.cs3`)
-- **52_carbon** plantations reach the LPJmL potential at the rotation age (`s52_plant_asymp_anchor` 3; modes 0 to 3 replace the tropical class list); tropical classes (`clcl_trop`, module 45) on the observed Bukoski 2022 curve
+- **52_carbon** plantations reach the LPJmL potential at the rotation age; tropical classes (`clcl_trop`, module 45) on the observed Bukoski 2022 curve
 - **52_carbon** carbon of planted stands raised where the observed stem volume needs a multiplier above the BEF (`s52_lift_max`)
-- **52_carbon** natural regrowth at the Robinson 2025 mean rate (`s52_natveg_growth_scalar` 0.83 to 1) times a factor per climate class (`f52_natveg_rate.cs4`); temperate and boreal secondary forest read as the net stock of managed stands (`s52_managed_net`)
+- **52_carbon** natural regrowth rate with a factor per climate class (`f52_natveg_rate.cs4`: 0.83 in the tropical, arid and polar classes, 1 in the temperate and boreal classes) in place of the global 0.83; temperate and boreal secondary forest read as the net stock of managed stands
 - **52_carbon** growth parameters from `f52_growth_par_3curve_v2.csv` in place of `f52_growth_par_3curve.csv`: natural regrowth in the temperate and boreal classes refitted to Robinson et al. 2025 by Koeppen class, other planted forest there on the managed-stand curve of national inventories
 - **32_forestry, 29_cropland** the plantation-curve option of afforestation and cropland tree cover is capped at the natural vegetation carbon density
 - **73_timber, 32_forestry, 35_natveg** removals under bark and net of felling losses (`pm_removal_factor`, `s73_bark_ratio`, `f73_felling_loss.cs3`)
 - **73_timber, 14_yields** wood fuel residues from the non-stem wood of felled stands and the felling losses (`s73_residue_recovery`, `f73_nonstem_woody_share.cs4`)
 - **73_timber** wood fuel from sources outside the modelled stocks for the renewable share of demand that the secondary-forest and other planted increment does not supply (`f73_woodfuel_nonforest.cs4`, `q73_prod_nonforest`, `pm_oplant_incr`)
-- **73_timber** sawlog floor on regional industrial roundwood outside plantations (`s73_sawlog_floor`, `f73_sawlog_share.csv`, `f52_sawlog.cs3`)
+- **73_timber** sawlog floor on regional industrial roundwood outside plantations (`f73_sawlog_share.csv`, `f52_sawlog.cs3`)
 - **73_timber** observed timber demand years until 2020 (`t_past_forestry`)
 - **21_trade** `selfsuff_reduced`: wood fuel production at demand times the observed self-sufficiency (no share of the trade pool); industrial roundwood keeps the observed self-sufficiency before `sm_fix_SSP2`
 - **56_ghg_policy** `s56_minimum_cprice` default 3.67 to 0
@@ -54,7 +54,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **30_croparea** The switches `c30_rotation_rules` and `c30_rotation_incentives` are replaced by a single `c30_rotation_policy`, which selects the rule thresholds in `rules_sep26` and the penalty levels in `penalties_sep26`. Both realizations offer a `none` policy, and `agroforestry` is added as a new policy. `penalties_sep26` restricts the rule set to the rules that carry a penalty and uses a single fixed set of thresholds. Minimum-share rules are enforced for the first time. This changes results relative to `detail_apr24` and requires recalibration.
 
 ### removed
-- **32_forestry, 73_timber** switches `s32_plant_contr_growth_*`, `s73_residue_ratio` and `s73_woodfuel_stacking_factor`
+- **28_ageclass, 32_forestry, 35_natveg, 52_carbon, 73_timber** removed switches `c28_ageclass_source` (GFAD ages), `c52_growth_par_source` (Braakhekke curves), `s52_growingstock_calib`, `s52_lambda_bef_cap`, `s52_managed_net`, `s52_natveg_growth_scalar`, `s52_plant_asymp_anchor`, `s52_plantation_threshold`, `s32_min_plant_shr`, `s32_plant_contr_growth_*`, `s35_stocking_cap`, `s73_residue_ratio`, `s73_sawlog_floor`, `s73_sticky_harvest` and `s73_woodfuel_stacking_factor`; the constants `s52_gs_niche_floor`, `s52_lift_max`, `s52_fit_measured_shr`, `s73_bark_ratio`, `s73_residue_recovery`, `s73_hvint_*` and `s73_hvcapital_depreciation` are set in `input.gms` only
 - **30_croparea** Removed the `simple_apr24` realization, the bioenergy tree (betr) target machinery including the `s30_betr_*` switches, and `i30_rotation_rules`.
 - **30_croparea** Removed the `detail_apr24` realization and its switch `s30_implementation`, superseded by `penalties_sep26` (`s30_implementation = 0`) and `rules_sep26` (`s30_implementation = 1`).
 - **35_natveg** removed interface `vm_natforest_reduction` and equation `q35_natforest_reduction`: their only reader was the old lock.

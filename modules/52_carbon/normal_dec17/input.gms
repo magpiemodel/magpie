@@ -34,40 +34,23 @@ fm_carbon_density(t_all,j,land_forest,c_pools)$(fm_carbon_density(t_all,j,land_f
 * fm_carbon_density does not provide meaningful numbers for urban.
 fm_carbon_density(t_all,j,"urban","soilc") = fm_carbon_density(t_all,j,"other","soilc")
 
-$setglobal c52_growth_par_source  refit
-* options: refit (default), braakhekke
-
 parameter f52_growth_par(clcl,chap_par,forest_type) Parameters for chapman-richards equation (1)
 /
 $ondelim
-$ifthen "%c52_growth_par_source%" == "braakhekke"
-$include "./modules/52_carbon/input/f52_growth_par.csv"
-$else
 $include "./modules/52_carbon/input/f52_growth_par_3curve_v2.csv"
-$endif
 $offdelim
 /
 ;
 
-* legacy Braakhekke curves carry no other_planted type -> fall back to naturally regenerating forest
-$ifthen "%c52_growth_par_source%" == "braakhekke"
-f52_growth_par(clcl,chap_par,"other_planted") = f52_growth_par(clcl,chap_par,"natveg");
-$endif
-
 scalars
-  s52_growingstock_calib   Switch for growing-stock wood-multiplier (lambda) calibration to FRA - natural forest and plantations 1=on 0=off (1) / 1 /
   s52_gs_niche_floor       Niche floor on mature secdforest veg carbon for the WOOD conversion only - lifts arid divide-by-near-zero cells 0=off (tC per ha) / 15 /
-  s52_plant_asymp_anchor   Mode of the maximum plantation stand carbon per climate class 0 to 3 (1) / 3 /
-  s52_natveg_growth_scalar Global multiplier on the natural-regrowth rate k (1) / 1 /
-  s52_lambda_bef_cap       Cap wood multiplier lambda at the biomass expansion factor - lambda greater than BEF implies harvested stemwood exceeding aboveground biomass 1=on 0=off (1) / 1 /
   s52_lift_max             Upper bound of the carbon lift of planted pools where the observed stem volume exceeds the BEF bound - 1 = no lift (1) / 3 /
   s52_fit_measured_shr     Minimum share of the area of a planted pool with a measured FRA growing-stock series for the fit of its initial estate - above 1 = no fit (1) / 0.5 /
-  s52_managed_net          Secondary-forest curve in clcl_mnet52 read as the net stock of thinned stands 1=on 0=off (1) / 1 /
   s52_thin_share           Share of the stand increment removed by thinning in managed stands from the minimum thinning age on 0=off (1) / 0.5 /
   s52_sawlog_frac_thin     Sawlog fraction of thinning wood (1) / 0.25 /
 ;
 
-parameter f52_natveg_rate(clcl) Factor on the natural-regrowth rate k on top of s52_natveg_growth_scalar (1)
+parameter f52_natveg_rate(clcl) Factor on the natural-regrowth rate k per climate class (1)
 /
 $ondelim
 $include "./modules/52_carbon/input/f52_natveg_rate.cs4"
@@ -75,8 +58,8 @@ $offdelim
 /
 ;
 
-f52_growth_par(clcl,"k","natveg")        = s52_natveg_growth_scalar * f52_natveg_rate(clcl) * f52_growth_par(clcl,"k","natveg");
-f52_growth_par(clcl,"k","other_planted") = s52_natveg_growth_scalar * f52_natveg_rate(clcl) * f52_growth_par(clcl,"k","other_planted");
+f52_growth_par(clcl,"k","natveg")        = f52_natveg_rate(clcl) * f52_growth_par(clcl,"k","natveg");
+f52_growth_par(clcl,"k","other_planted") = f52_natveg_rate(clcl) * f52_growth_par(clcl,"k","other_planted");
 
 parameter f52_plant_asymp_agc(clcl) Managed-plantation aboveground-C asymptote target - Bukoski 2022 (tC per ha)
 /

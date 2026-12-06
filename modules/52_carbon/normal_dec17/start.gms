@@ -13,8 +13,7 @@ pc52_carbon_density_start(t_all,j,"litc") = fm_carbon_density(t_all,j,"past","li
 * Forestry
 * ----------------------------
 
-* Plantation carbon-curve asymptote (vegc): the LPJmL natural potential (secdforest ceiling). Module 52
-* preloop optionally re-levels it per climate class to an observed managed plateau (s52_plant_asymp_anchor).
+* Plantation carbon-curve asymptote (vegc): the LPJmL natural potential (secdforest ceiling), reached at the rotation age (preloop).
 i52_plant_asymptote(t_all,j) = fm_carbon_density(t_all,j,"secdforest","vegc");
 
 *calculate vegetation age-class carbon density in current time step with chapman richards equation
@@ -36,7 +35,7 @@ pm_carbon_density_plantation_ac(t_all,j,ac,"litc") = m_growth_litc_soilc(pc52_ca
 
 *** Secondary forest
 *calculate vegetation age-class carbon density in current time step with chapman richards equation
-*** k is pre-scaled in input.gms (s52_natveg_growth_scalar, f52_natveg_rate) for every curve built from "natveg".
+*** k is pre-scaled in input.gms (f52_natveg_rate) for every curve built from "natveg".
 *** Carbon only: pm_lambda_nrf (preloop) is calibrated on this curve.
 pm_carbon_density_secdforest_ac(t_all,j,ac,"vegc") = m_growth_vegc(pc52_carbon_density_start(t_all,j,"vegc"),fm_carbon_density(t_all,j,"secdforest","vegc"),sum(clcl,pm_climate_class(j,clcl)*f52_growth_par(clcl,"k","natveg")),sum(clcl,pm_climate_class(j,clcl)*f52_growth_par(clcl,"m","natveg")),(ord(ac)-1));
 
@@ -74,7 +73,7 @@ pm_thin_yield_oplant(t_all,j,ac)$(s52_thin_share > 0 AND pm_incr_on(j) AND ac.of
   max(0, p52_incr_rel(j,ac) * pm_carbon_density_other_planted_ac(t_all,j,ac,"vegc") - (pm_carbon_density_other_planted_ac(t_all,j,ac+1,"vegc") - pm_carbon_density_other_planted_ac(t_all,j,ac,"vegc"))$(ord(ac) < card(ac)) / 5);
 pm_thin_yield_secdforest(t_all,j,ac) = pm_thin_yield_secdforest(t_all,j,ac) * p52_thin_shr(j);
 pm_thin_yield_oplant(t_all,j,ac) = pm_thin_yield_oplant(t_all,j,ac) * p52_thin_shr(j);
-p52_mnet_shr(j) = s52_managed_net * sum(clcl_mnet52, pm_climate_class(j,clcl_mnet52));
+p52_mnet_shr(j) = sum(clcl_mnet52, pm_climate_class(j,clcl_mnet52));
 *** Frame of the curve: the thinned stand where an inventory increment is given or in clcl_mnet52 (observed biomass at or
 *** above the LPJmL asymptote); in the tropical share the unmanaged ceiling (observed biomass below it), lowered by the removals.
 p52_lower_shr(j) = (1 - pm_incr_on(j)) * max(0, p52_thin_shr(j) - p52_mnet_shr(j));
@@ -104,7 +103,7 @@ im_vol_conv(i) = 0.5;
 
 *** Other land
 *calculate vegetation age-class carbon density in current time step with chapman richards equation
-*** Uses the "natveg" rate, pre-scaled by s52_natveg_growth_scalar (input.gms), so regrowth stays consistent
+*** Uses the "natveg" rate, pre-scaled by f52_natveg_rate (input.gms), so regrowth stays consistent
 *** with secondary forest. Other land is not FRA-calibrated, so its wood follows this carbon curve directly.
 pm_carbon_density_other_ac(t_all,j,ac,"vegc") = m_growth_vegc(pc52_carbon_density_start(t_all,j,"vegc"),fm_carbon_density(t_all,j,"other","vegc"),sum(clcl,pm_climate_class(j,clcl)*f52_growth_par(clcl,"k","natveg")),sum(clcl,pm_climate_class(j,clcl)*f52_growth_par(clcl,"m","natveg")),(ord(ac)-1));
 

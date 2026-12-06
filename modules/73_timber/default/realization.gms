@@ -21,11 +21,11 @@
 *' recovered share of the non-stem wood of felled stands and of the felling losses.
 *' Wood fuel can also come from sources outside the modelled stocks (trees outside forests, dead wood), up to the
 *' renewable share of demand (`f73_woodfuel_nonforest`) that the secondary-forest and other planted increment does not supply.
-*' A sawlog floor (`s73_sawlog_floor`) requires sawlog-grade wood to cover the FAO share of sawlogs and veneer logs
+*' A sawlog floor requires sawlog-grade wood to cover the FAO share of sawlogs and veneer logs
 *' in a region's industrial roundwood outside plantations; where selective logging is modelled, natural forest
 *' supplies at least `f73_natforest_share` of the region's industrial roundwood.
 *' Natural-vegetation harvest capacity (primary forest, secondary forest and other land) is treated as a
-*' depreciating capital stock (`s73_sticky_harvest`), so ramping a harvest source up or down carries an
+*' depreciating capital stock, so ramping a harvest source up or down carries an
 *' annuitized cost. This damps the timestep-to-timestep switching between harvest sources while leaving
 *' the FRA-pinned wood volume and the carbon curves unchanged.
 

@@ -57,9 +57,7 @@ p32_cdr_ac(t,j,ac) = 0;
 ini32(j,ac) = no;
 ini32(j,ac) = yes$(ord(ac) >= 1 AND ac.off < p32_rotation_cellular_harvesting("y1995",j));
 
-** Set minimum share of plantations in planted forest
 p32_plantedforest(j) = f32_plantedforest(j);
-p32_plantedforest(j)$(p32_plantedforest(j) < s32_min_plant_shr) = s32_min_plant_shr;
 
 ** Survey age structure here; module 52 may replace it in the first step (pm_plant_ageshare, pm_oplant_ageshare).
 ** Split the initial forestry area into timber plantations ("plant", the p32_plantedforest share) and the

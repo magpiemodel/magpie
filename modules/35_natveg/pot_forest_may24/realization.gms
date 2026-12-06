@@ -30,7 +30,7 @@
 *' Wood production from secondary forest is limited to its sustained yield in the same way.
 *' The managed share of secondary forest can be thinned from a minimum age on: thinned stands yield a share
 *' of their increment and stay in their age class. Thinning that is not taken stays in the stand as a stocking
-*' degree, up to the unthinned trajectory (`s35_stocking_cap`); wood and vegetation carbon follow it.
+*' degree, up to the unthinned trajectory; wood and vegetation carbon follow it.
 *' Where `f35_logging` gives a log volume per ha and a carbon loss per m3, the tropical share of industrial
 *' roundwood from secondary forest comes from selective logging: a logged stand stays in its age class,
 *' loses density, and recovers with the recovery time of Rutishauser et al. (2015).
@@ -41,8 +41,7 @@
 *' @limitations The satellite age-class data (module [28_ageclass]) contain a large share of very
 *' young secondary forest whose regrowth MAgPIE would over-credit, because disturbances that keep this
 *' forest young in reality (shifting cultivation, fire, small-scale clearing) are not represented
-*' explicitly. With GFAD ages (`c28_ageclass_source = gfad`) module [28_ageclass] therefore
-*' sets the youngest classes to the ~35-year class area; with GAMI ages (default) the observed ages are used. Additionally, in this module realization, harvested secondary forest stays
+*' explicitly. Additionally, in this module realization, harvested secondary forest stays
 *' secondary forest and harvested primary forest is reclassified as secondary forest.
 *' Secondary-forest harvest is not age-differentiated, so cost-minimising harvest draws first on the
 *' oldest, highest-carbon stands (the planted-forest pools are instead harvested at their rotation age).

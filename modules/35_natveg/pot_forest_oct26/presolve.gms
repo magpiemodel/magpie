@@ -115,14 +115,14 @@ pc35_secdforest(j,ac) = p35_secdforest(t,j,ac);
 *' curve where the curve is the thinned stand, the natural curve where it is lowered (module 52); wood and vegetation carbon
 *' scale with it. Where no inventory increment is given only the managed share gains. No gain in the first (calibration) step.
 p35_stocking_max(t,j,ac) = 1;
-p35_stocking_max(t,j,ac)$(s35_stocking_cap > 0 AND im_growing_stock(t,j,ac,"secdforest") > 0 AND pm_carbon_density_secdforest_eff(t,j,ac,"vegc") > 0) =
-  pm_thin_frame(j) * max(1, s35_stocking_cap * im_growing_stock(t,j,"acx","secdforest") / im_growing_stock(t,j,ac,"secdforest"))
+p35_stocking_max(t,j,ac)$(im_growing_stock(t,j,ac,"secdforest") > 0 AND pm_carbon_density_secdforest_eff(t,j,ac,"vegc") > 0) =
+  pm_thin_frame(j) * max(1, im_growing_stock(t,j,"acx","secdforest") / im_growing_stock(t,j,ac,"secdforest"))
   + (1 - pm_thin_frame(j)) * pm_carbon_density_secdforest_ac(t,j,ac,"vegc") / pm_carbon_density_secdforest_eff(t,j,ac,"vegc");
 p35_stocking(t,j,ac) = min(p35_stocking(t,j,ac), p35_stocking_max(t,j,ac));
 p35_gain_shr(j) = pm_managed_shr(j);
 p35_gain_shr(j)$(pm_incr_on(j) > 0) = 1;
 p35_stocking_rate(t,j,ac) = 0;
-p35_stocking_rate(t,j,ac)$(ord(t) > 1 AND s35_stocking_cap > 0 AND im_growing_stock(t,j,ac,"secdforest") > 0) =
+p35_stocking_rate(t,j,ac)$(ord(t) > 1 AND im_growing_stock(t,j,ac,"secdforest") > 0) =
   min(im_thin_yield_secdforest(t,j,ac) / im_growing_stock(t,j,ac,"secdforest"), (p35_stocking_max(t,j,ac) / p35_stocking(t,j,ac) - 1) / m_timestep_length_forestry);
 p35_gs_secdforest(t,j,ac) = im_growing_stock(t,j,ac,"secdforest") * p35_stocking(t,j,ac);
 p35_thin_yield_secdforest(t,j,ac) = im_thin_yield_secdforest(t,j,ac) * p35_stocking(t,j,ac);

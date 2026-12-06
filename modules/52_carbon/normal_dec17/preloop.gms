@@ -12,48 +12,18 @@
 * Compute regional wood density (always needed, also used in M73 for demand conversion and cost regionalization)
 im_vol_conv(i) = sum((cell(i,j), clcl), pm_climate_class(j,clcl) * f52_volumetric_conversion(clcl)) / sum(cell(i,j), 1);
 
-* Default: identity wood multiplier (no wood recalibration when growing-stock calib is off)
 pm_lambda_nrf(i) = 1;
 i52_lambda_pla_reg(i) = 1;
 pm_lambda_pla(j) = 1;
 pm_lambda_opl(i) = 1;
 pm_gs_niche_fac(j) = 1;
 
-* Plantation carbon ceiling by s52_plant_asymp_anchor (modes in config/default.cfg): 1 and 2 re-level the curve per
-* climate class by the Bukoski 2022 plateau over the plantation-area-weighted LPJmL value; 3 is set in the block below.
-p52_plant_asymp_agc_eff(clcl) = 0;
-if(s52_plant_asymp_anchor = 1 or s52_plant_asymp_anchor = 2, p52_plant_asymp_agc_eff(clcl) = f52_plant_asymp_agc(clcl); );
-
-* Plantation-area-weighted mean LPJmL AGC asymptote per climate class in the base year 1995, as the
-* lambda block below; pm_land_plantation is the static base-year estate.
-p52_lpjml_asymp_agc(clcl)$(
-    sum(j, sum(ac, pm_land_plantation(j,ac)) * fm_plant_clcl(j,clcl)) > 0) =
-    sum(j,
-        sum(ac, pm_land_plantation(j,ac)) * fm_plant_clcl(j,clcl)
-      * fm_carbon_density("y1995",j,"secdforest","vegc") * fm_aboveground_fraction("forestry"))
-  / sum(j,
-        sum(ac, pm_land_plantation(j,ac)) * fm_plant_clcl(j,clcl));
-
-* Re-levelling factor (default 1; only where an anchor target and a positive LPJmL mean exist)
-p52_plant_asymp_factor(clcl) = 1;
-p52_plant_asymp_factor(clcl)$(p52_plant_asymp_agc_eff(clcl) > 0 and p52_lpjml_asymp_agc(clcl) > 0) =
-    p52_plant_asymp_agc_eff(clcl) / p52_lpjml_asymp_agc(clcl);
-if(s52_plant_asymp_anchor = 1, p52_plant_asymp_factor(clcl) = min(1, p52_plant_asymp_factor(clcl)); );
-
-* Rescale the plantation vegc curve by the per-cell effective factor (climate-share weighted).
-* Multiplying A*shape by the factor = (A*factor)*shape: asymptote re-levelled, shape untouched.
-pm_carbon_density_plantation_ac(t_all,j,ac,"vegc") =
-    pm_carbon_density_plantation_ac(t_all,j,ac,"vegc")
-  * sum(clcl, fm_plant_clcl(j,clcl) * p52_plant_asymp_factor(clcl));
-
-* 3: a stand is harvested before its own plateau; it reaches the LPJmL potential at the rotation age and stays there.
-if(s52_plant_asymp_anchor = 3,
-  p52_plant_rot_frac(t_all,j) = 0;
-  p52_plant_rot_frac(t_all,j)$(i52_plant_asymptote(t_all,j) > 0) =
-    sum(ac$(ac.off = pm_rotation_cellular_estb("y1995",j)), pm_carbon_density_plantation_ac(t_all,j,ac,"vegc")) / i52_plant_asymptote(t_all,j);
-  pm_carbon_density_plantation_ac(t_all,j,ac,"vegc")$(p52_plant_rot_frac(t_all,j) > 0) =
-    min(i52_plant_asymptote(t_all,j), pm_carbon_density_plantation_ac(t_all,j,ac,"vegc") / p52_plant_rot_frac(t_all,j));
-);
+* A plantation stand is harvested before its own plateau; it reaches the LPJmL potential at the rotation age and stays there.
+p52_plant_rot_frac(t_all,j) = 0;
+p52_plant_rot_frac(t_all,j)$(i52_plant_asymptote(t_all,j) > 0) =
+  sum(ac$(ac.off = pm_rotation_cellular_estb("y1995",j)), pm_carbon_density_plantation_ac(t_all,j,ac,"vegc")) / i52_plant_asymptote(t_all,j);
+pm_carbon_density_plantation_ac(t_all,j,ac,"vegc")$(p52_plant_rot_frac(t_all,j) > 0) =
+  min(i52_plant_asymptote(t_all,j), pm_carbon_density_plantation_ac(t_all,j,ac,"vegc") / p52_plant_rot_frac(t_all,j));
 
 * Classes in clcl_trop: plantation carbon on the observed Bukoski 2022 curve (plateau f52_plant_asymp_agc above ground) whatever
 * the natural potential of the site; mixed cells combine it with the curve above by class share.
@@ -70,7 +40,6 @@ pm_carbon_density_plantation_ac(t_all,j,ac,"vegc")$(i52_plant_obs_shr(j) > 0) =
 
 pm_fit_plant(t_all,j) = 0;
 pm_fit_oplant(t_all,j) = 0;
-if(s52_growingstock_calib = 1,
 
 * Compute regional averages for conversion factors
 * The BEF cap below compares a regional multiplier with the cell BEF of module 14: weighted by the base-year forest area.
@@ -184,19 +153,18 @@ if(s52_growingstock_calib = 1,
   i52_fit_share(pool52,rate52,j,ac)$(ac.off < i52_fit_rot(pool52,j)) =
     exp(-i52_fit_rate(rate52) * ac.off * 5) / sum(ac2$(ac2.off < i52_fit_rot(pool52,j)), exp(-i52_fit_rate(rate52) * ac2.off * 5));
 * Multiplier and carbon lift as applied below: the multiplier up to the BEF, the lift above it (plantations per class).
-  i52_bef_cap(clcl) = fm_ipcc_bef(clcl)$(s52_lambda_bef_cap = 1) + 1e9$(s52_lambda_bef_cap <> 1);
   p52_fit_eff(pool52,j) = 0;
   p52_fit_rms(pool52,i,rate52) = 0;
   loop(rate52$(sum((pool52,i), i52_fit_reg(pool52,i)) > 0),
     p52_fit_lo(pool52,i) = 0;
     p52_fit_hi(pool52,i) = 20;
-    p52_fit_hi("plant",i)$(s52_lambda_bef_cap = 1) = smax(clcl, fm_ipcc_bef(clcl)) * s52_lift_max;
-    p52_fit_hi("oplant",i)$(s52_lambda_bef_cap = 1) = i52_bef_avg(i) * s52_lift_max;
+    p52_fit_hi("plant",i) = smax(clcl, fm_ipcc_bef(clcl)) * s52_lift_max;
+    p52_fit_hi("oplant",i) = i52_bef_avg(i) * s52_lift_max;
     loop(iter52,
       p52_fit_lam(pool52,i) = (p52_fit_lo(pool52,i) + p52_fit_hi(pool52,i)) / 2;
       p52_fit_eff("plant",j)$(sum(clcl, fm_plant_clcl(j,clcl)) > 0) =
-        sum(clcl, fm_plant_clcl(j,clcl) * min(sum(cell(i,j), p52_fit_lam("plant",i)), i52_bef_cap(clcl)))
-        * sum(clcl, fm_plant_clcl(j,clcl) * max(1, min(s52_lift_max, sum(cell(i,j), p52_fit_lam("plant",i)) / i52_bef_cap(clcl))))
+        sum(clcl, fm_plant_clcl(j,clcl) * min(sum(cell(i,j), p52_fit_lam("plant",i)), fm_ipcc_bef(clcl)))
+        * sum(clcl, fm_plant_clcl(j,clcl) * max(1, min(s52_lift_max, sum(cell(i,j), p52_fit_lam("plant",i)) / fm_ipcc_bef(clcl))))
         / sqr(sum(clcl, fm_plant_clcl(j,clcl)));
       p52_fit_eff("oplant",j) = sum(cell(i,j), p52_fit_lam("oplant",i));
       p52_fit_land(pool52,j,ac) = i52_fit_area(pool52,j) * i52_fit_share(pool52,rate52,j,ac);
@@ -251,7 +219,7 @@ if(s52_growingstock_calib = 1,
 * Carbon lift: where the fitted multiplier exceeds the BEF the estate holds more above-ground carbon than the curve
 * gives; curve and thinning yield are raised by the ratio (at most s52_lift_max).
   i52_lift_opl(i) = 1;
-  i52_lift_opl(i)$(s52_lambda_bef_cap = 1 AND i52_fit_reg("oplant",i) = 1 AND pm_lambda_opl(i) > i52_bef_avg(i)) =
+  i52_lift_opl(i)$(i52_fit_reg("oplant",i) = 1 AND pm_lambda_opl(i) > i52_bef_avg(i)) =
     min(s52_lift_max, pm_lambda_opl(i) / i52_bef_avg(i));
   pm_carbon_density_other_planted_ac(t_all,j,ac,"vegc") = pm_carbon_density_other_planted_ac(t_all,j,ac,"vegc") * sum(cell(i,j), i52_lift_opl(i));
   pm_thin_yield_oplant(t_all,j,ac) = pm_thin_yield_oplant(t_all,j,ac) * sum(cell(i,j), i52_lift_opl(i));
@@ -265,20 +233,18 @@ if(s52_growingstock_calib = 1,
 * stand aboveground biomass holds. It occurs where the FRA growing-stock target exceeds the LPJmL biomass
 * (e.g. arid or intensively managed forest regions). The hard cap enforces this physical limit; the capped
 * regions then no longer reproduce FRA GS.
-  if(s52_lambda_bef_cap = 1,
-    loop(i$(pm_lambda_nrf(i) > i52_bef_avg(i)),
-      put_utility "log" / "  lambda_nrf capped at BEF in " i.tl:3 ": " pm_lambda_nrf(i):8:3 " -> " i52_bef_avg(i):8:3;
-    );
-    loop(i$(i52_lambda_pla_reg(i) > i52_bef_pla(i)),
-      put_utility "log" / "  lambda_pla capped at BEF in " i.tl:3 ": " i52_lambda_pla_reg(i):8:3 " -> " i52_bef_pla(i):8:3;
-    );
-    loop(i$(pm_lambda_opl(i) > i52_bef_avg(i)),
-      put_utility "log" / "  lambda_opl capped at BEF in " i.tl:3 ": " pm_lambda_opl(i):8:3 " -> " i52_bef_avg(i):8:3;
-    );
-    pm_lambda_nrf(i)$(pm_lambda_nrf(i) > i52_bef_avg(i)) = i52_bef_avg(i);
-    i52_lambda_pla_reg(i)$(i52_lambda_pla_reg(i) > i52_bef_pla(i)) = i52_bef_pla(i);
-    pm_lambda_opl(i)$(pm_lambda_opl(i) > i52_bef_avg(i)) = i52_bef_avg(i);
+  loop(i$(pm_lambda_nrf(i) > i52_bef_avg(i)),
+    put_utility "log" / "  lambda_nrf capped at BEF in " i.tl:3 ": " pm_lambda_nrf(i):8:3 " -> " i52_bef_avg(i):8:3;
   );
+  loop(i$(i52_lambda_pla_reg(i) > i52_bef_pla(i)),
+    put_utility "log" / "  lambda_pla capped at BEF in " i.tl:3 ": " i52_lambda_pla_reg(i):8:3 " -> " i52_bef_pla(i):8:3;
+  );
+  loop(i$(pm_lambda_opl(i) > i52_bef_avg(i)),
+    put_utility "log" / "  lambda_opl capped at BEF in " i.tl:3 ": " pm_lambda_opl(i):8:3 " -> " i52_bef_avg(i):8:3;
+  );
+  pm_lambda_nrf(i)$(pm_lambda_nrf(i) > i52_bef_avg(i)) = i52_bef_avg(i);
+  i52_lambda_pla_reg(i)$(i52_lambda_pla_reg(i) > i52_bef_pla(i)) = i52_bef_pla(i);
+  pm_lambda_opl(i)$(pm_lambda_opl(i) > i52_bef_avg(i)) = i52_bef_avg(i);
 
 * Plantation multiplier per climate class: FAO 2006 stand stock at the rotation over the curve's stock there, capped at
 * the class BEF; classes without a value keep the regional FRA multiplier.
@@ -288,7 +254,7 @@ if(s52_growingstock_calib = 1,
     / sum(j, sum(ac, pm_land_plantation(j,ac)) * fm_plant_clcl(j,clcl));
   i52_lambda_pla_clcl(clcl) = 0;
   i52_lambda_pla_clcl(clcl)$(f52_plant_yield(clcl) > 0 AND i52_gs_rot_pla(clcl) > 0) = f52_plant_yield(clcl) / i52_gs_rot_pla(clcl);
-  i52_lambda_pla_clcl(clcl)$(s52_lambda_bef_cap = 1 AND i52_lambda_pla_clcl(clcl) > fm_ipcc_bef(clcl)) = fm_ipcc_bef(clcl);
+  i52_lambda_pla_clcl(clcl)$(i52_lambda_pla_clcl(clcl) > fm_ipcc_bef(clcl)) = fm_ipcc_bef(clcl);
 * Per region and class where national statistics give a stand yield: that yield over the stand stock at the region's rotation,
 * pooled over the region's cells of the class, capped at the class BEF; elsewhere the global class value.
   i52_plant_yield_rc(i,clcl) = 0;
@@ -303,7 +269,7 @@ if(s52_growingstock_calib = 1,
 * Carbon lift: where a regional stand yield needs a multiplier above the class BEF the stand holds more above-ground
 * carbon than the curve gives; the plantation carbon of the cell is raised by the ratio (at most s52_lift_max), class-share weighted.
   i52_lift_pla_rc(i,clcl) = 1;
-  i52_lift_pla_rc(i,clcl)$(s52_lambda_bef_cap = 1 AND i52_plant_yield_rc(i,clcl) > 0 AND i52_lambda_pla_rc(i,clcl) > fm_ipcc_bef(clcl)) =
+  i52_lift_pla_rc(i,clcl)$(i52_plant_yield_rc(i,clcl) > 0 AND i52_lambda_pla_rc(i,clcl) > fm_ipcc_bef(clcl)) =
     min(s52_lift_max, i52_lambda_pla_rc(i,clcl) / fm_ipcc_bef(clcl));
   i52_lift_pla(j) = 1;
   i52_lift_pla(j)$(sum(clcl, fm_plant_clcl(j,clcl)) > 0) =
@@ -312,7 +278,7 @@ if(s52_growingstock_calib = 1,
   loop((i,clcl)$(i52_lift_pla_rc(i,clcl) > 1),
     put_utility "log" / "  plantation carbon lift in " i.tl:4 clcl.tl:4 ": " i52_lift_pla_rc(i,clcl):8:3;
   );
-  i52_lambda_pla_rc(i,clcl)$(s52_lambda_bef_cap = 1 AND i52_lambda_pla_rc(i,clcl) > fm_ipcc_bef(clcl)) = fm_ipcc_bef(clcl);
+  i52_lambda_pla_rc(i,clcl)$(i52_lambda_pla_rc(i,clcl) > fm_ipcc_bef(clcl)) = fm_ipcc_bef(clcl);
   pm_lambda_pla(j) = sum(cell(i,j), i52_lambda_pla_reg(i));
   pm_lambda_pla(j)$(sum(clcl, fm_plant_clcl(j,clcl)) > 0) =
     sum(clcl, fm_plant_clcl(j,clcl) * sum(cell(i,j), i52_lambda_pla_rc(i,clcl)$(i52_lambda_pla_rc(i,clcl) > 0)
@@ -335,8 +301,6 @@ if(s52_growingstock_calib = 1,
   loop(i,
     put_utility "log" / "  " i.tl:3 f52_fra_gs("y1995",i,"nat_reg"):8:1 i52_gs_curve_nrf(i):8:1 pm_lambda_nrf(i):8:3 "  " f52_fra_gs("y1995",i,"plantation"):8:1 i52_gs_curve_pla(i):8:1 i52_lambda_pla_reg(i):8:3 "  " f52_fra_gs("y1995",i,"other_planted"):8:1 i52_gs_curve_opl(i):8:1 pm_lambda_opl(i):8:3;
   );
-
-);
 
 *** Plantation thinning on the final curve, temperate and boreal classes only (tropical and arid plantations are short-rotation
 *** pulpwood); module 32 applies it from half the rotation to the rotation.

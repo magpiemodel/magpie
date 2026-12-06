@@ -19,9 +19,9 @@ p73_hvcapital_intensity("other")      = s73_hvint_other;
 p73_hvcapital_need(t,i,land_natveg) = p73_hvcapital_intensity(land_natveg) * i73_timber_prod_cost_natveg(i,"wood")
                           / (pm_interest(t,i) + s73_hvcapital_depreciation);
 
-*' Active from the second timestep (ord(t)>1) when on; no sm_fix_SSP2 gate (a scenario-invariant cost feature,
+*' Active from the second timestep (ord(t)>1); no sm_fix_SSP2 gate (a scenario-invariant cost feature,
 *' like the sticky cost in module 38). The ord(t)=1 step seeds the capital via the postsolve warm-start.
-p73_sticky_active(t) = s73_sticky_harvest$(ord(t) > 1);
+p73_sticky_active(t) = 1$(ord(t) > 1);
 
 *' Non-stock wood fuel: the renewable share of demand (1 - fNRB) minus what the secondary-forest and other planted
 *' increment supplies (split between the products by demand, at the removal factor, plus recoverable branch wood).

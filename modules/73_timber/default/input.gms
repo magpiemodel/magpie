@@ -20,12 +20,10 @@ scalars
   s73_residue_removal_cost             Cost of removing residues left after industrial roundwood harvest (USD17MER per tDM) / 2.7 /
   s73_expansion                        Construction wood demand expansion factor by end of century based on industrial roundwood demand as base (1=100 percent increase) / 0 /
   s73_natveg_cost_premium              Cost premium for natveg timber production relative to plantation (1) / 0.15 /
-  s73_sticky_harvest                   Switch for sticky natveg harvest-capacity cost 1=on 0=off (1) / 1 /
   s73_hvint_primf                      Sticky harvest-capacity cost intensity for primary forest (1) / 1 /
   s73_hvint_secdf                      Sticky harvest-capacity cost intensity for secondary forest (1) / 0.3 /
   s73_hvint_other                      Sticky harvest-capacity cost intensity for other land (1) / 1 /
   s73_hvcapital_depreciation           Depreciation rate of harvest-capacity capital (share per yr) / 0.05 /
-  s73_sawlog_floor                     Sawlog floor on regional industrial roundwood production 1=on 0=off (1) / 1 /
   s73_sawlog_share_max                 Upper bound on the floor share - the sawlog fraction of a mature clear-cut (1) / 0.66 /
   s73_bark_ratio                       Stem volume under bark over stem volume over bark (1) / 0.87 /
   s73_residue_recovery                 Share of felling losses and non-stem wood recovered for wood fuel (1) / 0.52 /

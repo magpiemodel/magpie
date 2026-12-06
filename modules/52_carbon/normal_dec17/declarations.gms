@@ -53,9 +53,6 @@ parameters
  pm_lambda_opl(i)                     Wood-only FRA growing-stock multiplier for other planted forest (1)
  i52_plant_asymptote(t_all,j)         Plantation carbon-curve vegc asymptote (tC per ha)- LPJmL-natural
  pm_gs_niche_fac(j)                   Per-cell wood-only vegc niche-floor factor for arid low-asymptote forest cells (1)
- p52_plant_asymp_agc_eff(clcl)        Effective plantation AGC asymptote target after anchor-mode masking (tC per ha)
- p52_lpjml_asymp_agc(clcl)            Plantation-area-weighted mean LPJmL AGC asymptote per climate class (tC per ha)
- p52_plant_asymp_factor(clcl)         Per-class plantation carbon-asymptote re-levelling factor - observed plateau over LPJmL (1)
  p52_plant_rot_frac(t_all,j)          Plantation stand carbon at the rotation age over the LPJmL potential (1)
  i52_plant_k(j)                       Plantation growth rate of the cell over the classes on the LPJmL-levelled curve (1)
  i52_plant_m(j)                       Plantation curve shape of the cell over the classes on the LPJmL-levelled curve (1)
@@ -68,7 +65,6 @@ parameters
  i52_lift_pla_rc(i,clcl)              Carbon lift of the plantation curve per region and climate class where the regional stand yield exceeds the BEF bound (1)
  i52_lift_pla(j)                      Carbon lift of the plantation curve of the cell (1)
  i52_lift_opl(i)                      Carbon lift of the other planted curve where the fitted multiplier exceeds the BEF bound (1)
- i52_bef_cap(clcl)                    Upper bound of the plantation multiplier per climate class (1)
  i52_fit_unit(pool52,t,j,ac)          Stand growing stock of a planted pool from its carbon curve with multiplier 1 (m3 per ha)
  i52_fit_rot(pool52,j)                Harvest age of a planted pool in the cell in age classes (1)
  i52_fit_area(pool52,j)               Initial area of a planted pool in the cell (mio. ha)

@@ -32,7 +32,7 @@ q73_cost_timber(i2)..
                     + sum((cell(i2,j2),kforestry), v73_prod_heaven_timber(j2,kforestry) * s73_free_prod_cost)
                     + (v73_sawlog_slack(i2) + v73_natforest_slack(i2)) * s73_free_prod_cost
 *' 6. Sticky harvest-capacity investment: annuitized cost of expanding natveg harvest capacity
-*'    (see `q73_invest_harvest`). Zero when `s73_sticky_harvest`=0 or at the ord(t)=1 seed step.
+*'    (see `q73_invest_harvest`). Zero at the ord(t)=1 seed step.
                     + sum((cell(i2,j2),land_natveg), v73_invest_harvest(j2,land_natveg))
                         * sum(ct, (pm_interest(ct,i2) + s73_hvcapital_depreciation) / (1+pm_interest(ct,i2)))
 *' 7. Symmetric down-ramp penalty: annuitized cost of reducing natveg harvest below the existing capacity
@@ -43,7 +43,7 @@ q73_cost_timber(i2)..
 
 *' Natveg harvest of each source needs a capital stock proportional to production (`p73_hvcapital_need`);
 *' investment covers the gap above the pre-existing (depreciated) stock, so ramping up is costly while
-*' steady/falling harvest is free. `p73_sticky_active` zeroes it at the ord(t)=1 seed step or when the switch is off.
+*' steady/falling harvest is free. `p73_sticky_active` zeroes it at the ord(t)=1 seed step.
 
 q73_invest_harvest(j2,land_natveg)..
   v73_invest_harvest(j2,land_natveg)
@@ -121,7 +121,7 @@ q73_prod_residues(j2)..
 *' Sawlog floor: sawlog-grade wood (modules 35 and 32) plus a slack at the heaven cost covers the FAO share of sawlogs and
 *' veneer logs in the region's industrial roundwood outside plantations; plantation wood counts at its own sawlog fraction.
 
-q73_sawlog(i2)$(s73_sawlog_floor = 1)..
+q73_sawlog(i2)..
   sum(cell(i2,j2), vm_prod_sawlog_natveg(j2) + vm_prod_sawlog_forestry(j2)) + v73_sawlog_slack(i2)
   =g=
   min(sum(ct, f73_sawlog_share(ct,i2)), s73_sawlog_share_max)
