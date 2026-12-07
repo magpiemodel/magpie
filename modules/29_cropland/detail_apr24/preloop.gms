@@ -87,8 +87,9 @@ i29_fallow_share_reg(t_past,i)$(sum(cell(i,j), pm_land_hist(t_past,j,"crop")) > 
 i29_fallow_share_fix(t_past,j)$(pm_land_hist(t_past,j,"crop") <= 1e-6)
   = sum(cell(i,j), i29_fallow_share_reg(t_past,i));
 
-* Clipped at the maximum fallow share, which q29_fallow_max enforces. 
-* Pinning them there would make the model infeasible.
+* Some cells may come out of the initialisation above the maximum fallow share:
+* Pinning those cells to their own share would contradict q29_fallow_max and
+* make the model infeasible, so the share is clipped at the cap.
 i29_fallow_share_fix(t_all,j) = min(s29_fallow_max, i29_fallow_share_fix(t_all,j));
 m_fillmissingyears(i29_fallow_share_fix,"j");
 
