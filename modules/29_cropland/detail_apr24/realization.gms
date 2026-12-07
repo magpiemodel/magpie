@@ -15,9 +15,10 @@
 *' Alternatively, `s29_fallow_fix` pins the fallow share to the share observed in the
 *' land initialisation data, in which case fallow land no longer responds to the model.
 
-*' Fallow land is capped at `s29_fallow_max` of total cropland in either case. The cap
-*' follows the FAO cropland definition, beyond which land lying fallow would no longer
-*' be classified as cropland, and is therefore not a scenario parameter.
+*' In all three cases fallow land is capped at `s29_fallow_max` (0.8) of total cropland.
+*' At a higher share each parcel would lie fallow for five years in a row, and the land
+*' would no longer count as cropland under the FAO definition. The cap is therefore a
+*' definitional bound rather than a scenario assumption.
 
 *' This realisation also includes the option to reserve a minimum semi-natural
 *' vegetation share within the total available cropland for other land cover
