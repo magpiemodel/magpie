@@ -6,6 +6,7 @@ npi_ndc_aff_pol.cs3
 f32_bph_effect_noTCRE.cs3
 f32_localTCRE.cs3
 f32_plantedforest.cs2
+f32_ar_capacity.cs2
 f32_planted_ageclass.cs3
 f32_plant_area.cs4
 f32_plant_clcl.cs3

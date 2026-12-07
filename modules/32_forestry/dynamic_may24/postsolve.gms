@@ -9,6 +9,10 @@
 pc32_land(j,type32,ac) = v32_land.l(j,type32,ac);
 *' @stop
 
+* planting of the step for the capacity of the next step
+p32_aff_planted(t,i) = sum(cell(i,j), vm_landexpansion_forestry.l(j,"aff") + vm_landexpansion_forestry.l(j,"ndc")) / m_timestep_length;
+p32_aff_mid(t) = m_year(t) - m_timestep_length / 2;
+
 * thinned area per age class: the pool's thinning wood spread in proportion to the standing area
 p32_thin_wmax(j,harvest32) = sum(ac_sub, v32_land.l(j,harvest32,ac_sub) * p32_thin_yield(t,j,harvest32,ac_sub));
 o32_thin_forestry(t,j,harvest32,ac) = 0;
@@ -88,6 +92,7 @@ x32_stocking_post(t,j,harvest32,ac) = pc32_stocking(j,harvest32,ac);
  oq32_land_reduction_forestry(t,j,type32,"marginal") = q32_land_reduction_forestry.m(j,type32);
  oq32_land_replant(t,j,harvest32,"marginal")         = q32_land_replant.m(j,harvest32);
  oq32_co2p_aff_limit(t,j,"marginal")                 = q32_co2p_aff_limit.m(j);
+ oq32_aff_cap(t,i,"marginal")                        = q32_aff_cap.m(i);
  ov_cost_fore(t,i,"level")                           = vm_cost_fore.l(i);
  ov32_cost_hvarea(t,i,"level")                       = v32_cost_hvarea.l(i);
  ov32_land(t,j,type32,ac,"level")                    = v32_land.l(j,type32,ac);
@@ -154,6 +159,7 @@ x32_stocking_post(t,j,harvest32,ac) = pc32_stocking(j,harvest32,ac);
  oq32_land_reduction_forestry(t,j,type32,"level")    = q32_land_reduction_forestry.l(j,type32);
  oq32_land_replant(t,j,harvest32,"level")            = q32_land_replant.l(j,harvest32);
  oq32_co2p_aff_limit(t,j,"level")                    = q32_co2p_aff_limit.l(j);
+ oq32_aff_cap(t,i,"level")                           = q32_aff_cap.l(i);
  ov_cost_fore(t,i,"upper")                           = vm_cost_fore.up(i);
  ov32_cost_hvarea(t,i,"upper")                       = v32_cost_hvarea.up(i);
  ov32_land(t,j,type32,ac,"upper")                    = v32_land.up(j,type32,ac);
@@ -220,6 +226,7 @@ x32_stocking_post(t,j,harvest32,ac) = pc32_stocking(j,harvest32,ac);
  oq32_land_reduction_forestry(t,j,type32,"upper")    = q32_land_reduction_forestry.up(j,type32);
  oq32_land_replant(t,j,harvest32,"upper")            = q32_land_replant.up(j,harvest32);
  oq32_co2p_aff_limit(t,j,"upper")                    = q32_co2p_aff_limit.up(j);
+ oq32_aff_cap(t,i,"upper")                           = q32_aff_cap.up(i);
  ov_cost_fore(t,i,"lower")                           = vm_cost_fore.lo(i);
  ov32_cost_hvarea(t,i,"lower")                       = v32_cost_hvarea.lo(i);
  ov32_land(t,j,type32,ac,"lower")                    = v32_land.lo(j,type32,ac);
@@ -286,4 +293,5 @@ x32_stocking_post(t,j,harvest32,ac) = pc32_stocking(j,harvest32,ac);
  oq32_land_reduction_forestry(t,j,type32,"lower")    = q32_land_reduction_forestry.lo(j,type32);
  oq32_land_replant(t,j,harvest32,"lower")            = q32_land_replant.lo(j,harvest32);
  oq32_co2p_aff_limit(t,j,"lower")                    = q32_co2p_aff_limit.lo(j);
+ oq32_aff_cap(t,i,"lower")                           = q32_aff_cap.lo(i);
 *##################### R SECTION END (OUTPUT DEFINITIONS) ######################

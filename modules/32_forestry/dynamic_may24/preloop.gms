@@ -114,6 +114,8 @@ pm_plant_area_index(t_all,i)$(f32_plant_area("y1995",i) > 0) = f32_plant_area(t_
 
 ** Afforestation policies NPI and NDCs
 p32_aff_pol(t,j) = round(f32_aff_pol(t,j,"%c32_aff_policy%"),6);
+p32_aff_planted(t,i) = 0;
+p32_aff_mid(t) = 0;
 ** Share of natural forest locked by NPI/NDC afforestation (q32_ndc_aff_limit). The input is given per
 ** five-year period; for longer time steps the largest share of the periods within the step is used.
 p32_aff_lock_share(t,j) = smax(t_all$(m_year(t_all) > m_year(t-1) AND m_year(t_all) <= m_year(t)),

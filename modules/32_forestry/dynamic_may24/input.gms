@@ -38,6 +38,7 @@ scalars
   s32_demand_establishment          Boolean switch for establishment demand assumption 1=forward looking 0=static (1) / 1 /
   s32_npi_ndc_reversal              Year in which NPI NDC reversal should take place (1) / Inf /
   s32_annual_aff_limit              Annual upper limit for re-afforestation as share of overall forest establishment potential (1) / 0.03 /
+  s32_aff_cap_growth                Annual growth of the regional planting capacity (1 per yr) / 0.05 /
   s32_max_rotation                  Maximum commercial plantation rotation (yr) / 90 /
   s32_ageclass_length               Length of one age class (yr) / 5 /
 ;
@@ -96,6 +97,13 @@ parameter f32_plantedforest(j) Share of plantation forest in planted forest (1)
 /
 $ondelim
 $include "./modules/32_forestry/input/f32_plantedforest.cs2"
+$offdelim
+/;
+
+parameter f32_ar_capacity(j) Base planting capacity for re-afforestation from FRA 2025 (mio. ha per yr)
+/
+$ondelim
+$include "./modules/32_forestry/input/f32_ar_capacity.cs2"
 $offdelim
 /;
 

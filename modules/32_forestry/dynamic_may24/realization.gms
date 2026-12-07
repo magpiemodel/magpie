@@ -13,7 +13,9 @@
 *' interface `vm_cdr_aff` includes the expected CDR and local bph effects from
 *' re/afforestation depending on the planning horizon `s32_planning_horizon`. The
 *' reward for CDR and local bph effects from re/afforestation is calculated in the
-*' [56_ghg_policy] module. In this realization, re/afforestation is modeled by default
+*' [56_ghg_policy] module. CO2-price re/afforestation is limited by a regional planting capacity that grows
+*' with the area planted in the previous time step (`f32_ar_capacity`, `s32_aff_cap_growth`).
+*' In this realization, re/afforestation is modeled by default
 *' as regrowth of natural vegetation (see @humpenoder_investigating_2014 for details on the implemenation).
 *' The regrowth of natural vegetation follows S-shaped growth curves parametrized via
 *' module [52_carbon], which provides three forest growth curves along the FRA continuum: naturally

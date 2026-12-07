@@ -15,6 +15,9 @@ parameters
  p32_aff_pol_timestep(t,j)                          NDC afforestation per time step (mio. ha)
  p32_aff_lock_share(t,j)                            Share of natural forest in policy regions with rising NPI NDC afforestation (1)
  p32_aff_pot(t,j)                                   Potential afforestation area (mio. ha)
+ p32_aff_cap(t,i)                                   Planting capacity left for CO2-price re-afforestation (mio. ha per yr)
+ p32_aff_planted(t,i)                               Re-afforestation planted per year in the time step (mio. ha per yr)
+ p32_aff_mid(t)                                     Middle year of the time step (yr)
  p32_max_aff_area_glo(t)                            Remaining afforestation area wrt to the maximum exogenous target over time (mio. ha)
  p32_max_aff_area_reg(t,i)                          Remaining regional afforestation area wrt to the maximum exogenous target over time (mio. ha)
  p32_carbon_density_ac(t,j,type32,ac,ag_pools)      Carbon density for ac and ag_pools (tC per ha)
@@ -142,6 +145,7 @@ equations
  q32_land_reduction_forestry(j,type32)             Forestry land reduction (mio. ha)
  q32_land_replant(j,harvest32)                     Harvested and replanted area in harvestable managed forestry (mio. ha)
  q32_co2p_aff_limit(j)                             Annual upper limit for re-afforestation (mio. ha per yr)
+ q32_aff_cap(i)                                    Regional planting capacity for CO2-price re-afforestation (mio. ha per yr)
 ;
 
 
@@ -213,5 +217,6 @@ parameters
  oq32_land_reduction_forestry(t,j,type32,type) Forestry land reduction (mio. ha)
  oq32_land_replant(t,j,harvest32,type)         Harvested and replanted area in harvestable managed forestry (mio. ha)
  oq32_co2p_aff_limit(t,j,type)                 Annual upper limit for re-afforestation (mio. ha per yr)
+ oq32_aff_cap(t,i,type)                        Regional planting capacity for CO2-price re-afforestation (mio. ha per yr)
 ;
 *##################### R SECTION END (OUTPUT DECLARATIONS) #####################

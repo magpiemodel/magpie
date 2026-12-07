@@ -89,6 +89,12 @@ sum(ac_est, v32_land(j2,"aff",ac_est)) =l= sum(ac, v32_land(j2,"aff",ac)) - sum(
   vm_landexpansion_forestry(j2,"aff") / m_timestep_length =l=
   s32_annual_aff_limit * sum(ct, pm_max_forest_est(ct,j2));
 
+*' The regional planting capacity `q32_aff_cap` limits CO2-price re/afforestation to what is left after NPI/NDC
+*' planting; the capacity grows with the area planted in the previous time step (see presolve).
+
+ q32_aff_cap(i2) ..
+  sum(cell(i2,j2), vm_landexpansion_forestry(j2,"aff")) / m_timestep_length =l= sum(ct, p32_aff_cap(ct,i2));
+
 *' The constraint `q32_max_aff` accounts for the allowed maximum global endogenous
 *' afforestation defined in `i32_max_aff_area_glo`.
 *' The constraint `q32_max_aff_reg` accounts for the allowed maximum regional endogenous

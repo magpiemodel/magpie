@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **32_forestry** plantation quantities per cluster on the climate-class shares of its plantation estate (`f32_plant_clcl.cs3`, `f32_plantedforest.cs2` per cluster); rotation per region and class where national statistics exist (`f32_planted_rotation_reg.cs3`)
 - **32_forestry** harvest of plantations and other planted forest limited to the sustained yield of the estate (`q32_sustained_yield`); plantation harvest until 2025 at most the observed removals per ha (`f32_plant_harvest.cs4`)
 - **32_forestry** plantations supply industrial roundwood only, wood fuel from the managed pools comes from other planted forest (`q32_woodfuel_oplant`) and harvest residues (module 73)
+- **32_forestry** CO2-price re/afforestation limited by a regional planting capacity that grows with the area planted
 - **35_natveg** wood from secondary forest and other land limited to the sustained yield (`q35_sustained_yield_secdforest`, `q35_sustained_yield_other`)
 - **35_natveg, 52_carbon, 32_forestry** thinning of managed secondary forest, other planted forest and temperate and boreal timber plantations (`s52_thin_share`, `f52_managed_share.cs4`, `f52_thin_min_age.cs4`), at the inventory increment where given (`f52_incr_rel.cs3`)
 - **35_natveg, 32_forestry** thinning not taken stays in the stand as a stocking degree up to the unthinned trajectory; wood and vegetation carbon follow it

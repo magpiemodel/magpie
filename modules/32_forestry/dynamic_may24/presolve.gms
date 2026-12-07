@@ -26,6 +26,13 @@ v32_land_reduction.fx(j,type32,ac_est) = 0;
 * Limit prescribed NPI/NDC afforestation in `p32_aff_pol_timestep` if not enough suitable area (`p32_aff_pot`) for afforestation is available
    p32_aff_pol_timestep(t,j)$(p32_aff_pol_timestep(t,j) > p32_aff_pot(t,j)) = p32_aff_pot(t,j);
 
+* Regional planting capacity: the larger of the observed base (FRA 2025) and the planting of the
+* previous step grown over the distance between the step middles; NPI/NDC planting uses it first.
+p32_aff_cap(t,i) = sum(cell(i,j), f32_ar_capacity(j));
+p32_aff_cap(t,i)$(ord(t) > 1) = max(p32_aff_cap(t,i),
+  p32_aff_planted(t-1,i) * (1 + s32_aff_cap_growth)**(m_year(t) - m_timestep_length / 2 - p32_aff_mid(t-1)));
+p32_aff_cap(t,i) = max(0, p32_aff_cap(t,i) - sum(cell(i,j), p32_aff_pol_timestep(t,j)) / m_timestep_length);
+
 
 * Calculate the limit for endogenous afforestation
 * The global (`s32_max_aff_area`) and regional limit (`f32_max_aff_area`) for total afforestation (sum of endogenous and exogenous) is reduced by exogenous NPI/NDC afforestation through (`p32_aff_pol_timestep(t,j)`).
