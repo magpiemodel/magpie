@@ -192,7 +192,6 @@ $setglobal c_title  default
 scalars
 s_use_gdx   use of gdx files                                       / 0 /
 s_reslim    wall-clock limit per solve (s)                         / 900 /
-s_iterlim   iteration limit per solve (1)                          / 1000000 /
 ;
 ********************************************************************************
 
@@ -286,9 +285,9 @@ $batinclude "./modules/include.gms" equations
 *******************MODEL DEFINITION & SOLVER OPTIONS****************************
 model magpie / all - m15_food_demand /;
 
-* exceeding a limit triggers the retry loop in module 80
-magpie.reslim  = s_reslim ;
-magpie.iterlim = s_iterlim ;
+option iterlim    = 1000000 ;
+* reslim is a wall-clock limit in seconds per solve; exceeding it triggers the retry loop in module 80
+magpie.reslim     = s_reslim ;
 option sysout     = Off ;
 option limcol     = 0 ;
 option limrow     = 0 ;
