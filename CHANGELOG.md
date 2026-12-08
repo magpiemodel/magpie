@@ -34,6 +34,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### fixed
 - **58_peatland** division by zero when managed land shrinks to a near-zero value; the reduction scaling factor is now set only where managed land is at least `s58_min_manland`.
+- **15_food** With `s15_exo_diet = 3`, alcohol was always set to zero, so `s15_exo_alcohol` and `s15_alc_scen` had no effect. Alcohol now follows these switches; results with their default settings are unchanged.
 - **58_peatland** CH4 factors of rewetted (and thereby intact) peatland in boreal and tropical zones were used in kg CH4-C instead of kg CH4 (25 % too low).
 - **29_cropland/detail_apr24** Fixed edge-case infeasibility where the SNV-reduced cropland cap fell below the non-removable tree cover on cropland
 - **15_food** Food demand no longer jumps when the regression parameters switch from SSP2 to the scenario after `sm_fix_SSP2`. The difference between the SSP2 and the scenario parametrization in the last time step before the switch is added to the calibration and follows the fade-out of `c15_calibscen`. `pm_kcal_pc_initial` is rounded to 2 decimals like `p15_kcal_pc_calibrated`. SSP2 results are unchanged except for rounding-related changes.
