@@ -112,7 +112,7 @@ sets
    kfo_ns(kfo) Food products that are counted towards seeds and nuts other than those included in others
     / rapeseed, sunflower, groundnut /
 
-   kfo_norec(kfo) Food products that do not have an EAT-Lancet recommendation
+   kfo_norec(kfo) Food products without an EAT-Lancet recommendation that are unconditionally set to zero
     / sugr_cane, sugr_beet, molasses /
 
    knf(kall) Non-food products in the sectoral version
