@@ -15,6 +15,7 @@
 #    - the development of the calibration factors after the historical period
 #      (s39_expansioncost_upwards_convergence, s39_expansioncost_downwards_convergence,
 #      s39_contractionreward_downwards_convergence and their _past counterparts)
+#    - convergence until 2100 instead of 2050 (s39_convergence_year(_past), crop and pasture)
 # 2. runs with recalibration:
 #    - the default settings (should reproduce the archived calibration factors)
 #    - fixed expansion cost calibration factors in region-timesteps with historical land
@@ -69,6 +70,9 @@ for (type in c("crop", "past")) {
   startTest(paste(type, "cost_converge_high", sep = "_"),  gms = setNames(list(0, 1), c(up, down)))
   startTest(paste(type, "reward_keep", sep = "_"),         gms = setNames(list(0), reward))
 }
+
+# converging calibration factors reach their neutral value in 2100 instead of 2050
+startTest("convergence_2100", gms = list(s39_convergence_year = 2100, s39_convergence_year_past = 2100))
 
 ### 2. runs with recalibration
 # The calibration writes its factors into the model folder (calibFiles), where all later runs
