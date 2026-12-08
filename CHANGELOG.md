@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **58_peatland** drained peatland leaves managed land proportionally, plus optional targeted reduction; unused drained peatland keeps the emission factors of its former use.
   
 ### added
+- **config** intact-forest map of Grassi et al. 2023 (`forest_grassi2023_c*.mz`, cellular input since rev4.137) added to `cfg$files2export$start` for reporting
 - **15_food, 62_material** New switches `s15_kcal_calib_end` and `s62_hist_end` (default 0 = off) extend the calibration of food and material demand beyond `t_past`, e.g. to 2020 (needs input data with that year); in that case, the phase-out of ruminant shares (and of milk in India) is applied relative to the last calibration year.
 - **32_forestry** added switch `s32_ndc_aff_limit` (NPI/NDC afforestation lock on natural forest conversion in the afforesting policy regions, 0 off, 1 on) and input `npi_ndc_aff_lock_share.cs3` (share of each cluster's natural forest in policy regions with rising NPI/NDC afforestation)
 - **35_natveg** added interface `vm_natforest_conversion` (primary forest reduction plus secondary forest reduction net of its harvest), declared free
