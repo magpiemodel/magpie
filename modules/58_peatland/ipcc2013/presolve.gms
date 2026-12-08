@@ -78,7 +78,7 @@ p58_scalingFactorExp(t,j)$(p58_scalingFactorExp(t,j) > 1) = 1;
 *' Peatland scaling factor for reduction: manPeatland / manLand (peatland share of managed land)
 
 p58_scalingFactorRed(t,j,manPeat58) = 0;
-p58_scalingFactorRed(t,j,manPeat58)$(pc58_manLand(j,manPeat58) > 0) =
+p58_scalingFactorRed(t,j,manPeat58)$(pc58_manLand(j,manPeat58) >= s58_min_manland) =
     min(1, pc58_peatland(j,manPeat58) / pc58_manLand(j,manPeat58));
 
 *' @stop
