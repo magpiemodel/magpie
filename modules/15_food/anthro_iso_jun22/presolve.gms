@@ -7,22 +7,6 @@
 
 
 
-if(m_year(t) <= sm_fix_SSP2,
- i15_dem_intercept(iso,regr15)   = f15_demand_paras(regr15,"SSP2","intercept");
- i15_dem_saturation(iso,regr15)  = f15_demand_paras(regr15,"SSP2","saturation");
- i15_dem_halfsat(iso,regr15)     = f15_demand_paras(regr15,"SSP2","halfsaturation");
- i15_dem_nonsat(iso,regr15)      = f15_demand_paras(regr15,"SSP2","non_saturation");
-else
- i15_dem_intercept(iso,regr15)   = f15_demand_paras(regr15,"%c15_food_scenario%","intercept")*p15_country_switch(iso)
-                                 + f15_demand_paras(regr15,"%c15_food_scenario_noselect%","intercept")*(1-p15_country_switch(iso));
- i15_dem_saturation(iso,regr15)  = f15_demand_paras(regr15,"%c15_food_scenario%","saturation")*p15_country_switch(iso)
-                                 + f15_demand_paras(regr15,"%c15_food_scenario_noselect%","saturation")*(1-p15_country_switch(iso));
- i15_dem_halfsat(iso,regr15)     = f15_demand_paras(regr15,"%c15_food_scenario%","halfsaturation")*p15_country_switch(iso)
-                                 + f15_demand_paras(regr15,"%c15_food_scenario_noselect%","halfsaturation")*(1-p15_country_switch(iso));
- i15_dem_nonsat(iso,regr15)      = f15_demand_paras(regr15,"%c15_food_scenario%","non_saturation")*p15_country_switch(iso)
-                                 + f15_demand_paras(regr15,"%c15_food_scenario_noselect%","non_saturation")*(1-p15_country_switch(iso));
-);
-
 option nlp = conopt4;
 option threads = 1;
 
@@ -34,7 +18,7 @@ option threads = 1;
 *' which declines in the course of the century at the cost of chicken meat.
 *' @stop
 
-if (sum(sameas(t_past,t),1) = 1,
+if (sum(sameas(t_past,t),1) = 1 or m_year(t) <= s15_kcal_calib_end,
 
 *** Calculate the share of individual food products within major food groups, and replace zero shares with regional averages
 * First set it to equal shares, just in case there is no population
@@ -82,30 +66,45 @@ if (sum(sameas(t_past,t),1) = 1,
                                );
 
 
+* Countries without kcal data in a calibration year after t_past keep the previous structure
+     if (sum(sameas(t_past,t),1) = 0,
+       i15_livestock_kcal_structure_iso_raw(t,iso,kfo_ap)$(sum(kfo_ap2,f15_kcal_pc_iso(t,iso,kfo_ap2)) = 0) = i15_livestock_kcal_structure_iso_raw(t-1,iso,kfo_ap);
+       i15_livestock_kcal_structure_iso(t,iso,kfo_ap) = i15_livestock_kcal_structure_iso_raw(t,iso,kfo_ap);
+       i15_processed_kcal_structure_iso(t,iso,kfo_pf)$(sum(kfo_pf2,f15_kcal_pc_iso(t,iso,kfo_pf2)) = 0) = i15_processed_kcal_structure_iso(t-1,iso,kfo_pf);
+       i15_staples_kcal_structure_iso(t,iso,kfo_st)$(sum(kfo_st2,f15_kcal_pc_iso(t,iso,kfo_st2)) = 0) = i15_staples_kcal_structure_iso(t-1,iso,kfo_st);
+* Projected years apply the fadeouts relative to this year
+       p15_rum_fadeout_lastcalib(iso)$(i15_rum_share_fadeout(t,iso) > 0 and sum(kfo2,f15_kcal_pc_iso(t,iso,kfo2)) > 0) = i15_rum_share_fadeout(t,iso);
+       p15_milk_fadeout_india_lastcalib$(i15_milk_share_fadeout_india(t) > 0 and sum(kfo2,f15_kcal_pc_iso(t,"IND",kfo2)) > 0) = i15_milk_share_fadeout_india(t);
+     );
+
  else
 * Assumptions on future calorie structure within food groups for future projections:
      i15_staples_kcal_structure_iso(t,iso,kfo_st) =i15_staples_kcal_structure_iso(t-1,iso,kfo_st);
      i15_processed_kcal_structure_iso(t,iso,kfo_pf) =i15_processed_kcal_structure_iso(t-1,iso,kfo_pf);
      i15_livestock_kcal_structure_iso_raw(t,iso,kfo_ap) = i15_livestock_kcal_structure_iso_raw(t-1,iso,kfo_ap);
      i15_livestock_kcal_structure_iso(t,iso,kfo_ap)     = i15_livestock_kcal_structure_iso_raw(t,iso,kfo_ap);
+ );
+
+* After t_past the fadeouts apply relative to the last calibration year (no change in a country calibrated in t)
+if (sum(sameas(t_past,t),1) = 0,
      i15_livestock_kcal_structure_iso(t,iso,"livst_chick") =
                                  i15_livestock_kcal_structure_iso_raw(t,iso,"livst_chick")
-                                 + i15_livestock_kcal_structure_iso_raw(t,iso,"livst_rum") * (1-i15_rum_share_fadeout(t,iso));
+                                 + i15_livestock_kcal_structure_iso_raw(t,iso,"livst_rum") * (1-i15_rum_share_fadeout(t,iso) / p15_rum_fadeout_lastcalib(iso));
     i15_livestock_kcal_structure_iso(t,iso,"livst_rum") =
-                                 i15_livestock_kcal_structure_iso_raw(t,iso,"livst_rum") * i15_rum_share_fadeout(t,iso);
+                                 i15_livestock_kcal_structure_iso_raw(t,iso,"livst_rum") * i15_rum_share_fadeout(t,iso) / p15_rum_fadeout_lastcalib(iso);
 
 * Substitute milk demand in India with chicken, egg and fish (equally distributed) because milk demand in India shows an implausible increase
       i15_livestock_kcal_structure_iso(t,"IND","livst_milk") =
-                                 i15_livestock_kcal_structure_iso_raw(t,"IND","livst_milk") * i15_milk_share_fadeout_india(t);
+                                 i15_livestock_kcal_structure_iso_raw(t,"IND","livst_milk") * i15_milk_share_fadeout_india(t) / p15_milk_fadeout_india_lastcalib;
       i15_livestock_kcal_structure_iso(t,"IND","livst_chick") =
                   i15_livestock_kcal_structure_iso(t,"IND","livst_chick")
-                  + i15_livestock_kcal_structure_iso_raw(t,"IND","livst_milk") * (1-i15_milk_share_fadeout_india(t)) * 1/3;
+                  + i15_livestock_kcal_structure_iso_raw(t,"IND","livst_milk") * (1-i15_milk_share_fadeout_india(t) / p15_milk_fadeout_india_lastcalib) * 1/3;
       i15_livestock_kcal_structure_iso(t,"IND","livst_egg") =
                   i15_livestock_kcal_structure_iso(t,"IND","livst_egg")
-                  + i15_livestock_kcal_structure_iso_raw(t,"IND","livst_milk") * (1-i15_milk_share_fadeout_india(t)) * 1/3;
+                  + i15_livestock_kcal_structure_iso_raw(t,"IND","livst_milk") * (1-i15_milk_share_fadeout_india(t) / p15_milk_fadeout_india_lastcalib) * 1/3;
       i15_livestock_kcal_structure_iso(t,"IND","fish") =
                   i15_livestock_kcal_structure_iso(t,"IND","fish")
-                  + i15_livestock_kcal_structure_iso_raw(t,"IND","livst_milk") * (1-i15_milk_share_fadeout_india(t)) * 1/3;
+                  + i15_livestock_kcal_structure_iso_raw(t,"IND","livst_milk") * (1-i15_milk_share_fadeout_india(t) / p15_milk_fadeout_india_lastcalib) * 1/3;
  );
 
 
@@ -243,6 +242,42 @@ display "starting demand model for initialisation run....";
 v15_income_pc_real_ppp_iso.lo(iso)=10;
 v15_income_pc_real_ppp_iso.fx(iso)=im_gdp_pc_ppp_iso(t,iso);
 
+*' @code
+*' The parameters of the food demand regressions are set to the selected food
+*' scenario (`c15_food_scenario` in the selected countries, `c15_food_scenario_noselect`
+*' in all others):
+ i15_dem_intercept(iso,regr15)   = f15_demand_paras(regr15,"%c15_food_scenario%","intercept")*p15_country_switch(iso)
+                                 + f15_demand_paras(regr15,"%c15_food_scenario_noselect%","intercept")*(1-p15_country_switch(iso));
+ i15_dem_saturation(iso,regr15)  = f15_demand_paras(regr15,"%c15_food_scenario%","saturation")*p15_country_switch(iso)
+                                 + f15_demand_paras(regr15,"%c15_food_scenario_noselect%","saturation")*(1-p15_country_switch(iso));
+ i15_dem_halfsat(iso,regr15)     = f15_demand_paras(regr15,"%c15_food_scenario%","halfsaturation")*p15_country_switch(iso)
+                                 + f15_demand_paras(regr15,"%c15_food_scenario_noselect%","halfsaturation")*(1-p15_country_switch(iso));
+ i15_dem_nonsat(iso,regr15)      = f15_demand_paras(regr15,"%c15_food_scenario%","non_saturation")*p15_country_switch(iso)
+                                 + f15_demand_paras(regr15,"%c15_food_scenario_noselect%","non_saturation")*(1-p15_country_switch(iso));
+
+*' In the last time step before the scenarios diverge (`sm_fix_SSP2`), the food
+*' demand model is additionally solved with these scenario parameters. The
+*' difference to the SSP2 solution of the same time step is added to the
+*' calibration in later time steps (see below), so that food demand continues
+*' smoothly from the last SSP2-based value instead of jumping to the curve of
+*' the scenario parametrization.
+if(m_year(t) <= sm_fix_SSP2 AND m_year(t+1) > sm_fix_SSP2,
+  solve m15_food_demand USING nlp MAXIMIZING v15_objective;
+  if(m15_food_demand.modelstat > 2 AND m15_food_demand.modelstat ne 7,
+    abort "Food Demand Model with scenario parameters became infeasible in the last SSP2 time step. Stop run.";
+  );
+  p15_kcal_regr_scen(iso,kfo) = v15_kcal_regr.l(iso,kfo);
+);
+
+*' Until `sm_fix_SSP2`, all scenarios use the SSP2 parameters:
+if(m_year(t) <= sm_fix_SSP2,
+ i15_dem_intercept(iso,regr15)   = f15_demand_paras(regr15,"SSP2","intercept");
+ i15_dem_saturation(iso,regr15)  = f15_demand_paras(regr15,"SSP2","saturation");
+ i15_dem_halfsat(iso,regr15)     = f15_demand_paras(regr15,"SSP2","halfsaturation");
+ i15_dem_nonsat(iso,regr15)      = f15_demand_paras(regr15,"SSP2","non_saturation");
+);
+*' @stop
+
 solve m15_food_demand USING nlp MAXIMIZING v15_objective;
 
 * in case of problems try CONOPT3
@@ -275,7 +310,8 @@ v15_income_pc_real_ppp_iso.up(iso)=Inf;
 *' are met. For this purpose, the residual between the regression fit and the
 *' observation is calculated for the historical period. When the historical period
 *' ends, the calibration factor is fixed at the value of the last historical time
-*' step. Additionally, a second calibration is required to meet the world totals
+*' step. The kcal calibration can be extended beyond `t_past` with
+*' `s15_kcal_calib_end`. Additionally, a second calibration is required to meet the world totals
 *' of FAOSTAT food demand for different foods. While the food demand model estimates
 *' the demand for all countries of the world, FAOSTAT only covers a subset of
 *' countries. To match FAOSTAT totals, the food demand of countries not included
@@ -283,20 +319,19 @@ v15_income_pc_real_ppp_iso.up(iso)=Inf;
 *' demand estimates can still be used for all countries, but MAgPIE only considers
 *' demand from FAOSTAT countries.
 
-if (sum(sameas(t_past,t),1) = 1,
+if (sum(sameas(t_past,t),1) = 1 or m_year(t) <= s15_kcal_calib_end,
     p15_kcal_calib(t,iso,kfo)$(sum(kfo2,f15_kcal_pc_iso(t,iso,kfo2))=0) = 0;
     p15_balanceflow_kcal_iso(t,iso,kfo)$(sum(kfo2,f15_kcal_pc_iso(t,iso,kfo2))>0) = 0;
     p15_kcal_calib(t,iso,kfo)$(sum(kfo2,f15_kcal_pc_iso(t,iso,kfo2))>0) = f15_kcal_pc_iso(t,iso,kfo) - v15_kcal_regr.l(iso, kfo);
     p15_balanceflow_kcal_iso(t,iso,kfo)$(sum(kfo2,f15_kcal_pc_iso(t,iso,kfo2))=0) = f15_kcal_pc_iso(t,iso,kfo) - v15_kcal_regr.l(iso, kfo);
 
-    p15_kcal_calib_lastcalibyear(iso,kfo) = p15_kcal_calib(t,iso,kfo);
+* Countries without kcal data in a calibration year after t_past keep their last calibration
+    if (sum(sameas(t_past,t),1) = 0,
+      p15_kcal_calib(t,iso,kfo)$(sum(kfo2,f15_kcal_pc_iso(t,iso,kfo2))=0) = p15_kcal_calib_lastcalibyear(iso,kfo) * f15_kcal_calib_fadeout(t,"%c15_calibscen%");
+      p15_balanceflow_kcal_iso(t,iso,kfo)$(sum(kfo2,f15_kcal_pc_iso(t,iso,kfo2))=0) = p15_balanceflow_kcal_lastcalibyear(iso,kfo);
+    );
+    p15_kcal_calib_lastcalibyear(iso,kfo)$(sum(sameas(t_past,t),1) = 1 or sum(kfo2,f15_kcal_pc_iso(t,iso,kfo2)) > 0) = p15_kcal_calib(t,iso,kfo);
     p15_balanceflow_kcal_lastcalibyear(iso,kfo) = p15_balanceflow_kcal_iso(t,iso,kfo);
-
-    i15_bmi_shr_calib(t,iso,sex,age,bmi_group15) =
-                      f15_bmi_shr_past(t,iso,age,sex,bmi_group15) -
-                      v15_bmi_shr_regr.l(iso,sex,age,bmi_group15);
-    i15_bmi_shr_calib_lastcalibyear(iso,sex,age,bmi_group15)=
-                      i15_bmi_shr_calib(t,iso,sex,age,bmi_group15);
 
 else
 *' Depending on the scenario switch c15_calibscen, the divergence of the demand from the
@@ -306,11 +341,34 @@ else
 *' over time.
     p15_balanceflow_kcal_iso(t,iso,kfo) = p15_balanceflow_kcal_lastcalibyear(iso,kfo);
 
+);
+
+if (sum(sameas(t_past,t),1) = 1,
+    i15_bmi_shr_calib(t,iso,sex,age,bmi_group15) =
+                      f15_bmi_shr_past(t,iso,age,sex,bmi_group15) -
+                      v15_bmi_shr_regr.l(iso,sex,age,bmi_group15);
+    i15_bmi_shr_calib_lastcalibyear(iso,sex,age,bmi_group15)=
+                      i15_bmi_shr_calib(t,iso,sex,age,bmi_group15);
+else
 *' Depending on the scenario switch c15_calibscen, the divergence of the BMI shares from the
 *' historical data is kept constant over time or faded out.
    i15_bmi_shr_calib(t,iso,sex,age,bmi_group15) =
                      i15_bmi_shr_calib_lastcalibyear(iso,sex,age,bmi_group15)
                      * f15_kcal_calib_fadeout(t,"%c15_calibscen%");
+);
+
+*' In the last time step before the scenarios diverge (`sm_fix_SSP2`), the
+*' difference between the SSP2 and the scenario parametrization is stored.
+*' After `sm_fix_SSP2`, it is added to the calibration and follows the same
+*' fade-out as the historical calibration (`c15_calibscen`), relative to the
+*' fade-out factor of the last time step before the scenarios diverge.
+if(m_year(t) <= sm_fix_SSP2 AND m_year(t+1) > sm_fix_SSP2,
+    p15_kcal_calib_switch(iso,kfo) = v15_kcal_regr.l(iso,kfo) - p15_kcal_regr_scen(iso,kfo);
+    s15_kcal_calib_fadeout_switch = f15_kcal_calib_fadeout(t,"%c15_calibscen%");
+elseif m_year(t) > sm_fix_SSP2 AND s15_kcal_calib_fadeout_switch > 0,
+    p15_kcal_calib(t,iso,kfo) = p15_kcal_calib(t,iso,kfo)
+                              + p15_kcal_calib_switch(iso,kfo)
+                              * f15_kcal_calib_fadeout(t,"%c15_calibscen%") / s15_kcal_calib_fadeout_switch;
 );
 
 
@@ -323,7 +381,8 @@ $include "./modules/15_food/anthro_iso_jun22/exodietmacro.gms";
 
 * some calculations for postprocessing and other modules
 p15_kcal_pc_initial_iso(t,iso,kfo) = p15_kcal_pc_iso(t,iso,kfo);
-pm_kcal_pc_initial(t,i,kfo) =  p15_kcal_pc(t,i,kfo);
+* rounded like p15_kcal_pc_calibrated to avoid path dependencies of the MAgPIE solver
+pm_kcal_pc_initial(t,i,kfo) = round(p15_kcal_pc(t,i,kfo), 2);
 o15_kcal_regr_initial(t,iso,kfo) = v15_kcal_regr.l(iso,kfo);
 
 
