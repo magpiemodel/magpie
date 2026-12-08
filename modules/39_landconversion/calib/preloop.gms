@@ -20,7 +20,7 @@ if(sum((t_all,i,type39),f39_calib(t_all,i,type39)) = 0 OR s39_ignore_calib = 1,
   i39_calib(t,i,"reward") = 0;
 else
   i39_calib_hist_end(i,type39) = sum(t_past$(m_year(t_past) = s39_hist_end_year), f39_calib(t_past,i,type39));
-  abort$(sum(i, i39_calib_hist_end(i,"cost")) = 0) "f39_calib.csv contains no calibration factors for the last year of t_past (see c_past). Recalibrate the land conversion costs or choose a matching c_past.", s39_hist_end_year;
+  abort$(sum(i, i39_calib_hist_end(i,"cost")) = 0) "f39_calib.csv contains no calibration factors for the last year of t_past (see c_past). Extend the calibration period (c_timesteps = calib in core/sets.gms) to this year and recalibrate, or choose a matching c_past.", s39_hist_end_year;
   abort$(s39_convergence_year <= s39_hist_end_year) "s39_convergence_year has to be later than the last year of t_past.", s39_convergence_year, s39_hist_end_year;
 * Share of the way from the last historical calibration factor to the neutral value:
 * 0 in the last historical year, rising linearly to 1 in s39_convergence_year.
@@ -47,7 +47,7 @@ if(sum((t_all,i,type39),f39_calib_past(t_all,i,type39)) = 0 OR s39_ignore_calib_
   i39_calib_past(t,i,"reward") = 0;
 else
   i39_calib_hist_end_past(i,type39) = sum(t_past$(m_year(t_past) = s39_hist_end_year), f39_calib_past(t_past,i,type39));
-  abort$(sum(i, i39_calib_hist_end_past(i,"cost")) = 0) "f39_calib_past.csv contains no calibration factors for the last year of t_past (see c_past). Recalibrate the land conversion costs or choose a matching c_past.", s39_hist_end_year;
+  abort$(sum(i, i39_calib_hist_end_past(i,"cost")) = 0) "f39_calib_past.csv contains no calibration factors for the last year of t_past (see c_past). Extend the calibration period (c_timesteps = calib in core/sets.gms) to this year and recalibrate, or choose a matching c_past.", s39_hist_end_year;
   abort$(s39_convergence_year_past <= s39_hist_end_year) "s39_convergence_year_past has to be later than the last year of t_past.", s39_convergence_year_past, s39_hist_end_year;
   m_linear_time_interpol(i39_calib_fader_past,s39_hist_end_year,s39_convergence_year_past,0,1);
   i39_calib_past(t,i,"cost")$(m_year(t) > s39_hist_end_year) =
