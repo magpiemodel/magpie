@@ -40,15 +40,6 @@ elseif s29_treecover_map = 0,
 pm_treecover_start(j) = sum(ac, pc29_treecover(j,ac));
 vm_treecover.l(j) = pm_treecover_start(j);
 
-*' Switch for tree cover on cropland:
-*' 0 = Use natveg growth curve towards LPJmL natural vegetation
-*' 1 = Use plantation growth curve (faster than natveg) towards LPJmL natural vegetation
-if(s29_treecover_plantation = 0,
- p29_carbon_density_ac(t,j,ac,ag_pools) = pm_carbon_density_secdforest_ac(t,j,ac,ag_pools);
-elseif s29_treecover_plantation = 1,
- p29_carbon_density_ac(t,j,ac,ag_pools) = pm_carbon_density_plantation_ac(t,j,ac,ag_pools);
-);
-
 * Country switch to determine countries for which certain policies shall be applied.
 * In the default case, the policy affects all countries when activated.
 p29_country_switch(iso) = 0;

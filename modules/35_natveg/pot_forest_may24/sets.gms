@@ -23,6 +23,9 @@ sets
   othertype35 Other land types
   / othernat, youngsecdf /
 
+  log_par35 Selective logging parameters
+  / extract, cfac /
+
   shock_scen Scenario name of forest carbon shock
   / none, 002lin2030,004lin2030,008lin2030,016lin2030
    /

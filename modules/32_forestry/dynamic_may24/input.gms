@@ -34,15 +34,11 @@ scalars
   s32_max_aff_area_glo            Switch for global or regional afforestation constraint (1) / 1 /
   s32_ndc_aff_limit               Switch for the NPI NDC afforestation lock on natural forest conversion in the afforesting policy regions (0=off 1=on) (1) / 1 /
   s32_aff_prot                    Switch for protection of afforested areas (0=until end of planning horizon 1=forever) / 1 /
-  s32_plant_contr_growth_startyear  Start year for plantation contribution growth fader (year) / 1995 /
-  s32_plant_contr_growth_endyear    End year for plantation contribution growth fader (year) / 2025 /
-  s32_plant_contr_growth_startvalue Start value for plantation contribution growth fader (percent per year) / 0.07 /
-  s32_plant_contr_growth_endvalue   End value for plantation contribution growth fader (percent per year) / 0 /
   s32_plant_contr_max               Maximum plantation contribution for establishment decision (percent) / 1 /
   s32_demand_establishment          Boolean switch for establishment demand assumption 1=forward looking 0=static (1) / 1 /
   s32_npi_ndc_reversal              Year in which NPI NDC reversal should take place (1) / Inf /
-  s32_min_plant_shr                 Minimum share of plantations in planted forests (1) / 0.05 /
   s32_annual_aff_limit              Annual upper limit for re-afforestation as share of overall forest establishment potential (1) / 0.03 /
+  s32_aff_cap_growth                Annual growth of the regional planting capacity (1 per yr) / 0.05 /
   s32_max_rotation                  Maximum commercial plantation rotation (yr) / 90 /
   s32_ageclass_length               Length of one age class (yr) / 5 /
 ;
@@ -91,17 +87,55 @@ $include "./modules/32_forestry/input/f32_localTCRE.cs3"
 $ondelim
 ;
 
-parameter f32_plantedforest(i) Share of plantation forest in planted forest (1)
+table fm_plant_clcl(j,clcl) Koeppen-Geiger class shares of the timber plantation estate of the cluster (1)
+$ondelim
+$include "./modules/32_forestry/input/f32_plant_clcl.cs3"
+$offdelim
+;
+
+parameter f32_plantedforest(j) Share of plantation forest in planted forest (1)
 /
 $ondelim
-$include "./modules/32_forestry/input/f32_plantedforest.cs4"
+$include "./modules/32_forestry/input/f32_plantedforest.cs2"
 $offdelim
 /;
 
-parameter f32_plant_rotation(clcl) Representative managed-plantation rotation length by Koeppen biome (yr)
+parameter f32_ar_capacity(j) Base planting capacity for re-afforestation from FRA 2025 (mio. ha per yr)
 /
 $ondelim
-$include "./modules/32_forestry/input/f32_plant_rotation.cs4"
+$include "./modules/32_forestry/input/f32_ar_capacity.cs2"
+$offdelim
+/;
+
+parameter f32_plant_area(t_all,i) Plantation forest area FRA 2025 (mio. ha)
+/
+$ondelim
+$include "./modules/32_forestry/input/f32_plant_area.cs4"
+$offdelim
+/;
+
+table f32_planted_ageclass(i,fra32,ac) Age structure of the planted forest estates in 1995 (1)
+$ondelim
+$include "./modules/32_forestry/input/f32_planted_ageclass.cs3"
+$offdelim
+;
+
+table f32_planted_rotation(clcl,fra32) Rotation of timber plantations and harvest age of other planted forest by Koeppen class (yr)
+$ondelim
+$include "./modules/32_forestry/input/f32_planted_rotation.cs3"
+$offdelim
+;
+
+table f32_planted_rotation_reg(i,fra32,clcl) Plantation rotation and harvest age of other planted forest from national sources - 0 keeps the class value (yr)
+$ondelim
+$include "./modules/32_forestry/input/f32_planted_rotation_reg.cs3"
+$offdelim
+;
+
+parameter f32_plant_harvest(i) Observed industrial roundwood removals of timber plantations per ha of estate - 0 sets no bound (m3 per ha per yr)
+/
+$ondelim
+$include "./modules/32_forestry/input/f32_plant_harvest.cs4"
 $offdelim
 /
 ;

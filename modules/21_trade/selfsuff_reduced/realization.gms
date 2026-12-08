@@ -27,6 +27,7 @@
 *' to the exporting superregions.
 *' 
 *' Trade costs are the sum of trade margins (international transport costs) and trade tariffs.
+*' Wood fuel is produced at regional demand times the observed self-sufficiency (no share in the trade pool).
 *'
 *' ![Implementation of trade.](trade_pools.png){ width=100% }
 

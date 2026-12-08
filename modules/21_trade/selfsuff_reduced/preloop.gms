@@ -17,6 +17,10 @@ loop(t_all,
 i21_trade_bal_reduction(t_all,k_hardtrade21)=f21_trade_bal_reduction(t_all,"hardtrade","%c21_trade_liberalization%");
  );
 );
+* wood fuel is hardly traded between regions: production stays at demand times the observed self-sufficiency
+i21_trade_bal_reduction(t_all,"woodfuel") = 1;
+* industrial roundwood follows the observed self-sufficiency until the fix year
+i21_trade_bal_reduction(t_all,"wood")$(m_year(t_all) < sm_fix_SSP2) = 1;
 
 *' If cotton cannot be produced domestically (cotton self-sufficiency = 0),
 *' fibres have no production route, because they are only produced by ginning

@@ -14,22 +14,27 @@
 *'
 *' The Chapman-Richards growth parameters are read from the three-curve growth-parameter file
 *' (natveg, other_planted, plantations); the carbon curve is never bent to a timber
-*' target. Instead, when `s52_growingstock_calib = 1`, harvestable wood is matched to
-*' FAO FRA 2025 growing stock by a per-region wood multiplier `lambda`, applied to
+*' target. Instead, harvestable wood is matched to
+*' FAO FRA 2025 growing stock in the base year 1995 by a per-region wood multiplier `lambda`, applied to
 *' `im_growing_stock` in [14_yields] and leaving carbon density untouched:
 *' `lambda = FRA target / area-weighted growing stock of the observation-based carbon curve`
-*' (naturally regenerating forest weighted by the age-class distribution -> `pm_lambda_nrf`;
-*' plantations sampled at the cellular rotation age -> `pm_lambda_pla`).
-*' By default the naturally regenerating growth rate is leaned to the lower quartile of the observed
-*' cell-rate distribution (`s52_natveg_growth_scalar`), the plantation carbon asymptote is anchored to the
-*' observed managed plateau (`s52_plant_asymp_anchor`), and `lambda` is capped at the biomass expansion
-*' factor (`s52_lambda_bef_cap`). The legacy Braakhekke curves remain selectable via `c52_growth_par_source`.
+*' (naturally regenerating forest weighted by the initial forest age structure -> `pm_lambda_nrf`;
+*' plantations and other planted forest weighted by their initial estate -> `pm_lambda_pla`, `pm_lambda_opl`);
+*' for plantations the FAO 2006 stand yield per climate class (`f52_plant_yield`) replaces the regional value where available.
+*' The naturally regenerating growth rate is the observed mean with a factor per climate class
+*' (`f52_natveg_rate`), plantations reach the LPJmL potential at the rotation age, and `lambda` is capped
+*' at the biomass expansion factor.
+*' `s52_fit_measured_shr`: initial planted estates fitted to the FRA growing-stock series where it is measured (`f52_fra_measured`).
+*' Tropical plantation classes follow the observed curve of @bukoski_rates_2022.
+*' `s52_lift_max`: planted carbon raised where the observed stem volume needs a multiplier above the BEF.
+*' `s52_thin_share`: thinning of managed stands, at the inventory increment where `f52_incr_rel` gives one.
 
-*' @limitations The carbon density asymptote (C_max) comes from LPJmL potential vegetation. For
-*' plantations it is re-levelled to the observed managed plateau in the tropics by default
-*' (`s52_plant_asymp_anchor`); naturally regenerating forest keeps the LPJmL potential, so undisturbed
+*' @limitations The carbon density asymptote (C_max) comes from LPJmL potential vegetation. Naturally regenerating
+*' forest keeps the LPJmL potential, so undisturbed
 *' regrowth is assumed to recover to natural old-growth carbon and chronically degraded forest that never
 *' reaches its potential is not represented.
+*' Inventory increments by stand age (`f52_incr_rel`) are available for few countries; elsewhere managed stands
+*' grow on the curve.
 
 *####################### R SECTION START (PHASES) ##############################
 $Ifi "%phase%" == "sets" $include "./modules/52_carbon/normal_dec17/sets.gms"

@@ -89,6 +89,12 @@ sum(ac_est, v32_land(j2,"aff",ac_est)) =l= sum(ac, v32_land(j2,"aff",ac)) - sum(
   vm_landexpansion_forestry(j2,"aff") / m_timestep_length =l=
   s32_annual_aff_limit * sum(ct, pm_max_forest_est(ct,j2));
 
+*' The regional planting capacity `q32_aff_cap` limits CO2-price re/afforestation to what is left after NPI/NDC
+*' planting; the capacity grows with the area planted in the previous time step (see presolve).
+
+ q32_aff_cap(i2) ..
+  sum(cell(i2,j2), vm_landexpansion_forestry(j2,"aff")) / m_timestep_length =l= sum(ct, p32_aff_cap(ct,i2));
+
 *' The constraint `q32_max_aff` accounts for the allowed maximum global endogenous
 *' afforestation defined in `i32_max_aff_area_glo`.
 *' The constraint `q32_max_aff_reg` accounts for the allowed maximum regional endogenous
@@ -107,10 +113,14 @@ sum(ac_est, v32_land(j2,"aff",ac_est)) =l= sum(ac, v32_land(j2,"aff",ac)) - sum(
 ************** Carbon stock ********************
 *-----------------------------------------------
 *' Forestry above ground carbon stocks are calculated as the product of forestry land (`v32_land`) and the area
-*' weighted mean of carbon density for carbon pools (`p32_carbon_density_ac`).
+*' weighted mean of carbon density for carbon pools (`p32_carbon_density_ac`), plus the gain of unthinned stands
+*' minus the gain forgone by thinning, as for secondary forest.
 
  q32_carbon(j2,ag_pools,stockType) .. vm_carbon_stock(j2,"forestry",ag_pools,stockType) =e=
-            m_carbon_stock_ac(v32_land,p32_carbon_density_ac,"type32,ac","type32,ac_sub");
+            m_carbon_stock_ac(v32_land,p32_carbon_density_ac,"type32,ac","type32,ac_sub")
+          + sum((harvest32,ac_sub), v32_land(j2,harvest32,ac_sub) * sum(ct, p32_carbon_accum(ct,j2,harvest32,ac_sub,ag_pools)))
+          - v32_prod_thin_forestry(j2) * sum(ct, p32_thin_closs(ct,j2,"other_planted",ag_pools))
+          - v32_prod_thin_plant(j2) * sum(ct, p32_thin_closs(ct,j2,"plant",ag_pools));
 
 *' Forestry land expansion and reduction is calculated as follows:
 
@@ -197,8 +207,8 @@ q32_cost_recur(i2) .. v32_cost_recur(i2) =e=
 *' harvestable biomass newly established plantations can realize based on rotation lengths.
 *' This is defined as the expected growing stock at harvest (`i32_growing_stock_at_harvest`).
 
-*' Future expected production is calculated for the establishment decision below and the costs above
-*' based on newly established areas and expected growing stock at harvest.
+*' Future expected production of the newly established areas (expected growing stock at harvest) enters the
+*' establishment cost above.
 
 q32_prod_forestry_future(i2) ..
               v32_prod_forestry_future(i2)
@@ -206,12 +216,57 @@ q32_prod_forestry_future(i2) ..
               sum(cell(i2,j2), (sum(ac_est, v32_land(j2,"plant",ac_est)) + v32_land_missing(j2)) * sum(ct, i32_growing_stock_at_harvest(ct,j2))) / m_timestep_length_forestry
               ;
 
-*' Future expected production has to be equal or larger than future demand multiplied with the plantation contribution factor.
+*' The sustainable supply of the plantation estate (area / rotation x stock at rotation age) covers at least the
+*' plantation share of future demand.
 
-q32_establishment_demand(i2)$s32_establishment_dynamic ..
-              v32_prod_forestry_future(i2)
+q32_establishment_demand(i2)$(s32_establishment_dynamic = 1 AND sum(ct, p32_plant_contr(ct,i2)) > 0) ..
+              sum(cell(i2,j2), (sum(ac, v32_land(j2,"plant",ac)) + v32_land_missing(j2))
+                * sum(ct, i32_growing_stock_at_harvest(ct,j2) / (p32_rotation_cellular_harvesting(ct,j2) * s32_ageclass_length)))
               =g=
               sum((ct,kforestry), p32_demand_forestry_future(ct,i2,kforestry)) * sum(ct, p32_plant_contr(ct,i2))
+              ;
+
+*' In the years with FRA data the plantation estate follows the FRA plantation area (scaled to the model's initial
+*' estate); the demand-based constraint above applies only after the FRA period.
+
+q32_establishment_area(i2)$(s32_establishment_dynamic = 1 AND sum(ct, p32_plant_area_target(ct,i2)) > 0) ..
+              sum((cell(i2,j2),ac), v32_land(j2,"plant",ac)) + sum(cell(i2,j2), v32_land_missing(j2))
+              =g=
+              sum(ct, p32_plant_area_target(ct,i2))
+              ;
+
+*' After the FRA period the estate's sustainable supply is at most the larger of the demand-based need and the standing
+*' estate's supply, so plantations are established for wood demand only.
+
+q32_establishment_cap(i2)$(s32_establishment_dynamic = 1 AND sum(ct, p32_plant_area_target(ct,i2)) = 0) ..
+              sum(cell(i2,j2), sum(ac, v32_land(j2,"plant",ac))
+                * sum(ct, i32_growing_stock_at_harvest(ct,j2) / (p32_rotation_cellular_harvesting(ct,j2) * s32_ageclass_length)))
+              =l=
+              sum(ct, p32_plant_supply_cap(ct,i2))
+              ;
+
+*' In the years with observed data the harvest of the timber plantation estate is limited to the observed wood
+*' removals per ha of estate (`f32_plant_harvest`).
+
+q32_plant_harvest_bound(i2)$(s32_hvarea = 2 AND sum(ct, p32_plant_harvest_bound(ct,i2)) > 0) ..
+              sum(cell(i2,j2), vm_prod_wood_plant(j2))
+              =l=
+              sum(ct, p32_plant_harvest_bound(ct,i2))
+              ;
+
+*' Other planted forest does not expand: its area per cell stays at or below the area of the previous time step. With
+*' `q32_establishment_hvarea` it re-establishes exactly its harvested area while demand does not fall.
+
+q32_oplant_hold(j2)$s32_establishment_dynamic ..
+              sum(ac, v32_land(j2,"other_planted",ac)) =l= sum(ac, pc32_land(j2,"other_planted",ac));
+
+*' The clear-cut harvest of each managed pool is limited to its sustained yield (stock above the harvest age over one
+*' harvest age, plus the increment of the younger stands).
+
+q32_sustained_yield(j2,harvest32)$(s32_hvarea = 2) ..
+              sum(ac_sub, v32_hvarea_forestry(j2,harvest32,ac_sub) * p32_gs_forestry(j2,ac_sub,harvest32)) / m_timestep_length_forestry
+              =l=
+              p32_sustained_yield(j2,harvest32)
               ;
 
 *' Harvested areas are fully re-established at cell level, unless the ratio of future and current demand drops below 1.
@@ -251,10 +306,58 @@ q32_hvarea_forestry(j2,harvest32,ac_sub) ..
 *' stock, divided by the timestep length.
 
 q32_prod_forestry(j2)..
-                         sum(kforestry, vm_prod_forestry(j2,kforestry))
+                         sum(kforestry, vm_prod_forestry(j2,kforestry) / sum(cell(i2,j2), pm_removal_factor(i2,kforestry)))
                          =e=
                          sum((harvest32,ac_sub), v32_hvarea_forestry(j2,harvest32,ac_sub) * p32_gs_forestry(j2,ac_sub,harvest32))
-                         / m_timestep_length_forestry;
+                         / m_timestep_length_forestry
+                       + v32_prod_thin_forestry(j2) + v32_prod_thin_plant(j2);
+
+*' Thinning, as for secondary forest: other planted forest from the minimum thinning age, timber plantations in the
+*' temperate and boreal classes from half the rotation; stands yield the thinning share of their increment and stay in their age class.
+
+q32_thin_forestry(j2)..
+                         v32_prod_thin_forestry(j2)
+                         =l=
+                         sum(ac_sub, v32_land(j2,"other_planted",ac_sub) * sum(ct, p32_thin_yield(ct,j2,"other_planted",ac_sub)));
+
+q32_thin_plant(j2)..
+                         v32_prod_thin_plant(j2)
+                         =l=
+                         sum(ac_sub, v32_land(j2,"plant",ac_sub) * sum(ct, p32_thin_yield(ct,j2,"plant",ac_sub)));
+
+*' Sawlog-grade wood for the floor of module 73, at most the sawlog content of the harvest (module 52 fractions) and the
+*' part of it sold as industrial roundwood.
+
+q32_prod_sawlog(j2)..
+                         vm_prod_sawlog_forestry(j2)
+                         =l=
+                         sum(cell(i2,j2), pm_removal_factor(i2,"wood")) * (
+                         sum(ac_sub, v32_hvarea_forestry(j2,"plant",ac_sub) * p32_gs_forestry(j2,ac_sub,"plant")) * pm_sawlog_frac_plant(j2) / m_timestep_length_forestry
+                       + sum(ac_sub, v32_hvarea_forestry(j2,"other_planted",ac_sub) * p32_gs_forestry(j2,ac_sub,"other_planted") * pm_sawlog_frac(j2,ac_sub)) / m_timestep_length_forestry
+                       + (v32_prod_thin_forestry(j2) + v32_prod_thin_plant(j2)) * pm_sawlog_frac_thin);
+
+q32_sawlog_wood(j2)..
+                         vm_prod_sawlog_forestry(j2)
+                         =l=
+                         vm_prod_forestry(j2,"wood") - (1 - pm_sawlog_frac_plant(j2)) * vm_prod_wood_plant(j2)
+                       + (pm_sawlog_frac_thin - pm_sawlog_frac_plant(j2)) * sum(cell(i2,j2), pm_removal_factor(i2,"wood")) * v32_prod_thin_plant(j2);
+
+*' Plantation wood (clear-cut and thinning) as industrial roundwood volume, for the sawlog floor of module 73.
+
+q32_prod_wood_plant(j2)..
+                         vm_prod_wood_plant(j2)
+                         =e=
+                         sum(cell(i2,j2), pm_removal_factor(i2,"wood"))
+                         * (sum(ac_sub, v32_hvarea_forestry(j2,"plant",ac_sub) * p32_gs_forestry(j2,ac_sub,"plant")) / m_timestep_length_forestry
+                            + v32_prod_thin_plant(j2));
+
+*' Plantation harvest is sold as industrial roundwood, so wood fuel from the managed pools comes only from other planted
+*' forest (harvest and thinning).
+
+q32_woodfuel_oplant(j2)..
+                         vm_prod_forestry(j2,"wood")
+                         =g=
+                         vm_prod_wood_plant(j2);
 
 *' Harvesting cost in plantations is defined as the cost incurred while removing
 *' biomass from such forests.
@@ -264,5 +367,15 @@ q32_cost_hvarea(i2)..
                     =e=
                     sum((ct,cell(i2,j2),harvest32,ac_sub), v32_hvarea_forestry(j2,harvest32,ac_sub))   * s32_harvesting_cost
                     ;
+
+*' Non-stem wood of the felled stands (wood fuel residue pool of module 73): felled stem times the non-stem share of module 14.
+
+q32_prod_branch(j2)..
+                         vm_prod_branch_forestry(j2)
+                         =e=
+                         (sum(ac_sub, v32_hvarea_forestry(j2,"plant",ac_sub) * p32_gs_forestry(j2,ac_sub,"plant")) / m_timestep_length_forestry
+                          + v32_prod_thin_plant(j2)) * sum(ct, im_nonstem_frac(ct,j2,"forestry"))
+                       + (sum(ac_sub, v32_hvarea_forestry(j2,"other_planted",ac_sub) * p32_gs_forestry(j2,ac_sub,"other_planted")) / m_timestep_length_forestry
+                          + v32_prod_thin_forestry(j2)) * sum(ct, im_nonstem_frac_oplant(ct,j2));
 
 *** EOF equations.gms ***

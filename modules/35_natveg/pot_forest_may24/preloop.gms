@@ -18,13 +18,6 @@ elseif s35_secdf_distribution = 1,
 elseif s35_secdf_distribution = 2,
 * Initialise secondary-forest age classes from the satellite age-class data (module 28).
  p35_secdf_ageclass(j,ac) = im_forest_ageclass(j,ac);
-* The data show a large share of very young secondary forest, especially in the tropics. MAgPIE grows
-* it on a single natural-regrowth curve and would credit a large carbon uptake as it matures. In
-* reality much of this young forest never reaches old age: recurring disturbances that MAgPIE does not
-* represent explicitly - shifting cultivation, fire, fuelwood cutting and other small-scale clearing -
-* keep resetting it. To avoid crediting regrowth that does not occur, the youngest age classes are set
-* to the area of the ~35-year class instead of keeping their observed (younger) ages.
- p35_secdf_ageclass(j,ac_young) = p35_secdf_ageclass(j,"ac35");
 * `acx` includes primary forest. Therefore, primary forest is subtracted from `acx`.
  p35_secdf_ageclass(j,"acx") = p35_secdf_ageclass(j,"acx") - pcm_land(j,"primforest");
  p35_secdf_ageclass(j,"acx")$(p35_secdf_ageclass(j,"acx") < 0) = 0;
@@ -39,6 +32,10 @@ elseif s35_secdf_distribution = 2,
 
 *use residual approach to avoid rounding errors
 i35_secdforest(j,"acx") = i35_secdforest(j,"acx") + (pcm_land(j,"secdforest") - sum(ac, i35_secdforest(j,ac)));
+i35_secdforest(j,ac)$(i35_secdforest(j,ac) < 0) = 0;
+
+* Provide the initial secdforest by age class as interface for module 52 growing stock calibration
+pm_land_secdforest(j,ac) = i35_secdforest(j,ac);
 
 *initialize parameter
 p35_land_other(t,j,othertype35,ac) = 0;
@@ -87,6 +84,7 @@ m_sigmoid_time_interpol(p35_damage_fader,sm_fix_SSP2,s35_forest_damage_end,0,1);
 * ---------------------------------------
 
   pc35_secdforest(j,ac) = i35_secdforest(j,ac);
+  pc35_stocking(j,ac) = 1;
   pc35_land_other(j,othertype35,ac) = i35_land_other(j,othertype35,ac);
 
 * Initialize biodiversity value

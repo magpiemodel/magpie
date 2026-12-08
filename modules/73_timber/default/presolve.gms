@@ -19,9 +19,19 @@ p73_hvcapital_intensity("other")      = s73_hvint_other;
 p73_hvcapital_need(t,i,land_natveg) = p73_hvcapital_intensity(land_natveg) * i73_timber_prod_cost_natveg(i,"wood")
                           / (pm_interest(t,i) + s73_hvcapital_depreciation);
 
-*' Active from the second timestep (ord(t)>1) when on; no sm_fix_SSP2 gate (a scenario-invariant cost feature,
+*' Active from the second timestep (ord(t)>1); no sm_fix_SSP2 gate (a scenario-invariant cost feature,
 *' like the sticky cost in module 38). The ord(t)=1 step seeds the capital via the postsolve warm-start.
-p73_sticky_active(t) = s73_sticky_harvest$(ord(t) > 1);
+p73_sticky_active(t) = 1$(ord(t) > 1);
+
+*' Non-stock wood fuel: the renewable share of demand (1 - fNRB) minus what the secondary-forest and other planted
+*' increment supplies (split between the products by demand, at the removal factor, plus recoverable branch wood).
+p73_woodfuel_nonforest(t,i) = 0;
+p73_woodfuel_nonforest(t,i)$(pm_demand_forestry(t,i,"woodfuel") > 0) = max(0, f73_woodfuel_nonforest(i)
+  - sum(cell(i,j), pm_secdforest_incr(j) * (sum(kforestry, pm_demand_forestry(t,i,kforestry) * pm_removal_factor(i,kforestry)) / sum(kforestry, pm_demand_forestry(t,i,kforestry))
+                                          + im_nonstem_frac(t,j,"secdforest") * p73_nonstem_woody_share(j) * s73_residue_recovery)
+                 + pm_oplant_incr(j) * (sum(kforestry, pm_demand_forestry(t,i,kforestry) * pm_removal_factor(i,kforestry)) / sum(kforestry, pm_demand_forestry(t,i,kforestry))
+                                          + im_nonstem_frac_oplant(t,j) * p73_nonstem_woody_share(j) * s73_residue_recovery))
+    / sum(kforestry, pm_demand_forestry(t,i,kforestry)));
 
 *' Depreciate the capital stock carried from the previous timestep (the stock at ord(t)=1 is zero).
 if (ord(t) > 1,

@@ -19,6 +19,9 @@ sets
  harvest32(type32) harvestable managed-forestry pools replanted to the same pool after harvest
  / plant, other_planted /
 
+ fra32 FRA planted forest categories of the estate inputs
+ / plantation, other_planted /
+
  pol32 afforestation policy type
  / none, npi, ndc, affexp, ndcdelay /
 
