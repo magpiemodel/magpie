@@ -751,13 +751,14 @@ elseif s15_exo_diet = 3,
     );
 
 
-* Food commodities that are not included in diet recommendations are set to zero:
+* Food commodities in kfo_norec are unconditionally set to zero:
  p15_intake_detailed_scen_target(t,iso,kfo_norec) = 0;
 
-* Optionally, there is an exception for alcohol if s15_exo_alcohol = 1:
-* Even though it would be 0 following the EAT Lancet recommendation,
-* an alternative maximum target can be set via 's15_alc_scen' for alcohol consumption,
-* e.g. following the recommendation according to Lassen et al., (2020).
+*' Alcohol is handled separately as there is no explicit EAT-Lancet recommendation.
+*' If s15_exo_alcohol = 1, alcohol intake is capped at a share
+*' (s15_alc_scen) of the total target calorie intake.
+*' If s15_exo_alcohol = 0, no alcohol-specific restriction is applied.
+*' An alternative upper bound can be specified based on Lassen et al. (2020).
     if (s15_exo_alcohol = 1,
        p15_intake_detailed_scen_target(t,iso,"alcohol")$(p15_intake_detailed_scen_target(t,iso,"alcohol") > s15_alc_scen * i15_intake_scen_target(t,iso))
         = s15_alc_scen * i15_intake_scen_target(t,iso);
