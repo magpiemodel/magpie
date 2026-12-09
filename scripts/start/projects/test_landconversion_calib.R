@@ -66,10 +66,10 @@ for (type in c("crop", "past")) {
   reward <- paste0("c39_contractionreward_downwards_convergence", suffix)
 
   # default: cost factors < 1 move up to 1, cost factors > 1 are kept, rewards move down to 0
-  startTest(paste(type, "cost_keep", sep = "_"),           gms = setNames(list("off", "off"), c(up, down)))
-  startTest(paste(type, "cost_converge", sep = "_"),       gms = setNames(list("on", "on"), c(up, down)))
-  startTest(paste(type, "cost_converge_high", sep = "_"),  gms = setNames(list("off", "on"), c(up, down)))
-  startTest(paste(type, "reward_keep", sep = "_"),         gms = setNames(list("off"), reward))
+  startTest(paste(type, "cost_keep", sep = "_"),           gms = setNames(list(0, 0), c(up, down)))
+  startTest(paste(type, "cost_converge", sep = "_"),       gms = setNames(list(1, 1), c(up, down)))
+  startTest(paste(type, "cost_converge_high", sep = "_"),  gms = setNames(list(0, 1), c(up, down)))
+  startTest(paste(type, "reward_keep", sep = "_"),         gms = setNames(list(0), reward))
 }
 
 # converging calibration factors reach their neutral value in 2050 instead of 2100 (previous default)

@@ -25,23 +25,18 @@ else
 * Share of the way from the last historical calibration factor to the neutral value:
 * 0 in the last historical year, rising linearly to 1 in s39_convergence_year.
   m_linear_time_interpol(i39_calib_fader,s39_hist_end_year,s39_convergence_year,0,1);
-* Calibration factors keep the value of the last historical year unless they converge
-* (c39_expansioncost_upwards_convergence for cost factors below 1,
-* c39_expansioncost_downwards_convergence for cost factors above 1,
-* c39_contractionreward_downwards_convergence for reward factors).
-  i39_calib(t,i,type39)$(m_year(t) > s39_hist_end_year) = i39_calib_hist_end(i,type39);
-$ifthen "%c39_expansioncost_upwards_convergence%" == "on"
-  i39_calib(t,i,"cost")$(m_year(t) > s39_hist_end_year AND i39_calib_hist_end(i,"cost") < 1) =
-      i39_calib_hist_end(i,"cost") + (1 - i39_calib_hist_end(i,"cost")) * i39_calib_fader(t);
-$endif
-$ifthen "%c39_expansioncost_downwards_convergence%" == "on"
-  i39_calib(t,i,"cost")$(m_year(t) > s39_hist_end_year AND i39_calib_hist_end(i,"cost") > 1) =
-      i39_calib_hist_end(i,"cost") + (1 - i39_calib_hist_end(i,"cost")) * i39_calib_fader(t);
-$endif
-$ifthen "%c39_contractionreward_downwards_convergence%" == "on"
+* Cost calibration factors below 1 move up to 1 if c39_expansioncost_upwards_convergence = 1,
+* factors above 1 move down to 1 if c39_expansioncost_downwards_convergence = 1,
+* otherwise they keep the value of the last historical year.
+  i39_calib(t,i,"cost")$(m_year(t) > s39_hist_end_year) =
+      i39_calib_hist_end(i,"cost")
+    + (1 - i39_calib_hist_end(i,"cost")) * i39_calib_fader(t)
+      * (c39_expansioncost_upwards_convergence$(i39_calib_hist_end(i,"cost") < 1)
+       + c39_expansioncost_downwards_convergence$(i39_calib_hist_end(i,"cost") > 1));
+* Reward calibration factors move down to 0 if c39_contractionreward_downwards_convergence = 1,
+* otherwise they keep the value of the last historical year.
   i39_calib(t,i,"reward")$(m_year(t) > s39_hist_end_year) =
-      i39_calib_hist_end(i,"reward") * (1 - i39_calib_fader(t));
-$endif
+      i39_calib_hist_end(i,"reward") * (1 - c39_contractionreward_downwards_convergence * i39_calib_fader(t));
 );
 
 *** Pasture
@@ -55,17 +50,11 @@ else
   abort$(sum(i, i39_calib_hist_end_past(i,"cost")) = 0) "f39_calib_past.csv contains no calibration factors for the last year of t_past (see c_past). Extend the calibration period (c_timesteps = calib in core/sets.gms) to this year and recalibrate, or choose a matching c_past.", s39_hist_end_year;
   abort$(s39_convergence_year_past <= s39_hist_end_year) "s39_convergence_year_past has to be later than the last year of t_past.", s39_convergence_year_past, s39_hist_end_year;
   m_linear_time_interpol(i39_calib_fader_past,s39_hist_end_year,s39_convergence_year_past,0,1);
-  i39_calib_past(t,i,type39)$(m_year(t) > s39_hist_end_year) = i39_calib_hist_end_past(i,type39);
-$ifthen "%c39_expansioncost_upwards_convergence_past%" == "on"
-  i39_calib_past(t,i,"cost")$(m_year(t) > s39_hist_end_year AND i39_calib_hist_end_past(i,"cost") < 1) =
-      i39_calib_hist_end_past(i,"cost") + (1 - i39_calib_hist_end_past(i,"cost")) * i39_calib_fader_past(t);
-$endif
-$ifthen "%c39_expansioncost_downwards_convergence_past%" == "on"
-  i39_calib_past(t,i,"cost")$(m_year(t) > s39_hist_end_year AND i39_calib_hist_end_past(i,"cost") > 1) =
-      i39_calib_hist_end_past(i,"cost") + (1 - i39_calib_hist_end_past(i,"cost")) * i39_calib_fader_past(t);
-$endif
-$ifthen "%c39_contractionreward_downwards_convergence_past%" == "on"
+  i39_calib_past(t,i,"cost")$(m_year(t) > s39_hist_end_year) =
+      i39_calib_hist_end_past(i,"cost")
+    + (1 - i39_calib_hist_end_past(i,"cost")) * i39_calib_fader_past(t)
+      * (c39_expansioncost_upwards_convergence_past$(i39_calib_hist_end_past(i,"cost") < 1)
+       + c39_expansioncost_downwards_convergence_past$(i39_calib_hist_end_past(i,"cost") > 1));
   i39_calib_past(t,i,"reward")$(m_year(t) > s39_hist_end_year) =
-      i39_calib_hist_end_past(i,"reward") * (1 - i39_calib_fader_past(t));
-$endif
+      i39_calib_hist_end_past(i,"reward") * (1 - c39_contractionreward_downwards_convergence_past * i39_calib_fader_past(t));
 );
