@@ -83,7 +83,7 @@
 
 *' Fallow land can be fixed to the share observed in the land initialisation data.
 
-  q29_fallow_fix(j2)$(s29_fallow_fix = 1) ..
+  q29_fallow_fix(j2)$(c29_fallow_fix = 1) ..
     vm_fallow(j2) =e=
       vm_land(j2,"crop") * sum(ct, i29_fallow_share_fix(ct,j2));
 
