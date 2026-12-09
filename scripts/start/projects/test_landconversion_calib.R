@@ -11,11 +11,12 @@
 
 # Every run changes one setting from the default, for cropland and pasture separately:
 # 1. runs without recalibration, using the archived calibration factors:
-#    - the default settings (to compare against a default run of the develop branch)
+#    - the default settings
 #    - the development of the calibration factors after the historical period
 #      (s39_expansioncost_upwards_convergence, s39_expansioncost_downwards_convergence,
 #      s39_contractionreward_downwards_convergence and their _past counterparts)
-#    - convergence until 2100 instead of 2050 (s39_convergence_year(_past), crop and pasture)
+#    - convergence until 2050 instead of 2100 (s39_convergence_year(_past), crop and pasture;
+#      the previous default, to compare against a default run of the develop branch)
 # 2. runs with recalibration:
 #    - the default settings (should reproduce the archived calibration factors)
 #    - fixed expansion cost calibration factors in region-timesteps with historical land
@@ -71,8 +72,8 @@ for (type in c("crop", "past")) {
   startTest(paste(type, "reward_keep", sep = "_"),         gms = setNames(list(0), reward))
 }
 
-# converging calibration factors reach their neutral value in 2100 instead of 2050
-startTest("convergence_2100", gms = list(s39_convergence_year = 2100, s39_convergence_year_past = 2100))
+# converging calibration factors reach their neutral value in 2050 instead of 2100 (previous default)
+startTest("convergence_2050", gms = list(s39_convergence_year = 2050, s39_convergence_year_past = 2050))
 
 ### 2. runs with recalibration
 # The calibration writes its factors into the model folder (calibFiles), where all later runs
