@@ -34,9 +34,14 @@ if (s15_run_diet_postprocessing = 1,
   p15_bmi_shr_calibrated(t,iso,sex,age,bmi_group15)$(p15_bmi_shr_calibrated(t,iso,sex,age,bmi_group15)<0) = 0;
   p15_bmi_shr_calibrated(t,iso,sex,age,bmi_group15)$(p15_bmi_shr_calibrated(t,iso,sex,age,bmi_group15)>1) = 1;
 * The mismatch is balanced by moving the exceeding quantities into the middle BMI group.
+* Where the middle group falls below 0, it is set to 0 and the other groups are rescaled to sum to 1.
   p15_bmi_shr_calibrated(t,iso,sex,age,"medium")=
       1 - (sum(bmi_group15, p15_bmi_shr_calibrated(t,iso,sex,age,bmi_group15))
       - p15_bmi_shr_calibrated(t,iso,sex,age,"medium"));
+  p15_bmi_shr_calibrated(t,iso,sex,age,bmi_group15)$(p15_bmi_shr_calibrated(t,iso,sex,age,"medium") < 0
+      and not sameas(bmi_group15,"medium")) =
+      p15_bmi_shr_calibrated(t,iso,sex,age,bmi_group15) / (1 - p15_bmi_shr_calibrated(t,iso,sex,age,"medium"));
+  p15_bmi_shr_calibrated(t,iso,sex,age,"medium")$(p15_bmi_shr_calibrated(t,iso,sex,age,"medium") < 0) = 0;
 
 
 
