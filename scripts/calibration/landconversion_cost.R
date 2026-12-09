@@ -159,7 +159,7 @@ getCalibFactor <- function(gdxFile, mode, histData, landType = "crop") {
 
 # The calibration files only contain the calibration period. The development of the
 # calibration factors after the last historical time step is set in module 39 (GAMS),
-# see s39_expansioncost_upwards_convergence and related switches.
+# see c39_expansioncost_upwards_convergence and related switches.
 
 # Translate the contraction multiplier setting into the fixed cost calibration factor that
 # is applied in region-timesteps with historical land contraction.

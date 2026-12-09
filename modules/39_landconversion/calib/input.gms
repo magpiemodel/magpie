@@ -5,6 +5,19 @@
 *** |  MAgPIE License Exception, version 1.0 (see LICENSE file).
 *** |  Contact: magpie@pik-potsdam.de
 
+* Development of the crop/pasture calibration factors after the historical period
+* on: converge to the neutral value until s39_convergence_year(_past)
+* off: keep the value of the last historical year
+* expansion cost calibration factors below 1 moving up to 1
+$setglobal c39_expansioncost_upwards_convergence  on
+$setglobal c39_expansioncost_upwards_convergence_past  on
+* expansion cost calibration factors above 1 moving down to 1
+$setglobal c39_expansioncost_downwards_convergence  off
+$setglobal c39_expansioncost_downwards_convergence_past  off
+* reduction reward calibration factors moving down to 0
+$setglobal c39_contractionreward_downwards_convergence  on
+$setglobal c39_contractionreward_downwards_convergence_past  on
+
 scalars
  s39_cost_establish_crop       Cost for cropland expansion before calibration (USD17MER per hectare) / 12300 /
  s39_reward_crop_reduction     Reward for cropland reduction before calibration (USD17MER per hectare) / 7380 /
@@ -14,12 +27,6 @@ scalars
  s39_cost_establish_urban      Cost for urban land expansion (USD17MER per hectare)    / 12300 /
  s39_ignore_calib        Switch for ignoring cropland calibration factors (1) / 0 /
  s39_ignore_calib_past   Switch for ignoring pasture calibration factors (1) / 0 /
- s39_expansioncost_upwards_convergence            Switch for cropland expansion cost calibration factors below 1 moving up to 1 after the historical period (1) / 1 /
- s39_expansioncost_upwards_convergence_past       Switch for pasture expansion cost calibration factors below 1 moving up to 1 after the historical period (1) / 1 /
- s39_expansioncost_downwards_convergence          Switch for cropland expansion cost calibration factors above 1 moving down to 1 after the historical period (1) / 0 /
- s39_expansioncost_downwards_convergence_past     Switch for pasture expansion cost calibration factors above 1 moving down to 1 after the historical period (1) / 0 /
- s39_contractionreward_downwards_convergence      Switch for cropland reduction reward calibration factors moving down to 0 after the historical period (1) / 1 /
- s39_contractionreward_downwards_convergence_past Switch for pasture reduction reward calibration factors moving down to 0 after the historical period (1) / 1 /
  s39_convergence_year        Year in which converging cropland calibration factors reach their neutral value (year) / 2100 /
  s39_convergence_year_past   Year in which converging pasture calibration factors reach their neutral value (year) / 2100 /
 ;
