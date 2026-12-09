@@ -70,14 +70,6 @@ s29_shift = m_timestep_length_forestry/5;
 pc29_treecover(j,ac) = p29_treecover(t,j,ac);
 v29_treecover.l(j,ac) = p29_treecover(t,j,ac);
 
-* Initialize/update cropland area tracker for treecover target calculation
-* For first timestep, use initial cropland area; for later timesteps, use previous solution
-if (sum(t_past, 1) = 0,
-  pc29_land_crop(j) = pcm_land(j,"crop");
-else
-  pc29_land_crop(j) = vm_land.l(j,"crop");
-);
-
 * Target calculation, depending on s29_treecover_mode:
 *   s29_treecover_mode = 0: share target, applied to current cropland area in the
 *                           equation (original behaviour)
@@ -96,7 +88,7 @@ else
     i29_treecover_target_area(t,j) = i29_treecover_scenario_fader(t) *
       (s29_treecover_target * sum(cell(i,j), p29_country_weight(i))
       + s29_treecover_target_noselect * sum(cell(i,j), 1-p29_country_weight(i)))
-      * pc29_land_crop(j);
+      * pcm_land(j,"crop");
   else
 *   The reference year area for fixed year mode is stored in postsolve
     i29_treecover_target_area(t,j) = i29_treecover_scenario_fader(t) *
