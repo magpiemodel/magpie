@@ -22,7 +22,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **scripts** update and requirement checks moved from `start.R`/`output.R` into `updatesAndRequirements()`.
   
 ### added
-- **39_landconversion** Switches `c39_expansioncost_upwards_convergence`, `c39_expansioncost_downwards_convergence`, `c39_contractionreward_downwards_convergence` and `s39_convergence_year` (and their `_past` counterparts for pasture) select whether cost factors below 1, cost factors above 1 and reward factors move to their neutral value after the historical period, and by when. No recalibration needed.
+- **39_landconversion** Switches `s39_expansioncost_upwards_convergence`, `s39_expansioncost_downwards_convergence`, `s39_contractionreward_downwards_convergence` and `s39_convergence_year` (and their `_past` counterparts for pasture) select whether cost factors below 1, cost factors above 1 and reward factors move to their neutral value after the historical period, and by when. No recalibration needed.
 - **scripts/calibration/landconversion_cost.R** Settings `cfg$expansion_cost_multiplier_during_contraction(_past)` fix the expansion cost calibration factor in region-timesteps with historical land contraction (`"off"` by default, `"costMax"` or a number), so that the reward alone calibrates these region-timesteps. Requires recalibration.
 - **scripts/start/projects** `test_landconversion_calib.R` tests the land conversion cost calibration switches.
 - **config** intact-forest map of Grassi et al. 2023 (`forest_grassi2023_c*.mz`, cellular input since rev4.137) added to `cfg$files2export$start` for reporting

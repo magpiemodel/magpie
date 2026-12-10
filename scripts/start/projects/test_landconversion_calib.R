@@ -13,8 +13,8 @@
 # 1. runs without recalibration, using the archived calibration factors:
 #    - the default settings
 #    - the development of the calibration factors after the historical period
-#      (c39_expansioncost_upwards_convergence, c39_expansioncost_downwards_convergence,
-#      c39_contractionreward_downwards_convergence and their _past counterparts)
+#      (s39_expansioncost_upwards_convergence, s39_expansioncost_downwards_convergence,
+#      s39_contractionreward_downwards_convergence and their _past counterparts)
 #    - convergence until 2050 instead of 2100 (s39_convergence_year(_past), crop and pasture;
 #      the previous default, to compare against a default run of the develop branch)
 # 2. runs with recalibration:
@@ -61,9 +61,9 @@ startTest("default")
 
 for (type in c("crop", "past")) {
   suffix <- if (type == "past") "_past" else ""
-  up     <- paste0("c39_expansioncost_upwards_convergence", suffix)
-  down   <- paste0("c39_expansioncost_downwards_convergence", suffix)
-  reward <- paste0("c39_contractionreward_downwards_convergence", suffix)
+  up     <- paste0("s39_expansioncost_upwards_convergence", suffix)
+  down   <- paste0("s39_expansioncost_downwards_convergence", suffix)
+  reward <- paste0("s39_contractionreward_downwards_convergence", suffix)
 
   # default: cost factors < 1 move up to 1, cost factors > 1 are kept, rewards move down to 0
   startTest(paste(type, "cost_keep", sep = "_"),           gms = setNames(list(0, 0), c(up, down)))
