@@ -5,15 +5,18 @@
 *** |  MAgPIE License Exception, version 1.0 (see LICENSE file).
 *** |  Contact: magpie@pik-potsdam.de
 
-* Regional ruminant production of the previous time step; historical production in the first time step
-p71_prod_reg_prev(i,kli_rum) = vm_prod_reg.l(i,kli_rum);
-p71_prod_reg_prev(i,kli_rum)$(ord(t) = 1) = im_hist_prod_livst(t,i,kli_rum);
+* Reference regional ruminant production: previous time step; historical time steps: historical production
+p71_prod_reg_ref(i,kli_rum) = vm_prod_reg.l(i,kli_rum);
+p71_prod_reg_ref(i,kli_rum)$((ord(t) = 1 OR sum(sameas(t_past,t),1) = 1)
+    AND im_hist_prod_livst(t,i,kli_rum) > 10**(-6)) = im_hist_prod_livst(t,i,kli_rum);
 
-* Balance flow (input plus previous endogenous scavenging part) per unit of p71_prod_reg_prev;
-* regions without production of a ruminant type with balance flow use q71_feed_balanceflow_lp_reg.
+* Input balance flow per unit of p71_prod_reg_ref (pasture left out where module 70 makes it endogenous);
+* regions without production of a ruminant type with such a balance flow use q71_feed_balanceflow_lp_reg.
 p71_prev_prod(i) = 1;
-p71_prev_prod(i)$(sum(kli_rum$(p71_prod_reg_prev(i,kli_rum) <= 10**(-6)
-    AND sum(kforage, fm_feed_balanceflow(t,i,kli_rum,kforage)) + p71_bf_endo(i,kli_rum) <> 0), 1) > 0) = 0;
+p71_prev_prod(i)$(sum(kli_rum$(p71_prod_reg_ref(i,kli_rum) <= 10**(-6)
+    AND sum(kforage, fm_feed_balanceflow(t,i,kli_rum,kforage))
+        - fm_feed_balanceflow(t,i,kli_rum,"pasture")$(pm_scavenging_ratio(i,kli_rum) > 0) <> 0), 1) > 0) = 0;
 p71_bf_rate(i,kli_rum) = 0;
-p71_bf_rate(i,kli_rum)$(p71_prod_reg_prev(i,kli_rum) > 10**(-6)) =
-  (sum(kforage, fm_feed_balanceflow(t,i,kli_rum,kforage)) + p71_bf_endo(i,kli_rum)) / p71_prod_reg_prev(i,kli_rum);
+p71_bf_rate(i,kli_rum)$(p71_prod_reg_ref(i,kli_rum) > 10**(-6)) =
+  (sum(kforage, fm_feed_balanceflow(t,i,kli_rum,kforage))
+   - fm_feed_balanceflow(t,i,kli_rum,"pasture")$(pm_scavenging_ratio(i,kli_rum) > 0)) / p71_prod_reg_ref(i,kli_rum);

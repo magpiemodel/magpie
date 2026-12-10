@@ -35,6 +35,7 @@ parameters
  i70_livestock_productivity(t_all,i,sys)          Productivity indicator for livestock production (t FM per animal per yr)
  im_feed_baskets(t_all,i,kap,kall)                Feed baskets in tDM per tDM livestock product (1)
  im_hist_prod_livst(t_all,i,kli)                  Historical production of livestock products (mio. tDM per yr)
+ pm_scavenging_ratio(i,kli_rum)                   Scavenging share of pasture feed demand where the pasture balance flow is endogenous (1)
  p70_cattle_stock_proxy(t,i)                      Proxy for cattle stocks needed to fullfil food demand for ruminant meat (mio. animals per yr)
  p70_milk_cow_proxy(t,i)                          Proxy for milk cows needed to fullfil food demand for milk (mio. animals per yr)
  p70_cattle_feed_pc_proxy(t,i,kli_rd)             Proxy for daily per capita feed demand for pasture biomass driven by demand for beef and dairy products (tDM per capita per day)

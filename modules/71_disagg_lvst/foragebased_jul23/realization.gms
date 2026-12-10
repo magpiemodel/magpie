@@ -15,7 +15,7 @@
 *' This realization includes a minimal lower bound for ruminant production to avoid GAMS corner solutions at
 *' higher spatial resolutions. It also has a linearized version, which can be switched on via `s71_lp_fix`.
 *' There, the cellular forage balance flow is proportional to the cell's ruminant production,
-*' at a regional rate based on the production of the previous time step (first time step: historical production).
+*' at a regional rate based on the production of the previous time step (historical time steps: historical production).
 
 *' @limitations Distribution of monogastrics do not account for feed availability within a cell.
 *' Crop residue feed stuff for ruminant production is also not considered to restrict livestock

@@ -38,12 +38,14 @@ q71_feed_balanceflow_nlp(j2)$(s71_lp_fix=0) ..
 
 *' @stop
 
-* With `s71_lp_fix=1` the cellular balance flow is proportional to the cell's ruminant production,
-* at the regional rate `p71_bf_rate` (previous time step; first time step: historical production).
+* With `s71_lp_fix=1` the cellular balance flow is proportional to the cell's ruminant production at the regional
+* rate `p71_bf_rate`; an endogenous pasture balance flow (module 70, scavenging) follows `q70_feed_balanceflow` per cell.
 
 q71_feed_balanceflow_lp(j2)$(s71_lp_fix=1 AND sum(cell(i2,j2), p71_prev_prod(i2)) = 1) ..
              sum(kforage, v71_feed_balanceflow(j2,kforage)) =e=
-             sum((cell(i2,j2),kli_rum), vm_prod(j2,kli_rum) * p71_bf_rate(i2,kli_rum));
+             sum((cell(i2,j2),kli_rum), vm_prod(j2,kli_rum) * p71_bf_rate(i2,kli_rum))
+           - sum((ct,cell(i2,j2),kli_rum), vm_prod(j2,kli_rum) * pm_scavenging_ratio(i2,kli_rum)
+                                         * im_feed_baskets(ct,i2,kli_rum,"pasture"));
 
 * In regions without production of a ruminant type with balance flow (see `p71_prev_prod`), only the regional
 * sum is constrained.

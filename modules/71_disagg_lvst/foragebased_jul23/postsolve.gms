@@ -5,10 +5,6 @@
 *** |  MAgPIE License Exception, version 1.0 (see LICENSE file).
 *** |  Contact: magpie@pik-potsdam.de
 
-* Endogenous part of the forage balance flow for p71_bf_rate in the next time step
-p71_bf_endo(i,kli_rum) = sum(kforage, vm_feed_balanceflow.l(i,kli_rum,kforage)
-                                     - fm_feed_balanceflow(t,i,kli_rum,kforage));
-
 *#################### R SECTION START (OUTPUT DEFINITIONS) #####################
  ov71_feed_forage(t,j,kforage,"marginal")      = v71_feed_forage.m(j,kforage);
  ov71_additional_mon(t,j,kli_mon,"marginal")   = v71_additional_mon.m(j,kli_mon);
