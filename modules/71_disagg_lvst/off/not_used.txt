@@ -6,3 +6,5 @@ vm_prod,input,questionnaire
 vm_prod_reg,input,questionnaire
 pm_land_start,input,questionnaire
 pcm_land,input,questionnaire
+im_hist_prod_livst,input,not needed
+pm_scavenging_ratio,input,not needed

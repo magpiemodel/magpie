@@ -13,6 +13,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **59_som** Fallow has its own soil stock change factor instead of borrowing the one for maize, split into bare fallow (dry) and vegetated set-aside (moist) via the new set `climate59moist`. Fallow and tree cover are now part of the initial cropland soil carbon pool, which they already entered on the target side.
 - **scripts/calibration/landconversion_cost.R** Gentler calibration schedule to damp oscillation in early iterations: initial cost factor 1 for all regions, reinforcement 10/5/2/1, reward increment divided by 5. Calibration factors change even on unchanged data.
 - **inputdata** updated to rev4.138 and additional data rev4.77. The LandInG croparea initialisation separates harvested from physical area, which is what makes fallow land and multiple cropping visible; croparea totals and crop composition differ from earlier revisions.
+- **71_disagg_lvst** Linear version (`s71_lp_fix = 1`): the forage balance flow of each cell is proportional to its ruminant production (regional rate from the previous time step, in historical time steps from historical production; endogenous scavenging flows as in 70), instead of one regional equation that let a single cell take all ruminant production of a region. `s71_lp_fix` moved to `input.gms`.
+- **38_factor_costs** `sticky_labor`: `nl_release` closes the bounds of `v38_relax_CES_lp` without resetting its level, so that LP solves report it.
+- **scripts/output/extra/highres.R** exogenous tau is taken from `ov13_tau_core` (`f13_tau_scenario` if the base run used exo tc); base runs solved as LP are accepted; optional arguments `file`, `gms`, `tag`, `qos` and `cfgSet` via `highresArgs`.
 - **scripts/npi_ndc/start_npi_ndc.R** also computes the afforestation policies per policy region and writes the lock share (`npi_ndc_aff_lock_share.cs3`, read into `p32_aff_lock_share`); the per-cluster afforestation policy table is unchanged. `scripts/downloader/inputdelete.cfg` removes the file when new input data are downloaded. `scripts/start_functions.R` recalculates the NPI/NDC tables when this file is missing.
 - **58_peatland** realization `v2` renamed to `ipcc2013`; IPCC Tier 1 emission factors in all climate zones (Tiemeyer et al. 2020 optional) and corrected Koeppen mapping.
 - **inputdata** additional data updated to `additional_data_rev4.82.tgz` (peatland emission factors `f58_ipcc_wetland_ef3.cs3`)
@@ -21,6 +24,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **scripts** update and requirement checks moved from `start.R`/`output.R` into `updatesAndRequirements()`.
   
 ### added
+- **80_optimization** `nlp_par`: switch `s80_nlppar_lp` fixes the nonlinear terms (`nl_fix`) and solves each region as LP with CPLEX (default 0); requires `tc = exo` and `s71_lp_fix = 1`.
+- **70_livestock** added interfaces `im_hist_prod_livst` (historical livestock production) and `pm_scavenging_ratio` (regions with endogenous pasture balance flow), used by 71 `s71_lp_fix = 1`.
 - **config** intact-forest map of Grassi et al. 2023 (`forest_grassi2023_c*.mz`, cellular input since rev4.137) added to `cfg$files2export$start` for reporting
 - **15_food, 62_material** New switches `s15_kcal_calib_end` and `s62_hist_end` (default 0 = off) extend the calibration of food and material demand beyond `t_past`, e.g. to 2020 (needs input data with that year); in that case, the phase-out of ruminant shares (and of milk in India) is applied relative to the last calibration year.
 - **main.gms** time limit per solve settable per run, default unchanged
@@ -37,6 +42,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **58_peatland** removed balance variables `v58_balance`, `v58_balance2` and their penalty `s58_balance_penalty`, which capped the reduction of managed land.
 
 ### fixed
+- **14_yields** `nl_fix` of `managementcalib_aug19` and `dynRegPastrTau_apr26` referred to `vm_tau` and `pcm_tau` by superregion, although both are cluster-level.
+- **10_land**, **29_cropland**, **32_forestry**, **35_natveg**, **58_peatland** postsolve sets land areas carried over to the next time step to 0 below 1e-10; LP solves can return levels slightly below zero (next time step infeasible), CONOPT can return denormals (division by zero in the next presolve).
+- **80_optimization** `lp_nlp_apr17` did not compile, and `c80_nlp_solver` had no effect: `s80_add_cplex`, `s80_add_conopt3` and `c80_nlp_solver` are defined in `input.gms` again.
+- **13_tc** `endo_jan22` `nl_fix` computes `vm_tau.l` from the fixed tau levels, so that `nl_fix` of 14_yields uses the tau of the current time step instead of the previous one (`lp_nlp_apr17` LP infeasible from 2000).
+- **13_tc** `endo_jan22` `nl_release` restores the lower bound of `v13_tau_core` set in presolve; before, it dropped the historical bound (`s13_ignore_tau_historical = 0`).
 - **58_peatland** division by zero when managed land shrinks to a near-zero value; the reduction scaling factor is now set only where managed land is at least `s58_min_manland`.
 - **15_food** With `s15_exo_diet = 3`, alcohol was always set to zero, so `s15_exo_alcohol` and `s15_alc_scen` had no effect. Alcohol now follows these switches; results with their default settings are unchanged.
 - **58_peatland** CH4 factors of rewetted (and thereby intact) peatland in boreal and tropical zones were used in kg CH4-C instead of kg CH4 (25 % too low).

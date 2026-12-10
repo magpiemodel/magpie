@@ -5,7 +5,8 @@
 *** |  MAgPIE License Exception, version 1.0 (see LICENSE file).
 *** |  Contact: magpie@pik-potsdam.de
 
-pc29_treecover(j,ac) = v29_treecover.l(j,ac);
+* levels below 1e-10 set to 0 (negative LP levels, denormals)
+pc29_treecover(j,ac) = v29_treecover.l(j,ac)$(v29_treecover.l(j,ac) >= 1e-10);
 
 *#################### R SECTION START (OUTPUT DEFINITIONS) #####################
  ov_cost_cropland(t,j,"marginal")               = vm_cost_cropland.m(j);

@@ -19,17 +19,20 @@ equations
  q71_feed_rum_liv(j, kforage)                      Production constraint for ruminant livestock products (mio. tDM per yr)
  q71_feed_forage(j)                                Forage feed constraint (mio. tDM per yr)
  q71_feed_balanceflow_nlp(j)                       Non-linear balanceflow constraint for forage feed products (mio. tDM per yr)
- q71_feed_balanceflow_lp(i)                        Linear balanceflow constraint for forage feed products (mio. tDM per yr)
+ q71_feed_balanceflow_lp(j)                        Linear balanceflow constraint for forage feed products (mio. tDM per yr)
+ q71_feed_balanceflow_lp_reg(i)                    Regional linear balanceflow constraint without previous production (mio. tDM per yr)
  q71_prod_mon_liv(j,kli_mon)                       Production constraint for monogastric livestock products (mio. tDM per yr)
  q71_punishment_mon(i)                             Punishment for additional monogastrics (mio. USD17MER per yr)
 ;
 
 parameters
  i71_urban_area_share(j)                           Share of urban area within a region (1)
+ p71_prod_reg_ref(i,kli_rum)                       Reference regional ruminant production for the balance flow rate (mio. tDM per yr)
+ p71_bf_rate(i,kli_rum)                            Input forage balance flow per unit of reference ruminant production (1)
+ p71_prev_prod(i)                                  Previous production of all ruminant types with balance flow available (binary)
 ;
 
 scalars
- s71_lp_fix                                        Switch to fix equations to linear relation (Logical)
  s71_scale_mon                                     Scalar for flexible distribution of monogastrics (1)
  s71_punish_additional_mon                         Scaling factor for transport punishment (USD17MER per tDM)
 ;
@@ -43,7 +46,8 @@ parameters
  oq71_feed_rum_liv(t,j,kforage,type)     Production constraint for ruminant livestock products (mio. tDM per yr)
  oq71_feed_forage(t,j,type)              Forage feed constraint (mio. tDM per yr)
  oq71_feed_balanceflow_nlp(t,j,type)     Non-linear balanceflow constraint for forage feed products (mio. tDM per yr)
- oq71_feed_balanceflow_lp(t,i,type)      Linear balanceflow constraint for forage feed products (mio. tDM per yr)
+ oq71_feed_balanceflow_lp(t,j,type)      Linear balanceflow constraint for forage feed products (mio. tDM per yr)
+ oq71_feed_balanceflow_lp_reg(t,i,type)  Regional linear balanceflow constraint without previous production (mio. tDM per yr)
  oq71_prod_mon_liv(t,j,kli_mon,type)     Production constraint for monogastric livestock products (mio. tDM per yr)
  oq71_punishment_mon(t,i,type)           Punishment for additional monogastrics (mio. USD17MER per yr)
 ;

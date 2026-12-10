@@ -18,6 +18,7 @@ if (sum(sameas(t_past,t),1) = 1,
       p70_endo_scavenging_flag(i,kli_rum)$(p70_endo_scavenging_flag(i,kli_rum) < s70_scavenging_ratio) = 0;
    );
 );
+pm_scavenging_ratio(i,kli_rum) = s70_scavenging_ratio$(p70_endo_scavenging_flag(i,kli_rum) > 0);
 
 
 *' @code

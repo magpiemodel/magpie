@@ -37,62 +37,75 @@ runstatistics <- paste0(outputdir,"/runstatistics.rda")
 source("scripts/start_functions.R")
 
 # Plausible values for "res" (high resolution): "c1000" and "c2000"
+# "file": cellular tgz to use instead of searching by "res"; "gms": list of cfg$gms overrides;
+# "tag": appended to the title prefix to keep variants apart; "qos": SLURM qos of the run;
+# "cfgSet": list of other cfg overrides. "gms" and "cfgSet" are applied after the settings of this script.
+# Pass the arguments as list `highresArgs` when sourcing this script.
 # Options for "tc" (13_tc realization): NULL (no change), "exo" and "endo_jan22"
 
-highres <- function(cfg = cfg, res = "c1000", tc = NULL) {
+highres <- function(cfg = cfg, res = "c1000", tc = NULL, file = NULL, gms = NULL, tag = NULL,
+                    qos = "standby_highMem", cfgSet = NULL) {
   #lock the model folder
   lockId <- gms::model_lock(timeout1 = 24)
   withr::defer(gms::model_unlock(lockId))
 
-  if(any(!(modelstat(gdx) %in% c(2,7)))) stop("Modelstat different from 2 or 7 detected")
-
-  cfg$output <- cfg$output[cfg$output!="extra/highres"]
-
-  # search for matching high resolution file in repositories
-  # pattern: "rev4.65_h12_*_cellularmagpie_c2000_MRI-ESM2-0-ssp370_lpjml-3eb70376.tgz"
-  x <- unlist(strsplit(cfg$input["cellular"],"_"))
-  x[3] <- "*"
-  x[5] <- res
-  file <- paste0(x,collapse = "_")
-  message(paste0("Searching for ",file," in repositories"))
-  repositories <- cfg$repositories
-  found <- NULL
-  debug <- FALSE
-  for (repo in names(repositories)) {
-    if (grepl("https://|http://", repo)) {
-      #read html index file and extract file names
-      h <- try(curl::new_handle(verbose = debug, .list = repositories[[repo]]), silent = !debug)
-      con <- curl::curl(paste0(repo,"/"), handle = h)
-      suppressSpecificWarnings({
-        dat <- try(readLines(con), silent = TRUE)
-      }, "Failed to connect to")
-      close(con)
-      dat <- grep("href",dat,value = T)
-      dat <- unlist(lapply(strsplit(dat, "\\]\\] <a href\\=\\\"|\\\">"),function(x) x[2]))
-      dat <- gsub(" <a href=\"","",dat,fixed=TRUE)
-      found <- c(found,grep(glob2rx(file),dat,value = T))
-    } else if (grepl("scp://", repo)) {
-      #list files with sftp command
-      path <- paste0(sub("scp://","sftp://",repo),"/")
-      h <- try(curl::new_handle(verbose = debug, .list = repositories[[repo]], ftp_use_epsv = TRUE, dirlistonly = TRUE), silent = TRUE)
-      con <- try(curl::curl(url = path, "r", handle = h), silent = TRUE)
-      dat <- try(readLines(con), silent = TRUE)
-      try(close(con), silent = TRUE)
-      found <- c(found,grep(glob2rx(file),dat,value = T))
-    } else if (dir.exists(repo)) {
-      dat <- list.files(repo)
-      found <- c(found,grep(glob2rx(file),dat,value = T))
-    }
+  if (any(!(modelstat(gdx) %in% c(1, 2, 7)))) {
+    stop("Modelstat different from 1, 2 or 7 detected")
   }
 
-  if(length(found) == 0) {
-    stop("No matching file found")
+  if (is.null(file)) {
+    # search for matching high resolution file in repositories
+    # pattern: "rev4.65_h12_*_cellularmagpie_c2000_MRI-ESM2-0-ssp370_lpjml-3eb70376.tgz"
+    x <- unlist(strsplit(cfg$input["cellular"],"_"))
+    x[3] <- "*"
+    x[5] <- res
+    file <- paste0(x,collapse = "_")
+    message(paste0("Searching for ",file," in repositories"))
+    repositories <- cfg$repositories
+    found <- NULL
+    debug <- FALSE
+    for (repo in names(repositories)) {
+      if (grepl("https://|http://", repo)) {
+        #read html index file and extract file names
+        curlHandle <- try(curl::new_handle(verbose = debug, .list = repositories[[repo]]), silent = !debug)
+        con <- curl::curl(paste0(repo,"/"), handle = curlHandle)
+        suppressSpecificWarnings({
+          dat <- try(readLines(con), silent = TRUE)
+        }, "Failed to connect to")
+        close(con)
+        dat <- grep("href",dat,value = T)
+        dat <- unlist(lapply(strsplit(dat, "\\]\\] <a href\\=\\\"|\\\">"),function(x) x[2]))
+        dat <- gsub(" <a href=\"","",dat,fixed=TRUE)
+        found <- c(found,grep(glob2rx(file),dat,value = T))
+      } else if (grepl("scp://", repo)) {
+        #list files with sftp command
+        path <- paste0(sub("scp://","sftp://",repo),"/")
+        curlHandle <- try(curl::new_handle(verbose = debug, .list = repositories[[repo]], ftp_use_epsv = TRUE,
+                                           dirlistonly = TRUE), silent = TRUE)
+        con <- try(curl::curl(url = path, "r", handle = curlHandle), silent = TRUE)
+        dat <- try(readLines(con), silent = TRUE)
+        try(close(con), silent = TRUE)
+        found <- c(found,grep(glob2rx(file),dat,value = T))
+      } else if (dir.exists(repo)) {
+        dat <- list.files(repo)
+        found <- c(found,grep(glob2rx(file),dat,value = T))
+      }
+    }
+
+    if(length(found) == 0) {
+      stop("No matching file found")
+    } else {
+      if (length(unique(found)) > 1) {
+        found <- found[1]
+        warning("More than one file found that matches the pattern. Only the first one will be used.")
+      } else found <- found[1]
+      message(paste0("Matching file with ",res," resolution found: ",found))
+    }
   } else {
-    if (length(unique(found)) > 1) {
-      found <- found[1]
-      warning("More than one file found that matches the pattern. Only the first one will be used.")
-    } else found <- found[1]
-    message(paste0("Matching file with ",res," resolution found: ",found))
+    found <- file
+    if (!grepl(paste0("_", res, "_"), file)) {
+      warning("Resolution ", res, " does not appear in the name of the cellular file ", file)
+    }
   }
 
   #update cellular input files
@@ -105,7 +118,7 @@ highres <- function(cfg = cfg, res = "c1000", tc = NULL) {
   cfg$gms$s_use_gdx   <- 0
 
   #max resources for parallel runs
-  cfg$qos <- "standby_highMem"
+  cfg$qos <- qos
 
   # set force download to FALSE
   # otherwise data is download again when calling start_run(), which overwrites
@@ -117,7 +130,7 @@ highres <- function(cfg = cfg, res = "c1000", tc = NULL) {
 
   # set title
   tmp       <- unlist(strsplit(cfg$title, "_"))
-  tmp[1]    <- paste0(tmp[1], paste0("HR", res))
+  tmp[1]    <- paste0(tmp[1], paste0("HR", res), tag)
   cfg$title <- paste(tmp, collapse = "_")
 
   if(!is.null(cfg$results_folder_highres)) {
@@ -141,9 +154,13 @@ highres <- function(cfg = cfg, res = "c1000", tc = NULL) {
   write.magpie(f21_trade_balance, paste0("modules/21_trade/input/f21_trade_balance.cs3"))
 
   if(!is.null(tc)) {
-    #get tau from low resolution run with c200
-    ov_tau <- readGDX(gdx, "ov_tau",select=list(type="level"))
-    write.magpie(ov_tau,"modules/13_tc/input/f13_tau_scenario.csv")
+    #get superregional core tau from low resolution run with c200 (exo tc rebuilds vm_tau from it)
+    tauCore <- readGDX(gdx, "ov13_tau_core", select = list(type = "level"), react = "silent")
+    if (is.null(tauCore)) {
+      # base run with exo tc: reuse its tau scenario
+      tauCore <- readGDX(gdx, "f13_tau_scenario")
+    }
+    write.magpie(tauCore, "modules/13_tc/input/f13_tau_scenario.csv")
     cfg$gms$tc <- tc
   }
 
@@ -179,6 +196,11 @@ highres <- function(cfg = cfg, res = "c1000", tc = NULL) {
   })
   write.magpie(aff_max,"modules/32_forestry/input/f32_max_aff_area.cs4")
   cfg$gms$s32_max_aff_area_glo <- 0
+
+  cfg$gms[names(gms)] <- gms
+  cfg[names(cfgSet)] <- cfgSet
+  cfg$output <- cfg$output[cfg$output != "extra/highres"]
+
   #check if regional AR exceeds global AR limit
   if(cfg$gms$s32_max_aff_area < Inf) {
     indicator <- sum(aff_max)-cfg$gms$s32_max_aff_area
@@ -193,4 +215,7 @@ highres <- function(cfg = cfg, res = "c1000", tc = NULL) {
   # sleep to prevent issues with creating full.gms
   Sys.sleep(1)
 }
-highres(cfg)
+if (!exists("highresArgs", inherits = FALSE)) {
+  highresArgs <- list()
+}
+do.call(highres, c(list(cfg = cfg), highresArgs))

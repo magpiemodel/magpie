@@ -244,6 +244,15 @@ start_run <- function(cfg, scenario = NULL, codeCheck = TRUE, lock_model = TRUE,
                                            "val_workspace", "magpie_folder", "gms$c_title"),
                            saveCheck = TRUE)
 
+  # LP mode of nlp_par needs exo tc (fixed tau would bias endogenous tc) and a linear module 71
+  lpMode <- cfg$gms$optimization == "nlp_par" && isTRUE(cfg$gms$s80_nlppar_lp == 1)
+  linear71 <- cfg$gms$disagg_lvst == "off" ||
+    (cfg$gms$disagg_lvst == "foragebased_jul23" && isTRUE(cfg$gms$s71_lp_fix == 1))
+  if (lpMode && (!linear71 || cfg$gms$tc != "exo")) {
+    stop("`cfg$gms$s80_nlppar_lp <- 1` requires `cfg$gms$tc <- \"exo\"` and `cfg$gms$disagg_lvst <- ",
+         "\"foragebased_jul23\"` with `cfg$gms$s71_lp_fix <- 1` (or \"off\").")
+  }
+
   # save model version
   cfg$info$version <- citation::read_cff("CITATION.cff")$version
 

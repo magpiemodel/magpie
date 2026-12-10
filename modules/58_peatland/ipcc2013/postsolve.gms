@@ -5,9 +5,10 @@
 *** |  MAgPIE License Exception, version 1.0 (see LICENSE file).
 *** |  Contact: magpie@pik-potsdam.de
 
-pc58_peatland(j,land58) = v58_peatland.l(j,land58);
-pc58_manLand(j,manPeat58) = v58_manLand.l(j,manPeat58);
-pc58_peatlandUnused(j,manPeat58) = v58_peatlandUnused.l(j,manPeat58);
+* levels below 1e-10 set to 0 (negative LP levels, denormals)
+pc58_peatland(j,land58) = v58_peatland.l(j,land58)$(v58_peatland.l(j,land58) >= 1e-10);
+pc58_manLand(j,manPeat58) = v58_manLand.l(j,manPeat58)$(v58_manLand.l(j,manPeat58) >= 1e-10);
+pc58_peatlandUnused(j,manPeat58) = v58_peatlandUnused.l(j,manPeat58)$(v58_peatlandUnused.l(j,manPeat58) >= 1e-10);
 
 *#################### R SECTION START (OUTPUT DEFINITIONS) #####################
  ov58_peatlandChange(t,j,land58,"marginal")              = v58_peatlandChange.m(j,land58);
