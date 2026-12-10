@@ -21,6 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **scripts** update and requirement checks moved from `start.R`/`output.R` into `updatesAndRequirements()`.
   
 ### added
+- **14_yields** New switch `s14_past_spill_fix` sets the base year of crop tau in the crop-to-pasture yield spillover (default 0 = input tau of 1995, as before), e.g. 2020; together with `s70_past_mngmnt_factor_fix` at the same year, pasture intensification already in the historical yield series is not counted twice.
 - **config** intact-forest map of Grassi et al. 2023 (`forest_grassi2023_c*.mz`, cellular input since rev4.137) added to `cfg$files2export$start` for reporting
 - **15_food, 62_material** New switches `s15_kcal_calib_end` and `s62_hist_end` (default 0 = off) extend the calibration of food and material demand beyond `t_past`, e.g. to 2020 (needs input data with that year); in that case, the phase-out of ruminant shares (and of milk in India) is applied relative to the last calibration year.
 - **main.gms** time limit per solve settable per run, default unchanged
