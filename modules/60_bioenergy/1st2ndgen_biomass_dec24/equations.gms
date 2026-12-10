@@ -75,7 +75,7 @@ q60_res_to_BEcrops_subs_bioen(i2) .. v60_res_substitution_bioen(i2)
                        * vm_biochar_feedstock_mag(i2,"residues");
 
 
-*' The residue potential `i60_res_2ndgenBE_dem` as 2nd generation biomass feedstock
+*' The residue potential `im_res_2ndgenBE_dem` as 2nd generation biomass feedstock
 *' is provided exogenously, based on the assumption that approximately 33% of
 *' available residues for recycling on cropland can be used for other purposes.
 *' The availability of residues depends on the SSP scenario, since residue stock
