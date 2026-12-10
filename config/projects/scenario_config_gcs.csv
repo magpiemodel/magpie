@@ -20,6 +20,7 @@ gms$s15_exo_alcohol;;;;1;1
 gms$c22_protect_scenario;;BH_IFL;;;BH_IFL
 gms$s29_snv_shr;;0.2;;;0.2
 gms$s29_snv_scenario_target;;2030;;;2030
+gms$s29_fader_functional_form;;2;;;2
 gms$c30_bioen_water;;;rainfed;;rainfed
 gms$s32_aff_plantation;;0;;;0
 gms$s32_aff_bii_coeff;;0;;;0

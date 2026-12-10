@@ -26,6 +26,7 @@ gms$s15_exo_alcohol;;1;1
 gms$c22_protect_scenario;30by30;;30by30
 gms$s29_snv_shr;0.2;;0.2
 gms$s29_snv_scenario_target;2050;;2050
+gms$s29_fader_functional_form;2;;2
 gms$s29_treecover_scenario_start;2025;;2025
 gms$s29_treecover_scenario_target;2050;;2050
 gms$s29_treecover_target;0.03;;0.03

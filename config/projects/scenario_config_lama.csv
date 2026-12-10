@@ -17,6 +17,7 @@ gms$c22_protect_scenario_noselect;none;none;BH_IFL;none;BH_IFL
 gms$s29_snv_shr;0.2;0.2;0.2;0.2;0.2
 gms$s29_snv_shr_noselect;0;0;0.2;0;0.2
 gms$s29_snv_scenario_target;2030;2030;2030;2030;2030
+gms$s29_fader_functional_form;2;2;2;2;2
 gms$s32_max_aff_area;Inf;Inf;Inf;500;500
 gms$c34_urban_scenario;SSP4;SSP1;SSP4;SSP4;SSP1
 gms$c32_aff_policy;ndc;ndc;ndc;ndc;ndc
