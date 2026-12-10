@@ -80,6 +80,7 @@ i29_fallow_share_fix(t_past,j)$(pm_land_hist(t_past,j,"crop") > 1e-6)
   = i29_fallow_area(t_past,j) / pm_land_hist(t_past,j,"crop");
 
 * Cells without cropland in the initialisation take their region's average share.
+i29_fallow_share_reg(t_past,i) <- 0
 i29_fallow_share_reg(t_past,i)$(sum(cell(i,j), pm_land_hist(t_past,j,"crop")) > 1e-6)
   = sum(cell(i,j), i29_fallow_area(t_past,j))
     / sum(cell(i,j), pm_land_hist(t_past,j,"crop"));
