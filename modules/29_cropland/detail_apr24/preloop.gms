@@ -62,7 +62,7 @@ p29_country_weight(i) = sum(i_to_iso(i,iso), p29_country_switch(iso) * pm_avl_cr
 * Fallow land in the land initialisation data: cropland initialisation - croparea
 * initialisation - tree cover initialisation. Used to initialize fallow, so that the
 * base-year optimization starts from a state consistent with vm_land = initialisation,
-* and to pin the fallow share when c29_fallow_fix is active.
+* and to pin the fallow share when s29_fallow_fix is active.
 * The inner max(0,..) guards against negative raw fm_croparea values; module 30 clips
 * them, but its preloop runs after this one. The outer max(0,..) guards against croparea
 * plus tree cover exceeding the cropland initialisation, which is possible because they

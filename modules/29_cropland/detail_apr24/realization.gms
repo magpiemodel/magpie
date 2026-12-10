@@ -12,7 +12,7 @@
 *' as a certain fraction of total cropland. These targets can be either exogenously enforced
 *' (rule-based) or endogenously incentivized by a penalty term, which enters the objective function.
 
-*' Alternatively, `c29_fallow_fix` pins the fallow share to the share observed in the
+*' Alternatively, `s29_fallow_fix` pins the fallow share to the share observed in the
 *' land initialisation data, in which case fallow land no longer responds to the model.
 
 *' In all three cases fallow land is capped at `s29_fallow_max` (0.8) of total cropland.
