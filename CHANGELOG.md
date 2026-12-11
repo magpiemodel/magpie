@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### changed
+- **inputdata** updated to rev4.139, which contains only an update to mrdrivers to version 7.3.1 and GDPuc version 1.7.4. The GDPuc update brings in updated World Bank’s World Development Indicators data.
 - **29_cropland** Fallow land is functional: missing fallow is priced by a two-tier penalty (long and short fallow threshold) that fades towards scenario targets, and fallow is initialised as the residual of the land initialisation. Default `s29_fallow_max` 0 -> 0.8, so fallow exists in the default and base-year croparea falls below the initialisation data.
 - **29_cropland** Default of `s29_fader_functional_form` changed from `2` (sigmoid) to `1` (linear). It sets the ramp shape of the faders for `s29_snv_shr`, `s29_treecover_target` and the fallow penalty targets, and now matches the linear default of the SCM fader (`s59_fader_functional_form`). The scenarios that relied on the former sigmoid default set `2` explicitly, so their behaviour is unchanged: the start scripts `scripts/start/projects/project_ScenarioMIP.R` and `scripts/start/projects/paper_healthyLscps.R`, the `SDP-MC` and `VLLO` scenarios (`config/scenario_config.csv`) and the project configs `ec`, `fsec`, `gcs`, `lama` and `susmip` (`config/projects/`).
 - **30_croparea** Croparea is now initiatlized with data that excludes fallow. Rotational constraints are expressed relative to total cropland instead of the sum of crop areas, since with fallow active the two differ. `fm_croparea` is declared over `t_past` instead of `t_all`.
@@ -14,9 +15,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **59_som** Fallow has its own soil stock change factor instead of borrowing the one for maize, split into bare fallow and vegetated set-aside. Fallow and tree cover are now part of the initial cropland soil carbon pool, which they already entered on the target side.
 - **scripts/calibration/landconversion_cost.R** Gentler calibration schedule to damp oscillation in early iterations: initial cost factor 1 for all regions, reinforcement 10/5/2/1, reward increment divided by 5. Calibration factors change even on unchanged data.
 - **inputdata** updated to rev4.138 and additional data rev4.77. The LandInG croparea initialisation separates harvested from physical area, which is what makes fallow land and multiple cropping visible; croparea totals and crop composition differ from earlier revisions.
+- **39_landconversion** Calibration files now only contain the historical period `t_past`, later years are handled in the module. Values for later years in older calibration files are ignored. By default, cost factors below 1 move up to 1 and rewards fade out, now until 2100 instead of 2050; cost factors above 1 are kept.
 - **scripts/npi_ndc/start_npi_ndc.R** also computes the afforestation policies per policy region and writes the lock share (`npi_ndc_aff_lock_share.cs3`, read into `p32_aff_lock_share`); the per-cluster afforestation policy table is unchanged. `scripts/downloader/inputdelete.cfg` removes the file when new input data are downloaded. `scripts/start_functions.R` recalculates the NPI/NDC tables when this file is missing.
+- **58_peatland** realization `v2` renamed to `ipcc2013`; IPCC Tier 1 emission factors in all climate zones (Tiemeyer et al. 2020 optional) and corrected Koeppen mapping.
+- **inputdata** additional data updated to `additional_data_rev4.82.tgz` (peatland emission factors `f58_ipcc_wetland_ef3.cs3`)
+- **58_peatland** drained peatland leaves managed land proportionally, plus optional targeted reduction; unused drained peatland keeps the emission factors of its former use.
+- **scripts** added fallbacks to scripts so magpie can be run without internet access and uninteractive (not attached to a terminal)
+- **scripts** update and requirement checks moved from `start.R`/`output.R` into `updatesAndRequirements()`.
   
 ### added
+- **39_landconversion** Switches `s39_expansioncost_upwards_convergence`, `s39_expansioncost_downwards_convergence`, `s39_contractionreward_downwards_convergence` and `s39_convergence_year` (and their `_past` counterparts for pasture) select whether cost factors below 1, cost factors above 1 and reward factors move to their neutral value after the historical period, and by when. No recalibration needed.
+- **scripts/calibration/landconversion_cost.R** Settings `cfg$expansion_cost_multiplier_during_contraction(_past)` fix the expansion cost calibration factor in region-timesteps with historical land contraction (`"off"` by default, `"costMax"` or a number), so that the reward alone calibrates these region-timesteps. Requires recalibration.
+- **scripts/start/projects** `test_landconversion_calib.R` tests the land conversion cost calibration switches.
+- **14_yields** New switch `s14_past_spill_fix` sets the base year of crop tau in the crop-to-pasture yield spillover (default 0 = input tau of 1995, as before), e.g. 2020; together with `s70_past_mngmnt_factor_fix` at the same year, pasture intensification already in the historical yield series is not counted twice.
+- **config** intact-forest map of Grassi et al. 2023 (`forest_grassi2023_c*.mz`, cellular input since rev4.137) added to `cfg$files2export$start` for reporting
+- **15_food, 62_material** New switches `s15_kcal_calib_end` and `s62_hist_end` (default 0 = off) extend the calibration of food and material demand beyond `t_past`, e.g. to 2020 (needs input data with that year); in that case, the phase-out of ruminant shares (and of milk in India) is applied relative to the last calibration year.
+- **main.gms** time limit per solve settable per run, default unchanged
 - **32_forestry** added switch `s32_ndc_aff_limit` (NPI/NDC afforestation lock on natural forest conversion in the afforesting policy regions, 0 off, 1 on) and input `npi_ndc_aff_lock_share.cs3` (share of each cluster's natural forest in policy regions with rising NPI/NDC afforestation)
 - **35_natveg** added interface `vm_natforest_conversion` (primary forest reduction plus secondary forest reduction net of its harvest), declared free
 - **scripts/output/extra** `crop_rotations_validation.R` compares base-year croparea and fallow per cluster against the croparea initialisation data.
@@ -30,12 +44,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **30_croparea** Removed the `simple_apr24` realization, the bioenergy tree (betr) target machinery including the `s30_betr_*` switches, and `i30_rotation_rules`.
 - **30_croparea** Removed the `detail_apr24` realization and its switch `s30_implementation`, superseded by `penalties_sep26` (`s30_implementation = 0`) and `rules_sep26` (`s30_implementation = 1`).
 - **35_natveg** removed interface `vm_natforest_reduction` and equation `q35_natforest_reduction`: their only reader was the old lock.
+- **58_peatland** removed balance variables `v58_balance`, `v58_balance2` and their penalty `s58_balance_penalty`, which capped the reduction of managed land.
 
 ### fixed
+- **58_peatland** division by zero when managed land shrinks to a near-zero value; the reduction scaling factor is now set only where managed land is at least `s58_min_manland`.
+- **15_food** With `s15_exo_diet = 3`, alcohol was always set to zero, so `s15_exo_alcohol` and `s15_alc_scen` had no effect. Alcohol now follows these switches; results with their default settings are unchanged.
+- **58_peatland** CH4 factors of rewetted (and thereby intact) peatland in boreal and tropical zones were used in kg CH4-C instead of kg CH4 (25 % too low).
 - **29_cropland/detail_apr24** Fixed edge-case infeasibility where the SNV-reduced cropland cap fell below the non-removable tree cover on cropland
 - **15_food** Food demand no longer jumps when the regression parameters switch from SSP2 to the scenario after `sm_fix_SSP2`. The difference between the SSP2 and the scenario parametrization in the last time step before the switch is added to the calibration and follows the fade-out of `c15_calibscen`. `pm_kcal_pc_initial` is rounded to 2 decimals like `p15_kcal_pc_calibrated`. SSP2 results are unchanged except for rounding-related changes.
 - **32_forestry** NPI/NDC afforestation lock (`q32_ndc_aff_limit`). Before, any NPI/NDC afforestation in a cluster set all natural forest reduction there to zero, so one country's afforestation froze the natural forest of every country in the cluster and also blocked timber harvest of secondary forest. Now natural forest conversion (`vm_natforest_conversion`) in such a cluster may not exceed the natural forest outside the policy regions whose afforestation rises in the time step (`p32_aff_lock_share`, new switch `s32_ndc_aff_limit`: 0 off, 1 on, default 1). Secondary forest can be harvested for timber but not cleared; primary forest can be neither. Land use changes from 2000 on (default run, World 2050: forest -79 Mha, other land +71 Mha); in 1995, with no cluster locked, the reformulation gives another optimum (prices, timber emissions). The land-conversion cost calibration is not updated.
-
+- **scripts** fixed broken write permission adding to files copied from write protected renv cache
+- **15_food** BMI shares no longer become negative: where clipping the other groups pushes the medium group below 0, it is set to 0 and the other groups are rescaled to sum to 1.
 
 
 ## [4.14.2] - 2026-11-03

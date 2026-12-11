@@ -191,6 +191,7 @@ $setglobal c_title  default
 
 scalars
 s_use_gdx   use of gdx files                                       / 0 /
+s_reslim    wall-clock limit per solve (s)                         / 900 /
 ;
 ********************************************************************************
 
@@ -244,7 +245,7 @@ $setglobal phosphorus  off
 $setglobal awms  ipcc2006_aug16
 $setglobal ghg_policy  price_aug22
 $setglobal maccs  on_aug22
-$setglobal peatland  v2
+$setglobal peatland  ipcc2013
 $setglobal som  cellpool_jan23
 
 $setglobal bioenergy  1st2ndgen_priced_feb24
@@ -286,7 +287,7 @@ model magpie / all - m15_food_demand /;
 
 option iterlim    = 1000000 ;
 * reslim is a wall-clock limit in seconds per solve; exceeding it triggers the retry loop in module 80
-option reslim     = 900 ;
+magpie.reslim     = s_reslim ;
 option sysout     = Off ;
 option limcol     = 0 ;
 option limrow     = 0 ;

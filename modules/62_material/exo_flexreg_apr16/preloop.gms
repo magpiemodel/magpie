@@ -9,6 +9,10 @@
  p62_dem_food_lastcalibyear(i) = 1;
  p62_dem_bioplastic(t,i) = 0;
 
+loop(t$(m_year(t) <= s62_hist_end and sum((i,kall), f62_dem_material(t,i,kall)) = 0),
+  abort "s62_hist_end: f62_dem_material has no data for a time step up to this year";
+);
+
 * Bioplastic demand is based on historic values up to 2020, and either set to zero for 
 * future years, kept constant at the value of 2020, or following a logistic function with 
 * given midpoint and maximum if a bioplastic production target is exogenously set. 
