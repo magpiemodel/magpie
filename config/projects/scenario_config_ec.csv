@@ -42,6 +42,7 @@ gms$s22_conservation_target;;2030;2050
 gms$s29_snv_shr;;0.20;0.25
 gms$land_snv;;secdforest,other;secdforest,other,past
 gms$s29_snv_scenario_target;;2050;2070
+gms$s29_fader_functional_form;;2;2
 gms$s29_treecover_scenario_start;;;2025
 gms$s29_treecover_scenario_target;;;2070
 gms$s29_treecover_target;;;0.03
