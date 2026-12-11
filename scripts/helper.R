@@ -45,6 +45,39 @@ saveToResultsArchive <- function(qu, runstatistics, submit,
   saveRDS(qu, file = paste0(resultsarchive, "/", stats$id, ".rds"), version = 2)
 }
 
+# Check for renv package updates and package version requirements, and apply
+# them if requested. Skipped without renv, when sourced (source_include) or
+# inside a SLURM job.
+updatesAndRequirements <- function(callerEnv = parent.frame()) {
+  # source_include must be looked up where this is called from, not here:
+  # callers can be sys.source()d into an environment whose parent holds it.
+  if (is.null(renv::project()) || exists("source_include", envir = callerEnv) ||
+        Sys.getenv("SLURM_JOB_ID") != "") {
+    return(invisible(NULL))
+  }
+
+  ask <- function(question) {
+    if (!isatty(stdin())) {
+      return(FALSE)
+    }
+    message(question, appendLF = FALSE)
+    return(tolower(gms::getLine()) %in% c("", "y", "yes"))
+  }
+
+  message("Checking for updates... ", appendLF = FALSE)
+  if (getOption("autoRenvUpdates", FALSE) ||
+        (!is.null(piamenv::showUpdates()) && ask("Update now? (Y/n): "))) {
+    updates <- piamenv::updateRenv()
+    piamenv::stopIfLoaded(names(updates))
+  }
+  message("Update check done.")
+
+  message("Checking package version requirements... ", appendLF = FALSE)
+  updates <- piamenv::fixDeps(ask = isatty(stdin()))
+  piamenv::stopIfLoaded(names(updates))
+  message("Requirements check done.")
+}
+
 chooseSubmit <- function(title, slurmModes) {
   modes <- c("Direct execution",
              "Background execution",

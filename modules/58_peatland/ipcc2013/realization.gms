@@ -11,10 +11,10 @@
 *' [Global Peatland Map 2.0](https://globalpeatlands.org/resource-library/global-peatland-map-20) 
 *' and the [Global Peatland Database](https://greifswaldmoor.de/global-peatland-database-en.html), both for the year 2022. 
 *' Therefore, it is advised to set `s58_fix_peatland` to `2020` when using this realisation (2022 is not available as time step in MAgPIE). 
-*' Future peatland dynamics are estimated by multiplying changes in managed land with a peatland scaling factor. 
+*' Future peatland dynamics follow changes in managed land, multiplied with peatland scaling factors; reduction of managed land can in addition target drained peatland.
 *' GHG emissions from drained and rewetted peatlands as well as from peat extraction are calculated based on GHG emission factors.
-*' In this realisation, peatland GHG emission factors for boreal and tropical climates are based on @IPCC_wetland_2013 and @wilson_2016.
-*' Peatland GHG emission factors for temperate climates are based on more recent estimates from @tiemeyer_peatland_2020. 
+*' Peatland GHG emission factors are the Tier 1 values of @IPCC_wetland_2013 and @wilson_2016, including CH4 from drainage ditches.
+*' Optionally (`s58_ef_tiemeyer`), temperate peatland uses the factors of @tiemeyer_peatland_2020, weighted by the peatland area share of `ef_countries58` in each region.
 *' 
 *' Assumed rules for changes in peatland area: 
 *' 
@@ -23,6 +23,8 @@
 *'   * Degraded peatland area (crop, past, forestry and unused) depends on managed land. 
 *'   * Area for peat extraction (peatExtract) is fixed. 
 *'   * Rewetted and intact peatland have the same GHG emission factors, which avoids that intact is converted to rewetted peatland area.
+*'   * Drained unused peatland keeps the GHG emission factors of its former land use.
+*'   * Drained peatland on managed land becomes drained unused peatland where it exceeds that land, or where that land is below `s58_min_manland`.
 *'
 *' @stop
 
@@ -32,12 +34,12 @@
 *' depending on `s58_fix_peatland`. Organic carbon stocks in peatlands are not accounted for. 
 
 *####################### R SECTION START (PHASES) ##############################
-$Ifi "%phase%" == "sets" $include "./modules/58_peatland/v2/sets.gms"
-$Ifi "%phase%" == "declarations" $include "./modules/58_peatland/v2/declarations.gms"
-$Ifi "%phase%" == "input" $include "./modules/58_peatland/v2/input.gms"
-$Ifi "%phase%" == "equations" $include "./modules/58_peatland/v2/equations.gms"
-$Ifi "%phase%" == "scaling" $include "./modules/58_peatland/v2/scaling.gms"
-$Ifi "%phase%" == "preloop" $include "./modules/58_peatland/v2/preloop.gms"
-$Ifi "%phase%" == "presolve" $include "./modules/58_peatland/v2/presolve.gms"
-$Ifi "%phase%" == "postsolve" $include "./modules/58_peatland/v2/postsolve.gms"
+$Ifi "%phase%" == "sets" $include "./modules/58_peatland/ipcc2013/sets.gms"
+$Ifi "%phase%" == "declarations" $include "./modules/58_peatland/ipcc2013/declarations.gms"
+$Ifi "%phase%" == "input" $include "./modules/58_peatland/ipcc2013/input.gms"
+$Ifi "%phase%" == "equations" $include "./modules/58_peatland/ipcc2013/equations.gms"
+$Ifi "%phase%" == "scaling" $include "./modules/58_peatland/ipcc2013/scaling.gms"
+$Ifi "%phase%" == "preloop" $include "./modules/58_peatland/ipcc2013/preloop.gms"
+$Ifi "%phase%" == "presolve" $include "./modules/58_peatland/ipcc2013/presolve.gms"
+$Ifi "%phase%" == "postsolve" $include "./modules/58_peatland/ipcc2013/postsolve.gms"
 *######################## R SECTION END (PHASES) ###############################
