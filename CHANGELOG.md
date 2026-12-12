@@ -21,14 +21,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **58_peatland** drained peatland leaves managed land proportionally, plus optional targeted reduction; unused drained peatland keeps the emission factors of its former use.
 - **scripts** added fallbacks to scripts so magpie can be run without internet access and uninteractive (not attached to a terminal)
 - **scripts** update and requirement checks moved from `start.R`/`output.R` into `updatesAndRequirements()`.
+- **14_yields, 15_food, 62_material, 70_livestock** food and material demand are calibrated to 2020 by default, and the pasture yield spillover and management factor start in 2020 (needs input data rev4.140 or later).
   
 ### added
 - **39_landconversion** Switches `s39_expansioncost_upwards_convergence`, `s39_expansioncost_downwards_convergence`, `s39_contractionreward_downwards_convergence` and `s39_convergence_year` (and their `_past` counterparts for pasture) select whether cost factors below 1, cost factors above 1 and reward factors move to their neutral value after the historical period, and by when. No recalibration needed.
 - **scripts/calibration/landconversion_cost.R** Settings `cfg$expansion_cost_multiplier_during_contraction(_past)` fix the expansion cost calibration factor in region-timesteps with historical land contraction (`"off"` by default, `"costMax"` or a number), so that the reward alone calibrates these region-timesteps. Requires recalibration.
 - **scripts/start/projects** `test_landconversion_calib.R` tests the land conversion cost calibration switches.
-- **14_yields** New switch `s14_past_spill_fix` sets the base year of crop tau in the crop-to-pasture yield spillover (default 0 = input tau of 1995, as before), e.g. 2020; together with `s70_past_mngmnt_factor_fix` at the same year, pasture intensification already in the historical yield series is not counted twice.
+- **14_yields** New switch `s14_past_spill_fix` sets the base year of crop tau in the crop-to-pasture yield spillover (0 = input tau of 1995), e.g. 2020; together with `s70_past_mngmnt_factor_fix` at the same year, pasture intensification already in the historical yield series is not counted twice.
 - **config** intact-forest map of Grassi et al. 2023 (`forest_grassi2023_c*.mz`, cellular input since rev4.137) added to `cfg$files2export$start` for reporting
-- **15_food, 62_material** New switches `s15_kcal_calib_end` and `s62_hist_end` (default 0 = off) extend the calibration of food and material demand beyond `t_past`, e.g. to 2020 (needs input data with that year); in that case, the phase-out of ruminant shares (and of milk in India) is applied relative to the last calibration year.
+- **15_food, 62_material** New switches `s15_kcal_calib_end` and `s62_hist_end` (0 = off) extend the calibration of food and material demand beyond `t_past`, e.g. to 2020 (needs input data with that year); in that case, the phase-out of ruminant shares (and of milk in India) is applied relative to the last calibration year.
 - **main.gms** time limit per solve settable per run, default unchanged
 - **32_forestry** added switch `s32_ndc_aff_limit` (NPI/NDC afforestation lock on natural forest conversion in the afforesting policy regions, 0 off, 1 on) and input `npi_ndc_aff_lock_share.cs3` (share of each cluster's natural forest in policy regions with rising NPI/NDC afforestation)
 - **35_natveg** added interface `vm_natforest_conversion` (primary forest reduction plus secondary forest reduction net of its harvest), declared free
