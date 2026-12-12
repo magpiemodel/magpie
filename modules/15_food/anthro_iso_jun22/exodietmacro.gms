@@ -653,10 +653,20 @@ elseif s15_exo_diet = 3,
         p15_intake_detail_starchyfruit(t,iso) = i15_fruit_ratio(t,iso,"cassav_sp") * p15_intake_detail(t,iso,"cassav_sp");
         p15_intake_detail_roots(t,iso) = (1 - i15_fruit_ratio(t,iso,"cassav_sp")) * p15_intake_detail(t,iso,"cassav_sp") + p15_intake_detail(t,iso,"potato");
 
-* Initialize scenario target for case that switch is not active
+*' Initialization of the scenario targets. If the respective switch is not active,
+*' starchy fruits and roots keep the intake scaled to the total calorie target in step 1.)
+    if (s15_exo_fruitvegnut = 1,
         p15_intake_detailed_scen_starchyfruit(t,iso) = p15_intake_detail_starchyfruit(t,iso);
+    else
+        p15_intake_detailed_scen_starchyfruit(t,iso) = i15_fruit_ratio(t,iso,"cassav_sp") * p15_intake_detailed_scen_target(t,iso,"cassav_sp");
+    );
+    if (s15_exo_roots = 1,
         p15_intake_detailed_scen_roots(t,iso) = p15_intake_detail_roots(t,iso);
         p15_intake_detailed_scen_target(t,iso,"potato") = p15_intake_detail(t,iso,"potato");
+    else
+        p15_intake_detailed_scen_roots(t,iso) = (1 - i15_fruit_ratio(t,iso,"cassav_sp")) * p15_intake_detailed_scen_target(t,iso,"cassav_sp")
+                                                + p15_intake_detailed_scen_target(t,iso,"potato");
+    );
 
 *' lower bound for fruits, veggies, nuts and seeds
     if (s15_exo_fruitvegnut = 1,
@@ -756,8 +766,11 @@ elseif s15_exo_diet = 3,
     );
 
 
-* Food commodities in kfo_norec are unconditionally set to zero:
- p15_intake_detailed_scen_target(t,iso,kfo_norec) = 0;
+*' Food commodities in kfo_norec (sugar crops and molasses) are not included in the
+*' diet recommendations and are set to zero if s15_exo_sugarcrops = 1:
+    if (s15_exo_sugarcrops = 1,
+       p15_intake_detailed_scen_target(t,iso,kfo_norec) = 0;
+      );
 
 *' Alcohol is handled separately as there is no explicit EAT-Lancet recommendation.
 *' If s15_exo_alcohol = 1, alcohol intake is capped at a share

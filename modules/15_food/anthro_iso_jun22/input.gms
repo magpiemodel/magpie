@@ -93,6 +93,7 @@ s15_exo_fruitvegnut                 Exogenous EAT Lancet fruit vegetable nut see
 s15_exo_roots                       Exogenous EAT Lancet root target on (1) / 1 /
 s15_exo_pulses                      Exogenous pulses target on  (1) / 1 /
 s15_exo_sugar                       Exogenous sugar target on  (1) / 1 /
+s15_exo_sugarcrops                  Exogenous zero target for sugar crops and molasses on (1) / 1 /
 s15_exo_oils                        Exogenous oils (1) / 1 /
 s15_exo_brans                       Exogenous brans (1) / 0 /
 s15_exo_scp                         Exogenous microbial protein target on  (1) / 1 /
