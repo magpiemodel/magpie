@@ -171,6 +171,7 @@ i14_yields_calib(t,j,kcr,w)       = i14_yields_calib(t,j,kcr,w)
                                     * sum(cell(i,j),f14_yld_calib(i,"crop"));
 i14_yields_calib(t,j,"pasture",w) = i14_yields_calib(t,j,"pasture",w)
                                     * sum(cell(i,j),f14_yld_calib(i,"past"));
+pm_yields_semi_calib(j,"pasture",w) = i14_yields_calib("y1995",j,"pasture",w);
 
 *' @stop
 

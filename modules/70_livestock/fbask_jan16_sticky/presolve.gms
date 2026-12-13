@@ -85,6 +85,8 @@ if (ord(t) = 1,
 *' Estimate capital stock based on initial production.
 
   p70_capital(t,i,kli) = p70_capital_need(t,i,kli) * p70_initial_1995_prod(i,kli);
+* Starting value for the first solve
+  vm_prod_reg.l(i,kli) = p70_initial_1995_prod(i,kli);
 
 else
 

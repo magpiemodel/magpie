@@ -26,6 +26,7 @@ $Ifi "%phase%" == "declarations" $include "./modules/71_disagg_lvst/foragebased_
 $Ifi "%phase%" == "equations" $include "./modules/71_disagg_lvst/foragebased_jul23/equations.gms"
 $Ifi "%phase%" == "scaling" $include "./modules/71_disagg_lvst/foragebased_jul23/scaling.gms"
 $Ifi "%phase%" == "preloop" $include "./modules/71_disagg_lvst/foragebased_jul23/preloop.gms"
+$Ifi "%phase%" == "presolve" $include "./modules/71_disagg_lvst/foragebased_jul23/presolve.gms"
 $Ifi "%phase%" == "postsolve" $include "./modules/71_disagg_lvst/foragebased_jul23/postsolve.gms"
 $Ifi "%phase%" == "nl_fix" $include "./modules/71_disagg_lvst/foragebased_jul23/nl_fix.gms"
 $Ifi "%phase%" == "nl_release" $include "./modules/71_disagg_lvst/foragebased_jul23/nl_release.gms"
