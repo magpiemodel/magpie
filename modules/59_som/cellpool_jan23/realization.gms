@@ -21,8 +21,8 @@
 *' Two allocation modes are available via `s59_scm_mode`. In share mode (0), SCM is applied
 *' on a given relative share of each cell's cropland area, including fallow land.
 *' In area mode (1), the share target is translated into an absolute regional area target
-*' (`i59_scm_target_area`), based either on previous timestep cropland area (dynamic) or
-*' on a fixed reference year's cropland area (`s59_scm_reference_year`), and the
+*' (`i59_scm_target_area`), based on the cropland area of a fixed reference year
+*' (`s59_scm_reference_year`), and the
 *' allocation of SCM to cells is endogenous (`v59_area_scm`, `v59_area_fallow_scm`).
 *' In area mode, SCM on cropareas is restricted to annual crops, fallow land under SCM
 *' is capped by the cell's fallow area, and the SCM area per cell is capped by

@@ -37,21 +37,11 @@ if (s59_scm_mode = 0,
 else
 * area mode: convert share target to absolute area target at regional level
 * and allocate SCM area endogenously, also on fallow land
-* Mode selection for the reference area:
-*   s59_scm_reference_year = -1: Use previous timestep total cropland area (dynamic mode)
-*   s59_scm_reference_year > 0:  Use fixed reference year total cropland area (fixed year mode)
-* Reference area is total cropland including fallow and treecover (consistent with
-* treecover target, avoids perverse incentive)
-* The reference year area for fixed year mode is stored in postsolve
-  if (s59_scm_reference_year <= 0,
-    i59_scm_target_area(t,i) = i59_scm_scenario_fader(t) *
-      (s59_scm_target * p59_country_weight(i) * sum(cell(i,j), pcm_land(j,"crop"))
-      + s59_scm_target_noselect * (1-p59_country_weight(i)) * sum(cell(i,j), pcm_land(j,"crop")));
-  else
-    i59_scm_target_area(t,i) = i59_scm_scenario_fader(t) *
-      (s59_scm_target * p59_country_weight(i) * sum(cell(i,j), p59_land_scm_reference(j))
-      + s59_scm_target_noselect * (1-p59_country_weight(i)) * sum(cell(i,j), p59_land_scm_reference(j)));
-  );
+* Reference area is the total cropland (including fallow and treecover) of the
+* reference year s59_scm_reference_year, stored in postsolve
+  i59_scm_target_area(t,i) = i59_scm_scenario_fader(t) *
+    (s59_scm_target * p59_country_weight(i) * sum(cell(i,j), p59_land_scm_reference(j))
+    + s59_scm_target_noselect * (1-p59_country_weight(i)) * sum(cell(i,j), p59_land_scm_reference(j)));
 * SCM on cropareas is applied only on annual crops (kscm59) - not perennials or rice
 * SCM practices (cover crops, reduced tillage) are not compatible with perennial crops or flooded rice
   v59_area_scm.fx(j,knoscm59,w,"scm") = 0;
