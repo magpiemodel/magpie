@@ -21,6 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **58_peatland** drained peatland leaves managed land proportionally, plus optional targeted reduction; unused drained peatland keeps the emission factors of its former use.
 - **scripts** added fallbacks to scripts so magpie can be run without internet access and uninteractive (not attached to a terminal)
 - **scripts** update and requirement checks moved from `start.R`/`output.R` into `updatesAndRequirements()`.
+- **38_factor_costs** `sticky_labor`: CES isoquant represented by fixed techniques per cell and crop, so that the realization is linear; `nl_fix`, `nl_release` and `nl_relax` removed.
   
 ### added
 - **39_landconversion** Switches `s39_expansioncost_upwards_convergence`, `s39_expansioncost_downwards_convergence`, `s39_contractionreward_downwards_convergence` and `s39_convergence_year` (and their `_past` counterparts for pasture) select whether cost factors below 1, cost factors above 1 and reward factors move to their neutral value after the historical period, and by when. No recalibration needed.

@@ -18,6 +18,7 @@ s38_startyear_labor_substitution Year until which labor and capital requirements
 s38_target_labor_share Target labor share out of labor plus capital needed (1) / 0 /
 s38_targetyear_labor_share Year for which the target labor share should be set (year) / 2050 /
 s38_target_fulfillment Share by which a region moves from its baseline labor share towards the target value (1) / 0.5 /
+s38_tech_range Factor spanned by the price-ratio techniques of the CES on each side of the current price ratio (1) / 4 /
 ;
 
 parameter f38_fac_req(kcr) Factor requirement costs in 2005 (USD17MER per tDM)
