@@ -7,8 +7,8 @@
 
 pc29_treecover(j,ac) = v29_treecover.l(j,ac);
 
-* Store the solved cropland area of the reference year (fixed year mode)
-if (s29_treecover_reference_year > 0,
+* Store the solved cropland area of the reference year (absolute mode)
+if (s29_treecover_mode = 1,
   if (m_year(t) = s29_treecover_reference_year,
     p29_land_crop_reference(j) = pcm_land(j,"crop");
   );

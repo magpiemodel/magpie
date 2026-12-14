@@ -7,19 +7,17 @@
 
 
 *' @equations
-*' For every cell a new equilibrium value for the soil organic carbon pool on cropland 
-*' as the sum over all crop types and management regimes is calculated  by taking 
-*' carbon shares (`cratio`) of the natural reference `f59_topsoilc_density` with
-*' (1) crop and irrigation type specific assumptions `i59_cratio` for all cropareas,
-*' (2) based on the soil carbon managament (SCM) area `v59_area_scm` on cropareas
-*'     and `v59_area_fallow_scm` on fallow land
-*'     an additional increase of `i59_cratio_scm - 1` for these areas;
-*'     in share mode (`s59_scm_mode` = 0) the SCM area is a given share of each cell's
-*'     cropland area and fallow land, in area mode (`s59_scm_mode` = 1) it is
-*'     allocated endogenously towards a regional area target and can include fallow land,
+*' The target level of soil organic carbon defines the potential long-term equilibrium
+*' value. It is estimated as the cropland area (croparea and fallow) multiplied with
+*' the natural reference `f59_topsoilc_density` and their respective carbon density
+*' modifiers (`cratio`):
+*' (1) crop and irrigation type specific `i59_cratio` for all cropareas,
+*' (2) an additional increase of `i59_cratio_scm - 1` on the area under soil carbon
+*'     management (SCM), given by `v59_area_scm` on cropareas and
+*'     `v59_area_fallow_scm` on fallow land (allocation follows `s59_scm_mode`),
 *' (3+4) dedicated factors `i59_cratio_fallow` and `i59_cratio_treecover` for fallow
-*'       and treecover areas
-*' leading to on overall target stock given by
+*'       and treecover areas,
+*' leading to an overall target stock given by
 
 q59_som_target_cropland(j2) ..
               v59_som_target(j2,"crop")
