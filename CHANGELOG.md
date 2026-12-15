@@ -33,6 +33,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **main.gms** time limit per solve settable per run, default unchanged
 - **32_forestry** added switch `s32_ndc_aff_limit` (NPI/NDC afforestation lock on natural forest conversion in the afforesting policy regions, 0 off, 1 on) and input `npi_ndc_aff_lock_share.cs3` (share of each cluster's natural forest in policy regions with rising NPI/NDC afforestation)
 - **35_natveg** added interface `vm_natforest_conversion` (primary forest reduction plus secondary forest reduction net of its harvest), declared free
+- **63_biochar** New module for biochar (pyrogenic carbon capture and storage): scenario-based production (REMIND scenario columns, Dorndorf2026 baseline, or stylized ramp-up) applied to cropland, feedstock from residues and plantations. Module default `off`.
+- **60_bioenergy** New realization `1st2ndgen_biomass_dec24`, the new default: 2nd-generation bioenergy demand is exogenous per scenario (`c60_2ndgen_biodem`, REMIND-MAgPIE reporting columns); biochar feedstock demand from `63_biochar` is added on top of it.
+- **scripts** automatic scenario sets (`scenBC63`, `scen2nd60`) are generated at run start from the `f63_biochar_prod` and `f60_2ndgen_bioenergy_demand` input files by writers in `start_functions`
+- **scripts/start/extra** start script `test_biochar.R` for biochar test scenarios
 - **scripts/output/extra** `crop_rotations_validation.R` compares base-year croparea and fallow per cluster against the croparea initialisation data.
 - **30_croparea** Added realizations `penalties_sep26` and `rules_sep26`, which split the former `detail_apr24` into its penalty-based and hard-constraint-based rotation implementations. `penalties_sep26` is the new default.
 - **30_croparea** The switches `c30_rotation_rules` and `c30_rotation_incentives` are replaced by a single `c30_rotation_policy`, which selects the rule thresholds in `rules_sep26` and the penalty levels in `penalties_sep26`. Both realizations offer a `none` policy, and `agroforestry` is added as a new policy. `penalties_sep26` restricts the rule set to the rules that carry a penalty and uses a single fixed set of thresholds. Minimum-share rules are enforced for the first time. This changes results relative to `detail_apr24` and requires recalibration.
@@ -41,6 +45,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **29_cropland** added switches `s29_treecover_mode` (treecover target as share of cropland (0, default) or as absolute area (1)) and `s29_treecover_reference_year` (reference year whose cropland area defines the absolute target, only used in absolute mode).
 
 ### removed
+- **60_bioenergy** Removed the realizations `1st2ndgen_priced_feb24` and `1stgen_priced_dec18`, superseded by `1st2ndgen_biomass_dec24`.
 - **30_croparea** Removed the `simple_apr24` realization, the bioenergy tree (betr) target machinery including the `s30_betr_*` switches, and `i30_rotation_rules`.
 - **30_croparea** Removed the `detail_apr24` realization and its switch `s30_implementation`, superseded by `penalties_sep26` (`s30_implementation = 0`) and `rules_sep26` (`s30_implementation = 1`).
 - **35_natveg** removed interface `vm_natforest_reduction` and equation `q35_natforest_reduction`: their only reader was the old lock.

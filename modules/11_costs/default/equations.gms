@@ -36,6 +36,7 @@
                    + vm_cost_processing(i2)
                    + sum(cell(i2,j2), vm_cost_scm(j2))
                    + vm_bioenergy_utility(i2)
+                   + vm_cost_biochar(i2)
                    + vm_processing_substitution_cost(i2)
                    + vm_costs_additional_mon(i2)
                    + sum(cell(i2,j2), vm_cost_land_transition(j2))
@@ -62,6 +63,7 @@
 *' Trade costs (Transport and bilateral trade) ([21_trade]),
 *' Forestry related costs (afforestation) ([32_forestry]),
 *' Bioenergy costs ([60_bioenergy]),
+*' Biochar costs ([63_biochar]),
 *' Processing costs ([20_processing]),
 *' Costs for soil carbon management ([59_som]).
 *' Small costs for land transitions ([10_land]).

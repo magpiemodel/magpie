@@ -79,27 +79,6 @@ sets
       R34M410-SSP5-NPi2025,
       R34M410-SSP5-PkBudg1000,
       R34M410-SSP5-PkBudg650,
-      R36M414-SSP1-NPi2025,
-      R36M414-SSP1-PkBudg1000,
-      R36M414-SSP1-PkBudg750,
-      R36M414-SSP2-NPi2025,
-      R36M414-SSP2-PkBudg1000,
-      R36M414-SSP2-PkBudg750,
-      R36M414-SSP3-NPi2025,
-      R36M414-SSP3-PkBudg1000,
-      SMIP7-H-SSP2-sens,
-      SMIP7-H-SSP3-main,
-      SMIP7-L-SSP1-sens,
-      SMIP7-L-SSP2-main,
-      SMIP7-LN-SSP2-main,
-      SMIP7-M-SSP1-sens,
-      SMIP7-M-SSP2-main,
-      SMIP7-M-SSP3-sens,
-      SMIP7-ML-SSP1-sens,
-      SMIP7-ML-SSP2-main,
-      SMIP7-ML-SSP3-sens,
-      SMIP7-VL-SSP1-main,
-      SMIP7-VL-SSP2-sens,
       SSPDB-SSP1-19-IMAGE,
       SSPDB-SSP1-19-REMIND-MAGPIE,
       SSPDB-SSP1-26-IMAGE,
@@ -129,7 +108,7 @@ sets
 
 sets
 
-   kbe60(kall) bio energy activities
+   kbe60(kall) bioenergy activities
         / betr, begr /
 
    k1st60(kall) 1st generation bioenergy carriers
