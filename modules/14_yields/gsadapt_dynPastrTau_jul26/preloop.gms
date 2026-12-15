@@ -253,3 +253,5 @@ if ((s14_degradation = 1),
 );
 
 *' @stop
+
+ p14_tau_ref(i) = fm_tau1995(i);

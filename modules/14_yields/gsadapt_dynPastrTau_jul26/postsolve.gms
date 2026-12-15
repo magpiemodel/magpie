@@ -6,7 +6,9 @@
 *** |  Contact: magpie@pik-potsdam.de
 
 
-
+if (m_year(t) <= s14_past_spill_fix,
+  p14_tau_ref(i) =  pcm_tau_core(i, "crop");
+);
 
 *#################### R SECTION START (OUTPUT DEFINITIONS) #####################
  ov_yld(t,j,kve,w,"marginal")          = vm_yld.m(j,kve,w);

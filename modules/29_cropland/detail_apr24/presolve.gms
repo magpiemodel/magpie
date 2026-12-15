@@ -33,6 +33,14 @@ p29_snv_relocation(t,j)$(p29_snv_relocation(t, j) > p29_max_snv_relocation(t,j))
 
 *' Area potentially available for cropping
 p29_avl_cropland(t,j) = f29_avl_cropland(j,"%c29_marginal_land%") * (1 - p29_snv_shr(t,j));
+
+*' Existing tree cover on cropland cannot be removed (see below). Cropland therefore cannot fall below
+*' the area needed to hold it (tree cover <= cropland * s29_treecover_max), even if the SNV share
+*' lowers the available cropland.
+if (s29_treecover_max > 0,
+  p29_avl_cropland(t,j) = max(p29_avl_cropland(t,j),
+                              sum(ac, pc29_treecover(j,ac)) / s29_treecover_max);
+);
 *' @stop
 
 
@@ -62,17 +70,34 @@ s29_shift = m_timestep_length_forestry/5;
 pc29_treecover(j,ac) = p29_treecover(t,j,ac);
 v29_treecover.l(j,ac) = p29_treecover(t,j,ac);
 
-* create treecover target and penalty scenario
-i29_treecover_target(t,j) = i29_treecover_scenario_fader(t) * 
-  (s29_treecover_target * sum(cell(i,j), p29_country_weight(i))
-  + s29_treecover_target_noselect * sum(cell(i,j), 1-p29_country_weight(i)));
+* Target calculation, depending on s29_treecover_mode:
+*   s29_treecover_mode = 0: share target, applied to current cropland area in the
+*                           equation (original behaviour)
+*   s29_treecover_mode = 1: absolute area target, the reference area is the
+*                           cropland area of the year s29_treecover_reference_year
+* The absolute target decouples the treecover target from current cropland area
+* decisions while allowing spatial flexibility
+if (s29_treecover_mode = 0,
+  i29_treecover_target(t,j) = i29_treecover_scenario_fader(t) *
+    (s29_treecover_target * sum(cell(i,j), p29_country_weight(i))
+    + s29_treecover_target_noselect * sum(cell(i,j), 1-p29_country_weight(i)));
+else
+*   The cropland area of the reference year is stored in postsolve
+  i29_treecover_target_area(t,j) = i29_treecover_scenario_fader(t) *
+    (s29_treecover_target * sum(cell(i,j), p29_country_weight(i))
+    + s29_treecover_target_noselect * sum(cell(i,j), 1-p29_country_weight(i)))
+    * p29_land_crop_reference(j);
+);
 
 * calculate treecover share 
 pc29_treecover_share(j) = 0;
 pc29_treecover_share(j)$(pcm_land(j,"crop") > 1e-10) = sum(ac, pc29_treecover(j,ac)) / pcm_land(j,"crop"); 
 pc29_treecover_share(j)$(pc29_treecover_share(j) > s29_treecover_max) = s29_treecover_max;
-if (s29_treecover_keep = 1,
+if (s29_treecover_keep = 1 AND s29_treecover_mode = 0,
  i29_treecover_target(t,j)$(i29_treecover_target(t,j) < pc29_treecover_share(j)) = pc29_treecover_share(j);
+);
+if (s29_treecover_keep = 1 AND s29_treecover_mode = 1,
+ i29_treecover_target_area(t,j)$(i29_treecover_target_area(t,j) < sum(ac, pc29_treecover(j,ac))) = sum(ac, pc29_treecover(j,ac));
 );
 
 * Bounds for treecover. Only ac_est can increase in optimization. ac_sub is fixed.

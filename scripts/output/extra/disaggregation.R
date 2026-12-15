@@ -40,7 +40,7 @@ land_hr_split_file <- file.path(outputdir, "cell.land_split_0.5.mz")
 land_hr_shr_split_file <- file.path(outputdir, "cell.land_split_0.5_share.mz")
 luh_side_layers <- file.path(outputdir, "luh2_side_layers_0.5.mz")
 bii_hr_out_file <- file.path(outputdir, "cell.bii_0.5.mz")
-peatland_v2_hr_file <- file.path(outputdir, "f58_peatland_area_0.5.mz")
+peatland_ipcc2013_hr_file <- file.path(outputdir, "f58_peatland_area_0.5.mz")
 peatland_on_intact_hr_file <- file.path(outputdir, "f58_peatland_intact_0.5.mz")
 peatland_on_degrad_hr_file <- file.path(outputdir, "f58_peatland_degrad_0.5.mz")
 peatland_hr_out_file <- file.path(outputdir, "cell.peatland_0.5.mz")
@@ -229,9 +229,9 @@ snv_pol_fader <- readGDX(gdx, "i29_snv_scenario_fader")
 message("Disaggregating peatland")
 
 # check for peatland version
-if (cfg$gms$peatland == "v2") {
+if (cfg$gms$peatland == "ipcc2013") {
   peat_lr <- PeatlandArea(gdx, level = "cell", sum = FALSE)
-  peat_ini_hr <- read.magpie(peatland_v2_hr_file)
+  peat_ini_hr <- read.magpie(peatland_ipcc2013_hr_file)
   peat_ini_hr <- add_columns(peat_ini_hr, addnm = "rewetted", dim = "d3", fill = 0)
   peat_ini_hr <- add_columns(peat_ini_hr, addnm = "unused", dim = "d3", fill = 0)
   peat_hr <- suppressWarnings(luscale::interpolate2(peat_lr, peat_ini_hr, map_file))

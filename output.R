@@ -9,29 +9,11 @@
 #### MAgPIE output generation ####
 ##########################################################
 
-if (!is.null(renv::project()) && !exists("source_include") && Sys.getenv("SLURM_JOB_ID") == "") {
-  ask <- function(question) {
-    message(question, appendLF = FALSE)
-    return(tolower(gms::getLine()) %in% c("", "y", "yes"))
-  }
-
-  message("Checking for updates... ", appendLF = FALSE)
-  if (getOption("autoRenvUpdates", FALSE) ||
-        (!is.null(piamenv::showUpdates()) && ask("Update now? (Y/n): "))) {
-    updates <- piamenv::updateRenv()
-    piamenv::stopIfLoaded(names(updates))
-  }
-  message("Update check done.")
-
-  message("Checking package version requirements... ", appendLF = FALSE)
-  updates <- piamenv::fixDeps(ask = TRUE)
-  piamenv::stopIfLoaded(names(updates))
-  message("Requirements check done.")
-}
+source("scripts/helper.R")
+updatesAndRequirements()
 
 library(lucode2)
 library(gms)
-source("scripts/helper.R")
 
 runOutputs <- function(comp=NULL, output=NULL, outputdir=NULL, submit=NULL) {
   chooseFolder <- function(title="Please choose a folder") {

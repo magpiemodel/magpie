@@ -302,7 +302,7 @@ start_run <- function(cfg, scenario = NULL, codeCheck = TRUE, lock_model = TRUE,
       if (!identical(Sys.info()[["sysname"]], "Windows")) {
         # the renv package installation folder is copied from the renv cache, where it might
         # be write protected, but we don't want write protection in the results folder
-        system("chmod ug+w -R renv/library/R-*/*")
+        system("chmod ug+w -R renv/library")
       }
       file.rename("_renv.lock", "renv.lock") # so we need this rename
       renv::restore(prompt = FALSE)
@@ -381,11 +381,12 @@ start_run <- function(cfg, scenario = NULL, codeCheck = TRUE, lock_model = TRUE,
                         !("affexp" %in% magclass::getNames(aff_pol))
     ndcdelay_missing <- (cfg$gms$c32_aff_policy == "ndcdelay") &&
                         !("ndcdelay" %in% magclass::getNames(aff_pol))
+    lock_share_missing <- !file.exists("modules/32_forestry/input/npi_ndc_aff_lock_share.cs3")
 
     if((all(aff_pol == 0)  && (cfg$gms$c32_aff_policy != "none"))  ||
        (all(ad_pol == 0)   && (cfg$gms$c35_ad_policy != "none"))   ||
        (all(aolc_pol == 0) && (cfg$gms$c35_aolc_policy != "none")) ||
-       affexp_missing || ndcdelay_missing)
+       affexp_missing || ndcdelay_missing || lock_share_missing)
     {
       cfg$recalc_npi_ndc <- TRUE
     } else cfg$recalc_npi_ndc <- FALSE
@@ -513,12 +514,14 @@ start_run <- function(cfg, scenario = NULL, codeCheck = TRUE, lock_model = TRUE,
                             costMax = cfg$cost_calib_max_landconversion_cost,
                             costMin = cfg$cost_calib_min_landconversion_cost,
                             rewardMax = cfg$reward_calib_max_landconversion_cost,
+                            contractionMultiplier = cfg$expansion_cost_multiplier_during_contraction,
                             calibFile = land_calib_file,
                             calibFilePast = land_calib_file_past,
                             calibAccuracyPast = cfg$calib_accuracy_landconversion_cost_past,
                             costMaxPast = cfg$cost_calib_max_landconversion_cost_past,
                             costMinPast = cfg$cost_calib_min_landconversion_cost_past,
                             rewardMaxPast = cfg$reward_calib_max_landconversion_cost_past,
+                            contractionMultiplierPast = cfg$expansion_cost_multiplier_during_contraction_past,
                             dataWorkspace = cfg$val_workspace,
                             logoption = 3,
                             debug = cfg$debug,
@@ -556,7 +559,7 @@ start_run <- function(cfg, scenario = NULL, codeCheck = TRUE, lock_model = TRUE,
                          timePrepareEnd   = timePrepareEnd)
 
   #Is SLURM available?
-  slurm <- lucode2::SystemCommandAvailable("srun")
+  slurm <- lucode2::SystemCommandAvailable("srun") && system2("sinfo", stdout = FALSE, stderr = FALSE) == 0
 
   if(is.na(cfg$sequential)) cfg$sequential <- !slurm
 
