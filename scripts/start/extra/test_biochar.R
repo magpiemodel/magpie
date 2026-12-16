@@ -108,10 +108,9 @@ for (miti in names(mitis)) {
     }
 
     # impose biochar production globally for scenarios from REMIND standalone
-    # runs (tradable biomass in REMIND), regionally otherwise (default)
-    if (!is.null(run_cfg$bc_level)) {
-      cfg$gms$s63_biochar_prod_level <- run_cfg$bc_level
-    }
+    # runs (tradable biomass in REMIND), regionally otherwise (default);
+    # always set explicitly so runs do not depend on the order of previous ones
+    cfg$gms$s63_biochar_prod_level <- if (is.null(run_cfg$bc_level)) 1 else run_cfg$bc_level
 
     cfg$gms$c56_pollutant_prices <- mitis[[miti]]$ref
     cfg$gms$c60_2ndgen_biodem    <- mitis[[miti]]$ref
