@@ -6,11 +6,11 @@
 *** |  Contact: magpie@pik-potsdam.de
 
 * Biochar soil stocks per area are transferred to the next timestep as
-* boundary stocks. All biochar present at the end of the current timestep
-* is assumed to decay over the elapsed period between timesteps. The
-* resulting post-decay stock is used as the initial stock in the next
-* timestep.
-pc63_biochar_stock_area(j,bcland63) = v63_biochar_stock_area.l(j,bcland63) * p63_biochar_stock_decay_step(t);
+* boundary stocks, without decay. The decay is applied in the next solve,
+* using the time elapsed since this solve. Clusters whose area left the land
+* type do not carry a stock forward.
+pc63_biochar_stock_area(j,bcland63) =
+    v63_biochar_stock_area.l(j,bcland63)$(vm_land.l(j,bcland63) > 0);
 
 
 *#################### R SECTION START (OUTPUT DEFINITIONS) #####################

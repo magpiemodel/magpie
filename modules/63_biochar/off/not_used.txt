@@ -5,3 +5,4 @@ pm_avl_cropland_iso,input,not needed
 pm_land_start,input,not needed
 sm_fix_SSP2,input,not needed
 vm_land,input,not needed
+vm_lu_transitions,input,not needed

@@ -45,6 +45,7 @@ variables
  v63_c_stable_biochar_fs(i,feedstock63)           Annual stable C in soil from biochar after 100 years by feedstock (mio. tC per yr)
 
  v63_biochar_stock_area(j,bcland63)                   Cumulative biochar soil stock per area on cluster level for different land types (tDM per ha)
+ v63_biochar_stock_mass(j,bcland63)                   Biochar soil stock on land types at cluster level (mio. tDM)
  vm_yld_response_biochar(j)                       Yield response multiplier from biochar soil stock (1)
 ;
 
@@ -64,6 +65,7 @@ equations
  q63_biochar_app_rate_limit(j,bcland63)               Annual limit for the biochar application rate on land on cluster level (tDM per ha per yr)
  q63_biochar_stock_limit(j,bcland63)                  Cumulative limit for biochar soil stock per area on cluster level (tDM per ha)
  q63_biochar_stock_area(j,bcland63)                   Biochar soil stock per area at cluster level (tDM per ha)
+ q63_biochar_stock_mass(j,bcland63)                   Biochar soil stock mass on land types at cluster level (mio. tDM)
  q63_yld_response_biochar(j)                      Yield response determined from biochar soil stock (1)
 
  q63_cost_biochar(i)                              Regional biochar cost accounting

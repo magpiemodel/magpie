@@ -152,13 +152,26 @@ q63_biochar_stock_limit(j2,bcland63) ..
           ;
 
 
-*' Biochar soil stock depends on the build-up from biochar application of
-*' previous time steps and the annual biochar application rate over the lenght
-*' of the current time step.
+*' The biochar soil stock consists of the biochar present on land that remains
+*' under the respective land type, decayed over the time elapsed since the
+*' previous timestep, and the biochar applied to the land area at the end of
+*' the current timestep. Land converted into the land type starts without
+*' biochar stock, land converted out of it leaves with its stock.
+q63_biochar_stock_mass(j2,bcland63) ..
+      v63_biochar_stock_mass(j2,bcland63) =e=
+          sum(ct, p63_biochar_stock_decay_step(ct))
+          * pc63_biochar_stock_area(j2,bcland63)
+          * vm_lu_transitions(j2,bcland63,bcland63)
+          + v63_biochar_app_rate_area(j2,bcland63)
+            * vm_land(j2,bcland63) * m_timestep_length
+          ;
+
+
+*' The biochar soil stock per area follows from the biochar soil stock mass
+*' and the land area of the current timestep.
 q63_biochar_stock_area(j2,bcland63) ..
-      v63_biochar_stock_area(j2,bcland63) =e=
-          pc63_biochar_stock_area(j2,bcland63)
-          + v63_biochar_app_rate_area(j2,bcland63) * m_timestep_length
+      v63_biochar_stock_area(j2,bcland63) * vm_land(j2,bcland63) =e=
+          v63_biochar_stock_mass(j2,bcland63)
           ;
 
 
