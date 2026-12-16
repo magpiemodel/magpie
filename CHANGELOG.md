@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### changed
+- **14_yields, 17_production, 70_livestock, 71_disagg_lvst** starting values in the first time step for regional crop production and for regional and cluster livestock production, which speeds up the 1995 solve.
 - **inputdata** updated to rev4.139, which contains only an update to mrdrivers to version 7.3.1 and GDPuc version 1.7.4. The GDPuc update brings in updated World Bank’s World Development Indicators data.
 - **29_cropland** Fallow land is functional: missing fallow is priced by a two-tier penalty (long and short fallow threshold) that fades towards scenario targets, and fallow is initialised as the residual of the land initialisation. Default `s29_fallow_max` 0 -> 0.8, so fallow exists in the default and base-year croparea falls below the initialisation data.
 - **29_cropland** Default of `s29_fader_functional_form` changed from `2` (sigmoid) to `1` (linear). It sets the ramp shape of the faders for `s29_snv_shr`, `s29_treecover_target` and the fallow penalty targets, and now matches the linear default of the SCM fader (`s59_fader_functional_form`). The scenarios that relied on the former sigmoid default set `2` explicitly, so their behaviour is unchanged: the start scripts `scripts/start/projects/project_ScenarioMIP.R` and `scripts/start/projects/paper_healthyLscps.R`, the `SDP-MC` and `VLLO` scenarios (`config/scenario_config.csv`) and the project configs `ec`, `fsec`, `gcs`, `lama` and `susmip` (`config/projects/`).
@@ -41,6 +42,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **29_cropland** added switches `s29_treecover_mode` (treecover target as share of cropland (0, default) or as absolute area (1)) and `s29_treecover_reference_year` (reference year whose cropland area defines the absolute target, only used in absolute mode).
 
 ### removed
+- **17_production** removed switch `c17_prod_init`; cluster crop production is always initialised in the first time step.
 - **30_croparea** Removed the `simple_apr24` realization, the bioenergy tree (betr) target machinery including the `s30_betr_*` switches, and `i30_rotation_rules`.
 - **30_croparea** Removed the `detail_apr24` realization and its switch `s30_implementation`, superseded by `penalties_sep26` (`s30_implementation = 0`) and `rules_sep26` (`s30_implementation = 1`).
 - **35_natveg** removed interface `vm_natforest_reduction` and equation `q35_natforest_reduction`: their only reader was the old lock.
