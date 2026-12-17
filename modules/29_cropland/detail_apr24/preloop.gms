@@ -63,14 +63,12 @@ p29_country_weight(i) = sum(i_to_iso(i,iso), p29_country_switch(iso) * pm_avl_cr
 * initialisation - tree cover initialisation. Used to initialize fallow, so that the
 * base-year optimization starts from a state consistent with vm_land = initialisation,
 * and to pin the fallow share when s29_fallow_fix is active.
-* The inner max(0,..) guards against negative raw fm_croparea values; module 30 clips
-* them, but its preloop runs after this one. The outer max(0,..) guards against croparea
-* plus tree cover exceeding the cropland initialisation, which is possible because they
-* originate from different data sources.
+* The max(0,..) keeps the residual non-negative where the three sources disagree; they
+* come from different datasets and need not add up in every cluster.
 * pm_treecover_start has no time dimension, so the initial tree cover is subtracted in
 * all years; there is no historical tree cover series to use instead.
 i29_fallow_area(t_past,j) = max(0, pm_land_hist(t_past,j,"crop")
-                                 - sum((kcr,w), max(0, fm_croparea(t_past,j,w,kcr)))
+                                 - sum((kcr,w), fm_croparea(t_past,j,w,kcr))
                                  - pm_treecover_start(j));
 
 * Share of cropland left fallow. pm_land_hist is only populated for 1995-2015, so
