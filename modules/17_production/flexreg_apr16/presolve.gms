@@ -9,10 +9,8 @@
 
 pm_prod_init(j,kcr)=sum(w,fm_croparea("y1995",j,w,kcr)*pm_yields_semi_calib(j,kcr,w));
 
+* Starting values for the first solve
 if (ord(t) = 1,
-
-$ifthen "%c17_prod_init%" == "on"
-vm_prod.l(j,kcr) = pm_prod_init(j,kcr);
-$endif
-
-    );
+  vm_prod.l(j,kcr) = pm_prod_init(j,kcr);
+  vm_prod_reg.l(i,kcr) = sum(cell(i,j), pm_prod_init(j,kcr));
+);
