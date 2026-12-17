@@ -152,19 +152,27 @@ q63_biochar_stock_limit(j2,bcland63) ..
           ;
 
 
+*' The share of the land area of a land type that was already under the same
+*' land type in the previous time step: the share times the land area equals
+*' the area that remains under the land type in the transition matrix.
+q63_biochar_land_share(j2,bcland63) ..
+      v63_biochar_land_share(j2,bcland63) * vm_land(j2,bcland63) =e=
+          vm_lu_transitions(j2,bcland63,bcland63)
+          ;
+
+
 *' The biochar soil stock consists of the biochar present on land that remains
 *' under the respective land type, decayed over the time elapsed since the
 *' previous timestep, and the biochar applied to the land area during the
-*' current timestep. The share of land area that remained under the land type
-*' (`p63_biochar_land_share`) is taken from the previous solve, which keeps
-*' this a linear definition of the stock per area. Consequently, land
-*' converted into the land type temporarily carries the stock of the land it
-*' joins (dilution enters in the next timestep), while land converted out of
-*' it leaves with its stock.
+*' current timestep. Land converted into the land type dilutes the stock,
+*' land converted out of it leaves with its stock. Multiplying this linear
+*' definition by the land area and using q63_biochar_land_share shows that
+*' the stock mass satisfies the same balance as a stock mass equation written
+*' directly on the transition matrix.
 q63_biochar_stock_area(j2,bcland63) ..
       v63_biochar_stock_area(j2,bcland63) =e=
           sum(ct, p63_biochar_stock_decay_step(ct))
-          * p63_biochar_land_share(j2,bcland63)
+          * v63_biochar_land_share(j2,bcland63)
           * pc63_biochar_stock_area(j2,bcland63)
           + v63_biochar_app_rate_area(j2,bcland63) * m_timestep_length
           ;

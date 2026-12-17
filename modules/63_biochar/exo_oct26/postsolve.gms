@@ -12,13 +12,6 @@
 pc63_biochar_stock_area(j,bcland63) =
     v63_biochar_stock_area.l(j,bcland63)$(vm_land.l(j,bcland63) > 0);
 
-* Update the share of land area that remained under the same land type from
-* the solved transition matrix, for the stock equation (q63_biochar_stock_area)
-* in the next time step.
-p63_biochar_land_share(j,bcland63)$(vm_land.l(j,bcland63) > 0) =
-    vm_lu_transitions.l(j,bcland63,bcland63) / vm_land.l(j,bcland63);
-p63_biochar_land_share(j,bcland63)$(vm_land.l(j,bcland63) <= 0) = 1;
-
 
 *#################### R SECTION START (OUTPUT DEFINITIONS) #####################
  ov63_biochar_prod(t,i,bc_tech63,feedstock63,"marginal")                       = v63_biochar_prod.m(i,bc_tech63,feedstock63);

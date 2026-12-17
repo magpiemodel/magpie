@@ -18,4 +18,5 @@ p63_biochar_stock_decay_step(t) = s63_biochar_stock_decay_yr**m_timestep_length;
 if(ord(t) = 1,
   vm_yld_response_biochar.l(j) = 1;
   v63_biochar_stock_area.l(j,bcland63) = pc63_biochar_stock_area(j,bcland63);
+  v63_biochar_land_share.l(j,bcland63) = 1;
 );

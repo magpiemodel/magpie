@@ -8,6 +8,8 @@
 * ### nl_release ###
 v63_biochar_app_rate_area.lo(j,bcland63)  = 0;
 v63_biochar_app_rate_area.up(j,bcland63)  = Inf;
+v63_biochar_land_share.lo(j,bcland63)     = 0;
+v63_biochar_land_share.up(j,bcland63)     = 1;
 v63_biochar_stock_area.lo(j,bcland63)     = 0;
 v63_biochar_stock_area.up(j,bcland63)     = Inf;
 vm_yld_response_biochar.lo(j)             = 0;
