@@ -73,12 +73,13 @@ i29_fallow_area(t_past,j) = max(0, pm_land_hist(t_past,j,"crop")
 
 * Share of cropland left fallow. pm_land_hist is only populated for 1995-2015, so
 * earlier years of t_past come out zero and are never read, and m_fillmissingyears
-* carries 2015 forward over the remainder of t_all.
+* carries 2015 forward over the remainder of t_all. Cells with no cropland in the
+* initialisation are filled from their region's average below.
 i29_fallow_share_fix(t_past,j)$(pm_land_hist(t_past,j,"crop") > 1e-6)
   = i29_fallow_area(t_past,j) / pm_land_hist(t_past,j,"crop");
 
 * Cells without cropland in the initialisation take their region's average share.
-i29_fallow_share_reg(t_past,i) <- 0
+i29_fallow_share_reg(t_past,i) = 0;
 i29_fallow_share_reg(t_past,i)$(sum(cell(i,j), pm_land_hist(t_past,j,"crop")) > 1e-6)
   = sum(cell(i,j), i29_fallow_area(t_past,j))
     / sum(cell(i,j), pm_land_hist(t_past,j,"crop"));
@@ -88,7 +89,7 @@ i29_fallow_share_fix(t_past,j)$(pm_land_hist(t_past,j,"crop") <= 1e-6)
 
 * Some cells may come out of the initialisation above the maximum fallow share:
 * Pinning those cells to their own share would contradict q29_fallow_max and
-* make the model infeasible, so the share is clipped at the cap.
+* make the model infeasible, so the share is capped.
 i29_fallow_share_fix(t_all,j) = min(s29_fallow_max, i29_fallow_share_fix(t_all,j));
 m_fillmissingyears(i29_fallow_share_fix,"j");
 
