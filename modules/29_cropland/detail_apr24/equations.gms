@@ -64,12 +64,16 @@
 *' total cropland. The long fallow penalty applies to the fallow shortfall below
 *' the long fallow threshold; the additional short fallow penalty applies to the
 *' shortfall below the short fallow threshold.
+*' The rules only apply where fallow land is free to respond to them. Where the fallow
+*' share is fixed, the shortfall is a constant fraction of total cropland, so a penalty
+*' on it would charge for holding cropland rather than for skipping fallow. Both
+*' equations therefore drop out when the share is fixed.
 
-  q29_fallow_short(j2) ..
+  q29_fallow_short(j2)$(s29_fallow_fix = 0) ..
     v29_fallow_short_missing(j2) =g=
       vm_land(j2,"crop") * s29_fallow_short_threshold - vm_fallow(j2);
 
-  q29_fallow_long(j2)..
+  q29_fallow_long(j2)$(s29_fallow_fix = 0) ..
     v29_fallow_long_missing(j2) =g=
       vm_land(j2,"crop") * s29_fallow_long_threshold - vm_fallow(j2);
 
