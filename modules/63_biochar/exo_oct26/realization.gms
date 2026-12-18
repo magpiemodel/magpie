@@ -34,4 +34,6 @@ $Ifi "%phase%" == "scaling" $include "./modules/63_biochar/exo_oct26/scaling.gms
 $Ifi "%phase%" == "preloop" $include "./modules/63_biochar/exo_oct26/preloop.gms"
 $Ifi "%phase%" == "presolve" $include "./modules/63_biochar/exo_oct26/presolve.gms"
 $Ifi "%phase%" == "postsolve" $include "./modules/63_biochar/exo_oct26/postsolve.gms"
+$Ifi "%phase%" == "nl_fix" $include "./modules/63_biochar/exo_oct26/nl_fix.gms"
+$Ifi "%phase%" == "nl_release" $include "./modules/63_biochar/exo_oct26/nl_release.gms"
 *######################## R SECTION END (PHASES) ###############################
