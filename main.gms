@@ -160,7 +160,7 @@ $title magpie
 * 
 * Number of cells per region:
 *   CAZ  CHA  EUR  IND  JPN  LAM  MEA  NEU  OAS  REF  SSA  USA
-*     5   20   12   12    7   33   25    8   16   12   32   18
+*    12   18   12   14    8   34   18   10   26   10   23   15
 * 
 * Regionscode: 62eff8f7
 *###################### R SECTION END (VERSION INFO) ###########################
@@ -202,7 +202,7 @@ $setglobal land  landmatrix_dec18
 $setglobal costs  default
 $setglobal interest_rate  select_apr20
 $setglobal tc  endo_jan22
-$setglobal yields  managementcalib_aug19
+$setglobal yields  gsadapt_dynPastrTau_jul26
 
 $setglobal food  anthro_iso_jun22
 $setglobal demand  sector_may15

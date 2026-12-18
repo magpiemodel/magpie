@@ -7,6 +7,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### changed
+- input data revision update to rev4.141 that includes major update of LPJmL data (LPJmL version 5)
+- switch for pasture spillover that was previously introduced as a separat module (`dynRegPastrTau_apr26`), which is now deleted
+- switches (`s14_use_gsadapt` and `s14_gsadapt2tau`) and functionality to include yield trend of growing period adaptation to climate change and account for the costs in `13_tc`
 - **14_yields, 17_production, 70_livestock, 71_disagg_lvst** starting values in the first time step for regional crop production and for regional and cluster livestock production, which speeds up the 1995 solve.
 - **inputdata** updated to rev4.139, which contains only an update to mrdrivers to version 7.3.1 and GDPuc version 1.7.4. The GDPuc update brings in updated World Bank’s World Development Indicators data.
 - **29_cropland** Fallow land is functional: missing fallow is priced by a two-tier penalty (long and short fallow threshold) that fades towards scenario targets, and fallow is initialised as the residual of the land initialisation. Default `s29_fallow_max` 0 -> 0.8, so fallow exists in the default and base-year croparea falls below the initialisation data.
@@ -29,6 +32,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **scripts** update and requirement checks moved from `start.R`/`output.R` into `updatesAndRequirements()`.
   
 ### added
+- **14_yields** Added `gsadapt_dynPastrTau_jul26` realization that enforces lower bound for tau for growing period adaptation when gsadapt switch is activated
+- **scripts/start/projects** added start script for AGRIMATE project
 - **29_cropland** New switch `s29_fallow_fix` (default 0 = off) pins the fallow share to the share observed in the land initialisation data, instead of letting the fallow penalties determine it.
 - **39_landconversion** Switches `s39_expansioncost_upwards_convergence`, `s39_expansioncost_downwards_convergence`, `s39_contractionreward_downwards_convergence` and `s39_convergence_year` (and their `_past` counterparts for pasture) select whether cost factors below 1, cost factors above 1 and reward factors move to their neutral value after the historical period, and by when. No recalibration needed.
 - **scripts/calibration/landconversion_cost.R** Settings `cfg$expansion_cost_multiplier_during_contraction(_past)` fix the expansion cost calibration factor in region-timesteps with historical land contraction (`"off"` by default, `"costMax"` or a number), so that the reward alone calibrates these region-timesteps. Requires recalibration.
@@ -47,6 +52,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **29_cropland** added switches `s29_treecover_mode` (treecover target as share of cropland (0, default) or as absolute area (1)) and `s29_treecover_reference_year` (reference year whose cropland area defines the absolute target, only used in absolute mode).
 
 ### removed
+- **14_yields** Removed the `dynRegPastrTau_apr26` and `managementcalib_aug19` realizations and merged them into one common realization gsadapt_dynPastrTau_jul26
 - **17_production** removed switch `c17_prod_init`; cluster crop production is always initialised in the first time step.
 - **30_croparea** Removed the `simple_apr24` realization, the bioenergy tree (betr) target machinery including the `s30_betr_*` switches, and `i30_rotation_rules`.
 - **30_croparea** Removed the `detail_apr24` realization and its switch `s30_implementation`, superseded by `penalties_sep26` (`s30_implementation = 0`) and `rules_sep26` (`s30_implementation = 1`).
