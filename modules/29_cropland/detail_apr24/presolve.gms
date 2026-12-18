@@ -124,29 +124,33 @@ else
 * Fallow land
 * ------------------------------------------------------- 
 
-* if fallow is activated, define fallow penalty scenarios and open bounds.
+* Define fallow penalty scenarios and open bounds. 
 
-if (s29_fallow_max = 0,
-    vm_fallow.fx(j) = 0;
-    v29_fallow_short_missing.fx(j) = 0;
-    v29_fallow_long_missing.fx(j) = 0;
-    i29_fallow_long_penalty(t) = 0;
-    i29_fallow_short_penalty(t) = 0;
+vm_fallow.lo(j) = 0;
+vm_fallow.up(j) = p29_avl_cropland(t,j);
+m_boundfix(vm_fallow,(j));
+
+i29_fallow_long_penalty(t) = (1-i29_fallow_scenario_fader(t)) * s29_fallow_long_penalty +
+                              i29_fallow_scenario_fader(t) * s29_fallow_long_penalty_target;
+i29_fallow_short_penalty(t) = (1-i29_fallow_scenario_fader(t)) * s29_fallow_short_penalty +
+                              i29_fallow_scenario_fader(t) * s29_fallow_short_penalty_target;
+
+* A fixed fallow share ties fallow land to total cropland, so the shortfall below the
+* fallow thresholds is a constant fraction of cropland and cannot be reduced by leaving
+* more land fallow. A penalty would then charge for holding cropland rather than for
+* skipping fallow, so the fallow rules do not apply where the share is fixed. The same
+* condition drops q29_fallow_short and q29_fallow_long from the model; keep the two in
+* step. The penalties above keep their configured values, they are simply not applied.
+if (s29_fallow_fix = 0,
+  v29_fallow_short_missing.lo(j) = 0;
+  v29_fallow_short_missing.up(j) = p29_avl_cropland(t,j);
+  m_boundfix(v29_fallow_short_missing,(j));
+  v29_fallow_long_missing.lo(j) = 0;
+  v29_fallow_long_missing.up(j) = p29_avl_cropland(t,j);
+  m_boundfix(v29_fallow_long_missing,(j));
 else
-    vm_fallow.lo(j) = 0;
-    vm_fallow.up(j) = p29_avl_cropland(t,j);
-    m_boundfix(vm_fallow,(j));
-    v29_fallow_short_missing.lo(j) = 0;
-    v29_fallow_short_missing.up(j) = p29_avl_cropland(t,j);
-    m_boundfix(v29_fallow_short_missing,(j));
-    v29_fallow_long_missing.lo(j) = 0;
-    v29_fallow_long_missing.up(j) = p29_avl_cropland(t,j);
-    m_boundfix(v29_fallow_long_missing,(j));
-
-    i29_fallow_long_penalty(t) = (1-i29_fallow_scenario_fader(t)) * s29_fallow_long_penalty +
-                                  i29_fallow_scenario_fader(t) * s29_fallow_long_penalty_target;
-    i29_fallow_short_penalty(t) = (1-i29_fallow_scenario_fader(t)) * s29_fallow_short_penalty +
-                                  i29_fallow_scenario_fader(t) * s29_fallow_short_penalty_target;
+  v29_fallow_short_missing.fx(j) = 0;
+  v29_fallow_long_missing.fx(j) = 0;
 );
 
 * Update biodiversity value
