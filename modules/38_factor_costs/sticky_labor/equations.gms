@@ -9,40 +9,54 @@
 *' @equations
 
 *' Constant elasticity of substitution (CES) production function for one unit of output.
-*' The CES function accounts for capital `v38_capital_need` and labor `v38_laborhours_need` requirements
-*' and allows for shifts between them in response to changes in their relative prices.
-*' The efficiency of labor is affected by the labor productivity factor `pm_labor_prod` based on climate
+*' The CES function relates the capital need K (USD17MER per ton DM) and the labor need L (hours per ton DM):
+*' 1 = `i38_ces_scale` * (`i38_ces_shr` * K^(-rho) + (1 - `i38_ces_shr`) * (e * L)^(-rho))^(-1/rho),
+*' with rho = `s38_ces_elast_par` from the elasticity of substitution `s38_ces_elast_subst`. It allows for shifts
+*' between labor and capital in response to changes in their relative prices.
+*' The efficiency of labor e (`p38_labor_eff`) is affected by the labor productivity factor `pm_labor_prod` based on climate
 *' change impacts, which is provided by the labor productivity module [37_labor_prod], and by the factor
 *' `pm_productivity_gain_from_wages` based on increased wages from [36_employment].
 *' The effective price of capital is affected by pre-existing capital stocks: capital that is already available
 *' does not require new investment (see `q38_investment_immobile` and `q38_investment_mobile`) and is therefore
 *' cheaper than the price of capital assumed in the calibration.
-*' The calculation of total capital and labor costs is covered by the equations `q38_cost_prod_crop` and `q38_cost_prod_inv`.
 *' The conceptual and analytical details of the CES function including the labor productivity factor are documented in @orlov_ces_2021.
 
- q38_ces_prodfun(j2,kcr) ..
-  i38_ces_scale(j2,kcr) *
-  (i38_ces_shr(j2,kcr)*sum(mobil38, v38_capital_need(j2,kcr,mobil38))**(-s38_ces_elast_par) +
-  (1 - i38_ces_shr(j2,kcr))*(sum(ct, pm_labor_prod(ct,j2) * sum(cell(i2,j2), pm_productivity_gain_from_wages(ct,i2))) * v38_laborhours_need(j2,kcr))**(-s38_ces_elast_par))**(-1/s38_ces_elast_par)
-  =e= 1 + v38_relax_CES_lp(j2,kcr);
-  
-*' As low labor shares can lead to low agricultural employment, which is not necessarily a desired output, a 
+*' To keep the model linear, the CES isoquant is represented by ten techniques `tech38`, computed in presolve.
+*' Each is a fixed combination of labor and capital per ton on the isoquant:
+*'
+*' - the calibrated start point;
+*' - five cost-minimal points for wage-to-capital price ratios from a quarter to four times the current one
+*'   (`s38_tech_range`);
+*' - four capital-rich points, which matter where existing capital stocks make capital cheap.
+*'
+*' The price points handle wage changes and stay near the start; the capital-rich points handle capital that is
+*' already there and reach out to the upper bound of ten times the start capital.
+*'
+*' Production of a crop in a cell is split over the techniques, so the model chooses the cost-minimal mix.
+*' A mix of two techniques needs marginally more inputs than the CES between them. Fewer techniques widen
+*' this gap; more techniques add solve time without changing results noticeably.
+
+q38_prod_tech(j2,kcr) ..
+  vm_prod(j2,kcr) =e= sum(tech38$p38_tech_on(j2,kcr,tech38), v38_prod_tech(j2,kcr,tech38));
+
+*' As low labor shares can lead to low agricultural employment, which is not necessarily a desired output, a
 *' minimum share of labor need can be set.
 
-q38_labor_share_target(j2) .. 
-  sum(kcr, vm_prod(j2,kcr) * v38_laborhours_need(j2,kcr) * sum((ct, cell(i2,j2)), pm_hourly_costs(ct,i2,"scenario"))) =g=
-             sum(ct, p38_min_labor_share(ct,j2)) * 
-              (sum(kcr, vm_prod(j2,kcr) * v38_laborhours_need(j2,kcr) * 
-                          sum((ct, cell(i2,j2)), pm_hourly_costs(ct,i2,"scenario"))) + 
-               sum((mobil38, kcr), vm_prod(j2,kcr) * v38_capital_need(j2,kcr,mobil38)) *
-                sum((ct, cell(i2,j2)), pm_interest(ct,i2) + s38_depreciation_rate));
+q38_labor_share_target(j2) ..
+  sum((kcr,tech38)$p38_tech_on(j2,kcr,tech38), v38_prod_tech(j2,kcr,tech38) * p38_tech_labor(j2,kcr,tech38)
+    * sum((ct,cell(i2,j2)), pm_hourly_costs(ct,i2,"scenario"))) =g=
+  sum(ct, p38_min_labor_share(ct,j2)) *
+    sum((kcr,tech38)$p38_tech_on(j2,kcr,tech38), v38_prod_tech(j2,kcr,tech38)
+      * (p38_tech_labor(j2,kcr,tech38) * sum((ct,cell(i2,j2)), pm_hourly_costs(ct,i2,"scenario"))
+         + p38_tech_capital(j2,kcr,tech38) * sum((ct,cell(i2,j2)), pm_interest(ct,i2) + s38_depreciation_rate)));
 
-*' Labor costs: The labor costs are calculated by multiplying regional aggregated production with labor requirements 
-*' (in hours) per output unit and wages from [36_employment].
+*' Labor costs: The labor costs are calculated by multiplying production by technique with the labor requirements
+*' (in hours) per output unit of the technique and wages from [36_employment].
 
-q38_cost_prod_labor(i2).. vm_cost_prod_crop(i2,"labor")
-                              =e= sum(kcr,sum(cell(i2,j2), vm_prod(j2,kcr) * v38_laborhours_need(j2,kcr) * sum(ct, pm_hourly_costs(ct,i2,"scenario"))))
-                                ;
+q38_cost_prod_labor(i2) ..
+  vm_cost_prod_crop(i2,"labor") =e=
+    sum((cell(i2,j2),kcr,tech38)$p38_tech_on(j2,kcr,tech38),
+      v38_prod_tech(j2,kcr,tech38) * p38_tech_labor(j2,kcr,tech38) * sum(ct, pm_hourly_costs(ct,i2,"scenario")));
 
 *' Investment costs: Investment are the summation of investment in mobile and immobile capital. The costs are annuitized,
 *' and corrected to make sure that the annual depreciation of the current time-step is accounted for.
@@ -84,16 +98,18 @@ q38_cost_prod_capital(i2).. vm_cost_prod_crop(i2,"capital")=e=(sum((cell(i2,j2),
 *' Since the mobility of capital is defined over crop-type, immobile capital is set
 *' over specific crop types and locations.
 
-q38_investment_immobile(j2,kcr).. v38_investment_immobile(j2,kcr)
-                                  =g=
-                                 vm_prod(j2,kcr) * v38_capital_need(j2,kcr,"immobile") -
-                                 sum(ct, p38_capital_immobile(ct,j2,kcr));
+*' The split of capital into mobile and immobile is fixed at `s38_immobile`.
+
+q38_investment_immobile(j2,kcr) ..
+  v38_investment_immobile(j2,kcr) =g=
+    sum(tech38$p38_tech_on(j2,kcr,tech38), v38_prod_tech(j2,kcr,tech38) * p38_tech_capital(j2,kcr,tech38)) * s38_immobile
+    - sum(ct, p38_capital_immobile(ct,j2,kcr));
 *
 
 *' On the other hand, the mobile capital is needed by all crop activities in each location, so it is defined over each j2 cell.
 
-q38_investment_mobile(j2).. v38_investment_mobile(j2)
-                             =g=
-                             sum(kcr, vm_prod(j2,kcr) * v38_capital_need(j2,kcr,"mobile")) -
-                             sum(ct, p38_capital_mobile(ct,j2));
+q38_investment_mobile(j2) ..
+  v38_investment_mobile(j2) =g=
+    sum((kcr,tech38)$p38_tech_on(j2,kcr,tech38), v38_prod_tech(j2,kcr,tech38) * p38_tech_capital(j2,kcr,tech38))
+    * (1 - s38_immobile) - sum(ct, p38_capital_mobile(ct,j2));
 *

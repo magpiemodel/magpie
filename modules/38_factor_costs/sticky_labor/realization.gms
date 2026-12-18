@@ -17,11 +17,13 @@
 *' capital investment cost. Then, capital is further divided into immobile and mobile, where
 *' mobility is defined between crops. In this way, changes in cropland are favored in locations
 *' with existing capital stocks. 
+*' The CES isoquant is represented by fixed techniques per cell and crop, which keeps the realization linear.
 
 *' @limitations This realization assumes that factor costs, within a region,
 *' purely depend on the production and are independent of the area under cultivation.
 *' By implication, cases in which the harvested area could significantly influence
 *' factors costs are hardly accounted in this realization.
+*' Between the techniques, substitution follows the CES only approximately (marginally more inputs).
 
 
 *####################### R SECTION START (PHASES) ##############################
@@ -33,7 +35,4 @@ $Ifi "%phase%" == "scaling" $include "./modules/38_factor_costs/sticky_labor/sca
 $Ifi "%phase%" == "preloop" $include "./modules/38_factor_costs/sticky_labor/preloop.gms"
 $Ifi "%phase%" == "presolve" $include "./modules/38_factor_costs/sticky_labor/presolve.gms"
 $Ifi "%phase%" == "postsolve" $include "./modules/38_factor_costs/sticky_labor/postsolve.gms"
-$Ifi "%phase%" == "nl_fix" $include "./modules/38_factor_costs/sticky_labor/nl_fix.gms"
-$Ifi "%phase%" == "nl_release" $include "./modules/38_factor_costs/sticky_labor/nl_release.gms"
-$Ifi "%phase%" == "nl_relax" $include "./modules/38_factor_costs/sticky_labor/nl_relax.gms"
 *######################## R SECTION END (PHASES) ###############################

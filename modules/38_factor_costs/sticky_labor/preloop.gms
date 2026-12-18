@@ -25,3 +25,7 @@ pm_factor_cost_shares(t,i,"capital") = sum(t_past$(ord(t_past) eq card(t_past)),
                                             sum(i_to_iso(i,iso), f38_hist_factor_costs(t_past,iso) * p38_capital_cost_shares_iso(t,iso)) / 
                                             sum(i_to_iso(i,iso), f38_hist_factor_costs(t_past,iso)));
 pm_factor_cost_shares(t,i,"labor")   = 1 - pm_factor_cost_shares(t,i,"capital");
+
+* positions of the CES techniques: price points -1 to 1, capital-rich points 1 / card to 1
+p38_tech_pos(tech38_p) = 2 * (ord(tech38_p) - 1) / (card(tech38_p) - 1) - 1;
+p38_tech_pos(tech38_k) = ord(tech38_k) / card(tech38_k);

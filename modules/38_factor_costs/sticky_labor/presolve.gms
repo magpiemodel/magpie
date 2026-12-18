@@ -47,37 +47,78 @@ if (s38_target_labor_share = 0,
 *** Variable labor costs BEGIN
 
 * baseline laborhours need and capital need
-v38_laborhours_need.l(j,kcr) = sum(cell(i,j), p38_labor_need(t,i,kcr) / pm_hourly_costs(t,i,"baseline"));
-v38_capital_need.l(j,kcr,mobil38) = sum(cell(i,j), p38_capital_need(t,i,kcr,mobil38));
+p38_laborhours_start(j,kcr) = sum(cell(i,j), p38_labor_need(t,i,kcr) / pm_hourly_costs(t,i,"baseline"));
+p38_capital_start(j,kcr) = sum((cell(i,j),mobil38), p38_capital_need(t,i,kcr,mobil38));
 
 * update CES parameters (calibrating to baseline labor and capital needs):
 * The calibration assumes the full annuity price of capital (p38_intr_depr) and the baseline wage. The resulting
 * labor and capital needs are therefore only the cost-minimizing choice at these prices. They can change in the
 * optimization with any change in the effective prices of labor or capital (e.g. productivity change due to heat 
 * stress or wage changes, or capital that is already available from previous investments).
-i38_ces_shr(j,kcr) = sum(cell(i,j), (p38_intr_depr(t,i) * sum(mobil38, v38_capital_need.l(j,kcr,mobil38))**(1 + s38_ces_elast_par)) / (p38_intr_depr(t,i) * sum(mobil38, v38_capital_need.l(j,kcr,mobil38))**(1 + s38_ces_elast_par) + pm_hourly_costs(t,i,"baseline") * v38_laborhours_need.l(j,kcr)**(1 + s38_ces_elast_par)));
-i38_ces_scale(j,kcr) = sum(cell(i,j), 1/([i38_ces_shr(j,kcr) * sum(mobil38, v38_capital_need.l(j,kcr,mobil38))**(-s38_ces_elast_par) + (1 - i38_ces_shr(j,kcr)) * v38_laborhours_need.l(j,kcr)**(-s38_ces_elast_par)]**(-1/s38_ces_elast_par)));
+i38_ces_shr(j,kcr) = sum(cell(i,j), (p38_intr_depr(t,i) * p38_capital_start(j,kcr)**(1 + s38_ces_elast_par)) / (p38_intr_depr(t,i) * p38_capital_start(j,kcr)**(1 + s38_ces_elast_par) + pm_hourly_costs(t,i,"baseline") * p38_laborhours_start(j,kcr)**(1 + s38_ces_elast_par)));
+i38_ces_scale(j,kcr) = sum(cell(i,j), 1/([i38_ces_shr(j,kcr) * p38_capital_start(j,kcr)**(-s38_ces_elast_par) + (1 - i38_ces_shr(j,kcr)) * p38_laborhours_start(j,kcr)**(-s38_ces_elast_par)]**(-1/s38_ces_elast_par)));
 
-* in case of labor share target: initialize level by assuming that the regional target shares would be enforced in each cell
+* in case of labor share target: start point from assuming that the regional target shares would be enforced in each cell
 if ((m_year(t) > s38_startyear_labor_substitution) and (s38_target_labor_share <> 0),
-  v38_laborhours_need.l(j,kcr) =  sum(cell(i,j), (1/i38_ces_scale(j,kcr)) * (i38_ces_shr(j,kcr) * (((1-p38_min_labor_share(t,j))*pm_hourly_costs(t,i,"scenario"))/(p38_min_labor_share(t,j)*(pm_interest(t,i)+s38_depreciation_rate)))**(-s38_ces_elast_par) +
+  p38_laborhours_start(j,kcr) =  sum(cell(i,j), (1/i38_ces_scale(j,kcr)) * (i38_ces_shr(j,kcr) * (((1-p38_min_labor_share(t,j))*pm_hourly_costs(t,i,"scenario"))/(p38_min_labor_share(t,j)*(pm_interest(t,i)+s38_depreciation_rate)))**(-s38_ces_elast_par) +
                                                                             (1-i38_ces_shr(j,kcr)) * (pm_labor_prod(t,j) * pm_productivity_gain_from_wages(t,i))**(-s38_ces_elast_par))**(1/s38_ces_elast_par));
+  p38_capital_start(j,kcr) = sum(cell(i,j), ((1-p38_min_labor_share(t,j))*p38_laborhours_start(j,kcr)*pm_hourly_costs(t,i,"scenario")) / (p38_min_labor_share(t,j)*(pm_interest(t,i)+s38_depreciation_rate)));
 );
-v38_laborhours_need.lo(j,kcr) = 0.1 * v38_laborhours_need.l(j,kcr);
-v38_laborhours_need.up(j,kcr) = 10 * v38_laborhours_need.l(j,kcr);
 
-* fix capital need until startyear of labor substitution
-if (m_year(t) <= s38_startyear_labor_substitution,
-  v38_capital_need.fx(j,kcr,mobil38) = sum(cell(i,j), p38_capital_need(t,i,kcr,mobil38));
-else 
-* in case of labor share target: initialize level by assuming that the regional target shares would be enforced in each cell
-  if (s38_target_labor_share <> 0,
-    v38_capital_need.l(j,kcr,"immobile") = sum(cell(i,j), ((1-p38_min_labor_share(t,j))*v38_laborhours_need.l(j,kcr)*pm_hourly_costs(t,i,"scenario")) / (p38_min_labor_share(t,j)*(pm_interest(t,i)+s38_depreciation_rate))) * s38_immobile;
-    v38_capital_need.l(j,kcr,"mobile") = v38_capital_need.l(j,kcr,"immobile") * (1-s38_immobile) / s38_immobile;
-  );
-  v38_capital_need.lo(j,kcr,mobil38) = 0.1 * v38_capital_need.l(j,kcr,mobil38);
-  v38_capital_need.up(j,kcr,mobil38) = 10 * v38_capital_need.l(j,kcr,mobil38);
+* techniques on the CES isoquant (see equations)
+p38_tech_labor(j,kcr,tech38) = 0;
+p38_tech_capital(j,kcr,tech38) = 0;
+p38_labor_min(j,kcr) = 0;
+p38_labor_eff(j) = sum(cell(i,j), pm_labor_prod(t,j) * pm_productivity_gain_from_wages(t,i));
+* start: capital at its start level, labor from the CES
+p38_tech_capital(j,kcr,"start") = p38_capital_start(j,kcr);
+p38_tech_labor(j,kcr,"start")$(p38_tech_capital(j,kcr,"start") > 0
+    AND i38_ces_scale(j,kcr)**s38_ces_elast_par > i38_ces_shr(j,kcr) * p38_tech_capital(j,kcr,"start")**(-s38_ces_elast_par))
+  = ((i38_ces_scale(j,kcr)**s38_ces_elast_par - i38_ces_shr(j,kcr) * p38_tech_capital(j,kcr,"start")**(-s38_ces_elast_par))
+     / (1 - i38_ces_shr(j,kcr)))**(-1 / s38_ces_elast_par) / p38_labor_eff(j);
+* price points: cost minimum at the current price ratio of an efficiency-weighted hour to capital, times range**position
+p38_kl_ratio(j,kcr,tech38_p) = sum(cell(i,j), (i38_ces_shr(j,kcr) / (1 - i38_ces_shr(j,kcr))
+    * pm_hourly_costs(t,i,"scenario") / (p38_labor_eff(j) * p38_intr_depr(t,i))
+    * s38_tech_range**p38_tech_pos(tech38_p))**(1 / (1 + s38_ces_elast_par)));
+p38_tech_labor(j,kcr,tech38_p) = ((i38_ces_shr(j,kcr) * p38_kl_ratio(j,kcr,tech38_p)**(-s38_ces_elast_par)
+    + 1 - i38_ces_shr(j,kcr)) / i38_ces_scale(j,kcr)**s38_ces_elast_par)**(1 / s38_ces_elast_par) / p38_labor_eff(j);
+p38_tech_capital(j,kcr,tech38_p) = p38_kl_ratio(j,kcr,tech38_p) * p38_tech_labor(j,kcr,tech38_p) * p38_labor_eff(j);
+* capital-rich points (capital below the existing stocks is free): labor equally spaced from the most capital-rich
+* price point down to the labor need at the upper bound of capital need (10 times the start)
+p38_labor_min(j,kcr)$(i38_ces_scale(j,kcr)**s38_ces_elast_par
+    > i38_ces_shr(j,kcr) * (10 * p38_capital_start(j,kcr))**(-s38_ces_elast_par))
+  = ((i38_ces_scale(j,kcr)**s38_ces_elast_par
+      - i38_ces_shr(j,kcr) * (10 * p38_capital_start(j,kcr))**(-s38_ces_elast_par))
+     / (1 - i38_ces_shr(j,kcr)))**(-1 / s38_ces_elast_par) / p38_labor_eff(j);
+p38_tech_labor(j,kcr,tech38_k)$(p38_labor_min(j,kcr) > 0)
+  = smin(tech38_p, p38_tech_labor(j,kcr,tech38_p))
+    - p38_tech_pos(tech38_k) * (smin(tech38_p, p38_tech_labor(j,kcr,tech38_p)) - p38_labor_min(j,kcr));
+p38_tech_capital(j,kcr,tech38_k)$(p38_tech_labor(j,kcr,tech38_k) > 0
+    AND i38_ces_scale(j,kcr)**s38_ces_elast_par
+        > (1 - i38_ces_shr(j,kcr)) * (p38_labor_eff(j) * p38_tech_labor(j,kcr,tech38_k))**(-s38_ces_elast_par))
+  = ((i38_ces_scale(j,kcr)**s38_ces_elast_par
+      - (1 - i38_ces_shr(j,kcr)) * (p38_labor_eff(j) * p38_tech_labor(j,kcr,tech38_k))**(-s38_ces_elast_par))
+     / i38_ces_shr(j,kcr))**(-1 / s38_ces_elast_par);
+* available within 0.1 to 10 times the start labor and capital need (relative tolerance 1e-6), from
+* s38_startyear_labor_substitution on; the start point always
+p38_tech_on(j,kcr,tech38) = 0;
+if (m_year(t) > s38_startyear_labor_substitution,
+  p38_tech_on(j,kcr,tech38)$(p38_tech_labor(j,kcr,tech38) > 0 AND p38_tech_capital(j,kcr,tech38) > 0
+      AND p38_tech_labor(j,kcr,tech38) >= 0.1 * p38_laborhours_start(j,kcr) * (1 - 1e-6)
+      AND p38_tech_labor(j,kcr,tech38) <= 10 * p38_laborhours_start(j,kcr) * (1 + 1e-6)
+      AND p38_tech_capital(j,kcr,tech38) >= 0.1 * p38_capital_start(j,kcr) * (1 - 1e-6)
+      AND p38_tech_capital(j,kcr,tech38) <= 10 * p38_capital_start(j,kcr) * (1 + 1e-6)) = 1;
 );
+p38_tech_on(j,kcr,"start")$(p38_tech_labor(j,kcr,"start") > 0) = 1;
+* points equal to the start point are dropped (no duplicate columns)
+p38_tech_on(j,kcr,tech38)$(not sameas(tech38,"start") AND p38_tech_on(j,kcr,"start")
+    AND abs(p38_tech_labor(j,kcr,tech38) - p38_tech_labor(j,kcr,"start")) <= 1e-6 * p38_tech_labor(j,kcr,"start")
+    AND abs(p38_tech_capital(j,kcr,tech38) - p38_tech_capital(j,kcr,"start")) <= 1e-6 * p38_tech_capital(j,kcr,"start")) = 0;
+if (sum((j,kcr)$(sum(tech38, p38_tech_on(j,kcr,tech38)) = 0), 1) > 0,
+  abort "No CES technique within the bounds of labor and capital need for some cell and crop";
+);
+v38_prod_tech.l(j,kcr,tech38) = 0;
+v38_prod_tech.l(j,kcr,"start")$p38_tech_on(j,kcr,"start") = vm_prod.l(j,kcr);
 
 *** Variable labor costs END
 
@@ -95,6 +136,3 @@ else
     p38_capital_mobile(t,j)=p38_capital_mobile(t,j)*(1-s38_depreciation_rate)**(m_timestep_length);
 
     );
-
-* fix v38_relax_CES_lp to zero for non-linear version of MAgPIE
-v38_relax_CES_lp.fx(j,kcr) = 0;
