@@ -35,12 +35,6 @@ $ifthen "%c73_wood_scen%" == "construction"
 p73_timber_demand_gdp_pop(t_all,i,"wood") = p73_timber_demand_gdp_pop(t_all,i,"wood") * f73_demand_modifier(t_all,"%c73_wood_scen%");
 $endif
 
-** FAO woodfuel stacking correction: FAO woodfuel statistics are widely reported
-** in stacked m3 (stere) rather than solid m3, overstating volumes by ~35%.
-** Standard stacking factor: 1 stere = 0.65 solid m3.
-** Sources: FAO (2004) UWET Section 5.1.3; FAO/ITTO/UNECE (2020) Table 2.2.
-p73_timber_demand_gdp_pop(t_all,i,"woodfuel") = p73_timber_demand_gdp_pop(t_all,i,"woodfuel") * s73_woodfuel_stacking_factor;
-
 ** Convert from mio m3 to mio tDM using region-specific basic wood density D (tDM/m3)
 ** p73_timber_demand_gdp_pop is in mio m^3
 ** pm_demand_forestry in mio tDM

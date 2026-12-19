@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### changed
+- **73_timber** wood fuel demand without the stacking factor 0.65 (FAO reports wood fuel in solid m3); wood fuel can also come from sources outside the modelled stocks, up to the renewable share (MoFuSS) that the secondary-forest increment does not supply.
 - **14_yields, 17_production, 70_livestock, 71_disagg_lvst** starting values in the first time step for regional crop production and for regional and cluster livestock production, which speeds up the 1995 solve.
 - **inputdata** updated to rev4.139, which contains only an update to mrdrivers to version 7.3.1 and GDPuc version 1.7.4. The GDPuc update brings in updated World Bank’s World Development Indicators data.
 - **29_cropland** Fallow land is functional: missing fallow is priced by a two-tier penalty (long and short fallow threshold) that fades towards scenario targets, and fallow is initialised as the residual of the land initialisation. Default `s29_fallow_max` 0 -> 0.8, so fallow exists in the default and base-year croparea falls below the initialisation data.

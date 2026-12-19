@@ -91,7 +91,16 @@ q73_prod_woodfuel(j2)..
   +
   v73_prod_residues(j2)
   +
+  v73_prod_nonforest(j2)
+  +
   v73_prod_heaven_timber(j2,"woodfuel");
+
+*' Wood fuel from sources outside the modelled stocks (trees outside forests, dead wood): up to the share set in
+*' presolve, at the wood fuel production cost, without land use.
+q73_prod_nonforest(i2)..
+  sum(cell(i2,j2), v73_prod_nonforest(j2))
+  =l=
+  sum(ct, p73_woodfuel_nonforest(ct,i2) * pm_demand_forestry(ct,i2,"woodfuel"));
 
 *' Production of residues is calculated based on `s73_residue_ratio`. This fraction
 *' of total timber harvest is assumed to be recoverable as harvest residues
