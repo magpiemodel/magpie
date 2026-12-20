@@ -105,14 +105,16 @@ p35_secdforest(t,j,ac) = p35_secdforest(t,j,ac) + p35_maturesecdf(t,j,ac);
 
 pc35_secdforest(j,ac) = p35_secdforest(t,j,ac);
 v35_secdforest.l(j,ac) = pc35_secdforest(j,ac);
-* stem increment of the standing secondary forest, read by module 73
-pm_stem_incr(j) = sum(ac$(ord(ac) < card(ac)), pc35_secdforest(j,ac)
-                  * (im_growing_stock(t,j,ac+1,"secdforest") - im_growing_stock(t,j,ac,"secdforest"))) / 5;
 vm_land.l(j,"secdforest") = sum(ac, pc35_secdforest(j,ac));
 pcm_land(j,"secdforest") = sum(ac, pc35_secdforest(j,ac));
 
 pc35_land_other(j,othertype35,ac) = p35_land_other(t,j,othertype35,ac);
 vm_land_other.l(j,othertype35,ac) = pc35_land_other(j,othertype35,ac);
+* stem increment of the standing secondary forest and other land, read by module 73
+pm_stem_incr(j) = sum(ac$(ord(ac) < card(ac)), pc35_secdforest(j,ac)
+                  * (im_growing_stock(t,j,ac+1,"secdforest") - im_growing_stock(t,j,ac,"secdforest"))) / 5
+                + sum((othertype35,ac)$(ord(ac) < card(ac)), pc35_land_other(j,othertype35,ac)
+                  * (im_growing_stock(t,j,ac+1,"other") - im_growing_stock(t,j,ac,"other"))) / 5;
 
 vm_land.l(j,"other") = sum((othertype35,ac), pc35_land_other(j,othertype35,ac));
 pcm_land(j,"other") = sum((othertype35,ac), pc35_land_other(j,othertype35,ac));

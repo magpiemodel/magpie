@@ -21,8 +21,8 @@
 *' wood [@bailis_getting_2017; @ghilardi_spatiotemporal_2016]. This wood fuel covers at most the renewable share of
 *' the region's wood fuel demand (1 - fNRB, the fraction of non-renewable biomass [@bailis_carbon_2015];
 *' `f73_woodfuel_nonforest`) from MoFuSS [@ghilardi_spatiotemporal_2016; @ghilardi_mofuss_2025], minus the share that
-*' the modelled secondary-forest increment supplies. The subtraction is our assumption: MoFuSS counts forest regrowth
-*' as renewable, while MAgPIE models that regrowth itself.
+*' the modelled increment of secondary forest and other land supplies. The subtraction is our assumption: MoFuSS
+*' counts this regrowth as renewable, while MAgPIE models it itself.
 *' Natural-vegetation harvest capacity (primary forest, secondary forest and other land) is treated as a
 *' depreciating capital stock (`s73_sticky_harvest`), so ramping a harvest source up or down carries an
 *' annuitized cost. This damps the timestep-to-timestep switching between harvest sources while leaving
@@ -30,8 +30,9 @@
 
 *' @limitations Timber demand cannot be determined endogenously
 *' The renewable share of wood fuel is the MoFuSS value of 2020 to 2030, held constant, and countries without MoFuSS
-*' simulation count as 0. Only the secondary-forest increment is subtracted from it; regrowth on other land and in
-*' planted forest, which MoFuSS also counts as renewable, is not.
+*' simulation count as 0. MoFuSS counts as renewable only the harvest that regrowth covers where wood fuel is
+*' collected, on any land. The subtraction instead uses the increment of all secondary forest and other land,
+*' whether collectors reach it or not, and none of the increment in planted forest.
 
 *####################### R SECTION START (PHASES) ##############################
 $Ifi "%phase%" == "sets" $include "./modules/73_timber/default/sets.gms"

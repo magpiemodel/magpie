@@ -23,7 +23,7 @@ p73_hvcapital_need(t,i,land_natveg) = p73_hvcapital_intensity(land_natveg) * i73
 *' like the sticky cost in module 38). The ord(t)=1 step seeds the capital via the postsolve warm-start.
 p73_sticky_active(t) = s73_sticky_harvest$(ord(t) > 1);
 
-* land-free wood fuel: renewable share (1 - fNRB) minus the secondary-forest increment as a share of timber demand
+* land-free wood fuel: renewable share (1 - fNRB) minus the increment of secondary forest and other land as a share of timber demand
 p73_woodfuel_nonforest(t,i) = 0;
 p73_woodfuel_nonforest(t,i)$(pm_demand_forestry(t,i,"woodfuel") > 0) = max(0, f73_woodfuel_nonforest(i)
   - sum(cell(i,j), pm_stem_incr(j)) / sum(kforestry, pm_demand_forestry(t,i,kforestry)));
