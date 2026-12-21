@@ -24,11 +24,6 @@ i30_rotation_incentives(t_all,i,rota30) =
   f30_rotation_incentives(rota30,"%c30_rotation_policy%") * (i30_rotation_scenario_fader(t_all) * p30_country_weight(i));
 
 
-*due to some rounding errors the input data currently may contain in some cases
-*very small, negative numbers. These numbers have to be set to 0 as area
-*cannot be smaller than 0!
-fm_croparea(t_past,j,w,kcr)$(fm_croparea(t_past,j,w,kcr)<0) = 0;
-
 * Consistent starting level for croparea (physical croparea initialisation), so
 * the base-year optimization starts from a state consistent with vm_land =
 * initialisation. Later time steps warm-start from the previous solution.

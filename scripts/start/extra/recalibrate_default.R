@@ -6,7 +6,9 @@
 # |  Contact: magpie@pik-potsdam.de
 
 # --------------------------------------------------------
-# description: calculate and store new land conversion cost calibration factors for default setup (time consuming; up to 40 model runs with 5 time steps)
+# description: calculate and store new land conversion 
+#              cost calibration factors for default setup (time 
+#              consuming; up to 40 model runs with 5 time steps)
 # --------------------------------------------------------
 
 library(magpie4)
@@ -19,6 +21,9 @@ source("scripts/start_functions.R")
 source("config/default.cfg")
 cfg$results_folder <- "output/:title:"
 cfg$recalibrate <- FALSE
+# yield calibration (optional)
+# cfg$recalibrate <- TRUE
+# cfg$gms$s14_use_yield_calib <- 1
 cfg$recalibrate_landconversion_cost <- TRUE
 cfg$title <- "calib_run_H12"
 cfg$output <- c("rds_report")

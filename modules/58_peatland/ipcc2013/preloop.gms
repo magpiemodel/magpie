@@ -38,6 +38,15 @@ p58_mapping_cell_climate(j,clcl58) = sum(clcl_mapping(clcl,clcl58),pm_climate_cl
 * Initialization of peatland area
 pc58_peatland(j,land58) = 0;
 
-* For the internal GHG emission pricing it is assumed that intact peatlands have the same GHG emission factors as rewetted peatlands.
-* Without this assumption, GHG emissions of intact peatlands would be zero (no data available). This can lead to cases where intact peatland is converted to rewetted peatland.
-f58_ipcc_wetland_ef(clcl58,"intact",emis58) = f58_ipcc_wetland_ef(clcl58,"rewetted",emis58);
+* Intact peatland uses the rewetted emission factors (IPCC, from rewetted and undrained sites; @wilson_2016).
+f58_ipcc_wetland_ef(ef_source58,clcl58,"intact",emis58) = f58_ipcc_wetland_ef(ef_source58,clcl58,"rewetted",emis58);
+
+* Regional share of countries with Tiemeyer et al. 2020 emission factors, weighted by peatland area
+p58_ef_weight(i) = 0;
+p58_ef_weight(i)$(sum(i_to_iso(i,iso), sum(land58, f58_peatland_area_iso(iso,land58))) > 0) =
+  s58_ef_tiemeyer * sum(i_to_iso(i,iso)$ef_countries58(iso), sum(land58, f58_peatland_area_iso(iso,land58)))
+  / sum(i_to_iso(i,iso), sum(land58, f58_peatland_area_iso(iso,land58)));
+
+p58_peatland_ef(j,land58,emis58) = sum((cell(i,j),clcl58), p58_mapping_cell_climate(j,clcl58) *
+  (p58_ef_weight(i) * f58_ipcc_wetland_ef("tiemeyer",clcl58,land58,emis58)
+   + (1 - p58_ef_weight(i)) * f58_ipcc_wetland_ef("ipcc",clcl58,land58,emis58)));

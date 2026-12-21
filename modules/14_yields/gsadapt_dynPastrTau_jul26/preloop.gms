@@ -221,6 +221,7 @@ i14_yields_calib(t,j,kcr,w)       = i14_yields_calib(t,j,kcr,w)
                                     * sum(cell(i,j),f14_yld_calib(i,"crop"));
 i14_yields_calib(t,j,"pasture",w) = i14_yields_calib(t,j,"pasture",w)
                                     * sum(cell(i,j),f14_yld_calib(i,"past"));
+pm_yields_semi_calib(j,"pasture",w) = i14_yields_calib("y1995",j,"pasture",w);
 
 * Set effective pasture spillover parameter to regional dynamic value
     i14_yld_past_switch_eff(t,i) = f14_yld_past_switch(t,i);
@@ -259,3 +260,5 @@ if ((s14_extremes_risk = 1 AND s14_use_gsadapt = 1),
 );
 
 *' @stop
+
+ p14_tau_ref(i) = fm_tau1995(i);

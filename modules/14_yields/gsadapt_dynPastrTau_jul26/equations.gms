@@ -34,4 +34,4 @@ q14_yield_crop(j2,kcr,w) ..
 q14_yield_past(j2,w) ..
  vm_yld(j2,"pasture",w) =e=
  sum((ct, cell(i2,j2)), i14_yields_calib(ct,j2,"pasture",w) * pm_past_mngmnt_factor(ct,i2)
-    * (1 + i14_yld_past_switch_eff(ct,i2) * (pcm_tau_core(i2,"crop") / fm_tau1995(i2) - 1)));
+    * (1 + i14_yld_past_switch_eff(ct,i2) * (pcm_tau_core(i2,"crop") / p14_tau_ref(i2) - 1)));
