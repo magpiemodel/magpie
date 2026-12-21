@@ -27,6 +27,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **58_peatland** drained peatland leaves managed land proportionally, plus optional targeted reduction; unused drained peatland keeps the emission factors of its former use.
 - **scripts** added fallbacks to scripts so magpie can be run without internet access and uninteractive (not attached to a terminal)
 - **scripts** update and requirement checks moved from `start.R`/`output.R` into `updatesAndRequirements()`.
+- **38_factor_costs** `sticky_labor`: CES isoquant represented by fixed techniques per cell and crop, so that the realization is linear; `nl_fix`, `nl_release` and `nl_relax` removed.
   
 ### added
 - **29_cropland** New switch `s29_fallow_fix` (default 0 = off) pins the fallow share to the share observed in the land initialisation data, instead of letting the fallow penalties determine it.
