@@ -77,6 +77,7 @@ parameters
  ov63_biochar_applied_sys_fs(t,i,bc_tech63,feedstock63,type)             Regional applied biochar by system and feedstock (mio. tDM per yr)
  ov63_biochar_notapplied_sys_fs(t,i,bc_tech63,feedstock63,type)          Regional biochar mass balance term for produced and not applied biochar by system and feedstock (mio. tDM per yr)
  ov63_biochar_app_rate_area(t,j,bcland63,type)                           Annual biochar application rate per area on cluster level (tDM per ha per yr)
+ ov63_biochar_land_share(t,j,bcland63,type)                              Share of the land area of a land type that was already under the same land type in the previous time step (1)
  ov_cost_biochar(t,i,type)                                               Biochar supply chain costs per region (mio. USD17MER per yr)
  ov63_biochar_prod_total(t,i,att_bc,type)                                Total regional biochar production (mio. GJ or mio. tDM or mio. tC per yr)
  ov63_biochar_feedstock_mag(t,i,feedstock63,type)                        Regional biomass feedstock demand for biochar per feedstock type (mio. GJ per yr)
@@ -87,6 +88,7 @@ parameters
  ov_yld_response_biochar(t,j,type)                                       Yield response multiplier from biochar soil stock (1)
  oq63_biochar_feedstock_conversion(t,i,feedstock63,type)                 Conversion of biomass feedstock to biochar (mio. GJ per yr)
  oq63_biochar_production(t,i,bc_tech63,type)                             Regional biochar production per system (mio. GJ per yr)
+ oq63_biochar_production_glo(t,bc_tech63,type)                           Global biochar production per system (mio. GJ per yr)
  oq63_biochar_production_total(t,i,att_bc,type)                          Total regional biochar production across systems and feedstocks (mio. GJ or mio. tDM or mio. tC per yr)
  oq63_feedstock_availability_residues(t,i,type)                          Residue availability for biochar production (mio. GJ per yr)
  oq63_biochar_simulation_mode(t,i,feedstock63,type)                      Activation of biochar feedstock demand interface depending on simulation mode (mio. GJ per yr)
@@ -98,6 +100,7 @@ parameters
  oq63_biochar_app_rate_limit(t,j,bcland63,type)                          Annual limit for the biochar application rate on land on cluster level (tDM per ha per yr)
  oq63_biochar_stock_limit(t,j,bcland63,type)                             Cumulative limit for biochar soil stock per area on cluster level (tDM per ha)
  oq63_biochar_stock_area(t,j,bcland63,type)                              Biochar soil stock per area at cluster level (tDM per ha)
+ oq63_biochar_land_share(t,j,bcland63,type)                              Land area share that remained under the same land type since the previous time step (1)
  oq63_yld_response_biochar(t,j,type)                                     Yield response determined from biochar soil stock (1)
  oq63_cost_biochar(t,i,type)                                             Regional biochar cost accounting
 ;
