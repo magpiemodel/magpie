@@ -13,6 +13,7 @@ parameters
  i35_secdforest(j,ac)                                    Initial secdforest (mio. ha)
  i35_land_other(j,othertype35,ac)                        Initial other land (mio. ha)
  p35_secdforest(t,j,ac)                                  Secdforest per age class (mio. ha)
+ pm_stem_incr(j)                                         Stem biomass increment of standing secondary forest and other land (mio. tDM per yr)
  p35_land_other(t,j,othertype35,ac)                      Other land per age class (mio. ha)
  pc35_secdforest(j,ac)                                   Secdforest per age class in current time step (mio. ha)
  pc35_land_other(j,othertype35,ac)                       Other land per age class in current time step (mio. ha)
