@@ -23,6 +23,7 @@ scalars
   sm_carbon_fraction           Carbon fraction of dry matter (tC per tDM) / 0.5 /
   s14_use_gsadapt              Switch to use including growing period adaption (1) or not (0) for yield pattern (binary) / 1 /
   s14_gsadapt2tau              Switch to account for growing period adaption in tau (1) or not (0) (binary) / 1 /
+  s14_extremes_risk            Switch to include the shift of yields from the mean due to extremes (0=no risk 1=with risk) / 0 / 
 ;
 
 
@@ -116,4 +117,16 @@ $ondelim
 $include "./modules/14_yields/input/f14_kcr_pollinator_dependence.csv"
 $offdelim
 /
+;
+
+table f14_ext_yld_risk(t_all,j,kve,w) Relative difference of yield at risk due to extremes (tDM per ha per yr)
+$ondelim
+$include "./modules/14_yields/input/f14_ext_yld_risk.cs3"
+$offdelim
+;
+
+table f14_ext_yld_risk_constgsadapt(t_all,j,kve,w) Relative difference of yield at risk due to extremes (tDM per ha per yr)
+$ondelim
+$include "./modules/14_yields/input/f14_ext_yld_risk_constgsadapt.cs3"
+$offdelim
 ;

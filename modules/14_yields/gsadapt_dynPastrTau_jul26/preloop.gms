@@ -253,6 +253,12 @@ if ((s14_degradation = 1),
                                 + i14_yields_calib(t,j,kcr,w) * f14_kcr_pollinator_dependence(kcr) * f14_yld_ncp_report(t,j,"poll_suff");
 );
 
+if ((s14_extremes_risk = 1 AND s14_use_gsadapt = 1),
+  i14_yields_calib(t,j,kcr,w) = i14_yields_calib(t,j,kcr,w) * (1 +  f14_ext_yld_risk(t,j,kcr,w));
+  Elseif (s14_extremes_risk = 1 AND s14_use_gsadapt = 0),
+  i14_yields_calib(t,j,kcr,w) = i14_yields_calib(t,j,kcr,w) * (1 +  f14_ext_yld_risk_constgsadapt(t,j,kcr,w));
+);
+
 *' @stop
 
  p14_tau_ref(i) = fm_tau1995(i);
