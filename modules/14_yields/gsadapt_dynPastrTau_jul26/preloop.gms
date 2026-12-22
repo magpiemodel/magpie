@@ -254,9 +254,9 @@ if ((s14_degradation = 1),
 );
 
 if ((s14_extremes_risk = 1 AND s14_use_gsadapt = 1),
-  i14_yields_calib(t,j,kcr,w) = i14_yields_calib(t,j,kcr,w) * (1 +  f14_ext_yld_risk(t,j,kcr,w));
+  i14_yields_calib(t,j,kcr,w) = i14_yields_calib(t,j,kcr,w) * (1 +  f14_ext_yld_risk(t,j,w,kcr));
   Elseif (s14_extremes_risk = 1 AND s14_use_gsadapt = 0),
-  i14_yields_calib(t,j,kcr,w) = i14_yields_calib(t,j,kcr,w) * (1 +  f14_ext_yld_risk_constgsadapt(t,j,kcr,w));
+  i14_yields_calib(t,j,kcr,w) = i14_yields_calib(t,j,kcr,w) * (1 +  f14_ext_yld_risk_constgsadapt(t,j,w,kcr));
 );
 
 *' @stop
