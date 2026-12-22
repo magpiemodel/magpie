@@ -20,3 +20,17 @@ if(ord(t) = 1,
   v63_biochar_stock_area.l(j,bcland63) = pc63_biochar_stock_area(j,bcland63);
   v63_biochar_land_share.l(j,bcland63) = 1;
 );
+
+
+****** Start values for the linear solve of the lp_nlp optimization modes.
+* The yield response is needed by 14_yields/nl_fix.gms, which runs before
+* this module's nl_fix.gms, and is therefore calculated here. It is the value
+* of q63_yld_response_biochar at the expected stock, so that the stock balance
+* and the response equation hold at the fix values. In time steps where
+* production starts or ends, this is not the case and the linear solve falls
+* back to the nonlinear solve, which does not affect the result.
+p63_biochar_stock_lin(j,bcland63) = sum(ct, p63_biochar_stock_decay_step(ct))
+                                    * v63_biochar_land_share.l(j,bcland63) * pc63_biochar_stock_area(j,bcland63)
+                                    + v63_biochar_app_rate_area.l(j,bcland63) * m_timestep_length;
+pm_biochar_yld_response_lin(j) = 1 + i63_yield_response_max(j) * p63_biochar_stock_lin(j,"crop")
+                                 / (p63_biochar_stock_lin(j,"crop") + i63_yield_response_k(j));

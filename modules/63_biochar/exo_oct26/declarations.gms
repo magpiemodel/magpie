@@ -22,6 +22,9 @@ parameters
  i63_yield_response_max(j)                        Maximum relative yield increase from biochar at saturation (1)
  i63_yield_response_k(j)                          Half-saturation biochar soil stock for yield response (tDM per ha)
 
+ p63_biochar_stock_lin(j,bcland63)                Biochar soil stock expected at the start values of the linear solve (tDM per ha)
+ pm_biochar_yld_response_lin(j)                   Linear solve fixation of the biochar yield response, also read by 14_yields (1)
+
  i63_price_biochar_gate(t_all,i,bc_tech63)         Biochar gate price (levelized unit cost excluding feedstock cost) (USD17MER per GJ)
 ;
 

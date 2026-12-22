@@ -14,6 +14,10 @@ variables
  vm_yld_response_biochar(j)                       Yield response multiplier from biochar soil stock (1)
 ;
 
+parameters
+ pm_biochar_yld_response_lin(j)                   Linear solve fixation of the biochar yield response, also read by 14_yields (1)
+;
+
 *#################### R SECTION START (OUTPUT DECLARATIONS) ####################
 parameters
  ov_cost_biochar(t,i,type)                      Biochar supply chain costs per region (mio. USD17MER per yr)

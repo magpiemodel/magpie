@@ -13,3 +13,4 @@
 vm_cost_biochar.fx(i) = 0;
 vm_biochar_feedstock_mag.fx(i,feedstock63) = 0;
 vm_yld_response_biochar.fx(j) = 1;
+pm_biochar_yld_response_lin(j) = 1;
