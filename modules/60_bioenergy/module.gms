@@ -11,14 +11,13 @@
 *' bioenergy demand $vm\_dem\_bioen$ to the model (to the [16_demand] module).
 *' For this calculation it requires
 *' information on gross energy content (provided by [16_demand] module).
-*' 
+*'
 *' In addition to calculation of bioenergy quantities, the costs associated with 
 *' the production are provided to the objective function in the [11_costs] module.
 *'
-*' @authors Jan Philipp Dietrich, Jan Steinhauser
+*' @authors Jan Philipp Dietrich, Jan Steinhauser, Isabelle Weindl
 
 
 *###################### R SECTION START (MODULETYPES) ##########################
-$Ifi "%bioenergy%" == "1st2ndgen_priced_feb24" $include "./modules/60_bioenergy/1st2ndgen_priced_feb24/realization.gms"
-$Ifi "%bioenergy%" == "1stgen_priced_dec18" $include "./modules/60_bioenergy/1stgen_priced_dec18/realization.gms"
+$Ifi "%bioenergy%" == "1st2ndgen_biomass_dec24" $include "./modules/60_bioenergy/1st2ndgen_biomass_dec24/realization.gms"
 *###################### R SECTION END (MODULETYPES) ############################

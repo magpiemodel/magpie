@@ -21,7 +21,7 @@ gms$s44_cost_bii_missing;10000000
 gms$c56_pollutant_prices;R32M46-SSP2EU-NPi
 gms$c56_pollutant_prices_noselect;R32M46-SSP2EU-NPi
 gms$c56_mute_ghgprices_until;y2020
-gms$bioenergy;1st2ndgen_priced_feb24
+gms$bioenergy;1st2ndgen_biomass_dec24
 gms$c60_1stgen_biodem;phaseout2020
 gms$c60_2ndgen_biodem;R32M46-SSP2EU-NPi
 gms$c60_2ndgen_biodem_noselect;R32M46-SSP2EU-NPi

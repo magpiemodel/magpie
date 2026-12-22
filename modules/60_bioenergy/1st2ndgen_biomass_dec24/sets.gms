@@ -129,7 +129,7 @@ sets
 
 sets
 
-   kbe60(kall) bio energy activities
+   kbe60(kall) bioenergy activities
         / betr, begr /
 
    k1st60(kall) 1st generation bioenergy carriers

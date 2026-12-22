@@ -12,6 +12,6 @@
 *' @authors Florian Humpenöder, Debbora Leip
 
 *###################### R SECTION START (MODULETYPES) ##########################
-$Ifi "%peatland%" == "off" $include "./modules/58_peatland/off/realization.gms"
 $Ifi "%peatland%" == "ipcc2013" $include "./modules/58_peatland/ipcc2013/realization.gms"
+$Ifi "%peatland%" == "off" $include "./modules/58_peatland/off/realization.gms"
 *###################### R SECTION END (MODULETYPES) ############################
