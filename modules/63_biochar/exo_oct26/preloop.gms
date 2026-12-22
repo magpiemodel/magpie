@@ -82,6 +82,24 @@ $endif
 * scenarios from REMIND standalone runs with tradable biomass.
 p63_biochar_prod_glo(t,bc_plant63) = sum(i, i63_biochar_prod(t,i,bc_plant63));
 
+****** Parallel regional optimization (nlp_par)
+* Separate superregional solves cannot coordinate a global production target,
+* as the global production equation would force every region to meet the full
+* world target on its own. For nlp_par, the global target is therefore
+* allocated to regions proportional to their effective cropland area (the same
+* area-based weighting as the stylized scenario) and imposed regionally. The
+* global total is preserved, but the regional distribution is fixed before the
+* solve instead of being chosen by the model, so results may differ from a
+* joint solve.
+$ifthen.nlp_par "%optimization%" == "nlp_par"
+  if (s63_biochar_prod_level = 0,
+    display "63_biochar: nlp_par active - allocating global biochar target to regions by effective cropland share";
+    i63_biochar_prod(t,i,bc_plant63) =
+        p63_biochar_prod_glo(t,bc_plant63) * p63_effective_land_share(i);
+    s63_biochar_prod_level = 1;
+  );
+$endif.nlp_par
+
 
 ****** Additional configurations
 * Set flags according to the selected biochar simulation mode
