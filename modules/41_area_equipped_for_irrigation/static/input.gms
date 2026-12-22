@@ -5,11 +5,11 @@
 *** |  MAgPIE License Exception, version 1.0 (see LICENSE file).
 *** |  Contact: magpie@pik-potsdam.de
 
-$setglobal c41_initial_irrigation_area  LUH3
-
-table
-f41_irrig(t_ini41,j,aei41) Available area equipped for irrigation [AVL] (mio. ha)
+parameter
+f41_irrig(t_ini41,j) Available area equipped for irrigation [AVL] (mio. ha)
+/
 $ondelim
-$include "./modules/41_area_equipped_for_irrigation/input/avl_irrig.cs3"
+$include "./modules/41_area_equipped_for_irrigation/input/avl_irrig.cs2b"
 $offdelim
+/
 ;

@@ -6,8 +6,9 @@
 *** |  Contact: magpie@pik-potsdam.de
 
 
-*' In this realization, area equipped for irrigation is fixed to input data (around the year 2000)
-*' for all time steps. The sources of the input data are @siebert_FAO_2013 and @mehta_half_2024.
+*' In this realization, area equipped for irrigation is fixed to its value in the initial time step
+*' for all time steps: areas that are irrigated at least once in the 20 years before the initial time step
+*' (physical irrigated croparea excluding fallow land, as used for the croparea initialisation).
 *'
 *' @limitations No irrigation is possible on areas that have not been equipped for irrigation in the past.
 *'

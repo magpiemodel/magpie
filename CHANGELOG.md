@@ -7,6 +7,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### changed
+- **30_croparea** `penalties_sep26`: the maximum rotational constraint on irrigated land (`q30_rotation_max_irrig`) is expressed relative to the total irrigated area instead of the area equipped for irrigation (`vm_AEI`). Idle equipped area no longer raises the irrigated rotation allowance. Module 30 no longer uses `vm_AEI`; the `not_used.txt` of `rules_sep26` is deleted. This changes results.
+- **41_area_equipped_for_irrigation** Initial area equipped for irrigation is the physical irrigated croparea excluding fallow (as used for the croparea initialisation) that is irrigated at least once in the previous 20 years, so it is consistent with the initial irrigated croparea. Switch `c41_initial_irrigation_area` and set `aei41` removed; input file `avl_irrig.cs3` replaced by `avl_irrig.cs2b`; `vm_AEI` renamed to `v41_AEI` (output `ov41_AEI`), as module 30 no longer uses it (requires input data created with the updated mrmagpie `calcAreaEquippedForIrrigation`). LUH3 and Mehta et al. (2024) remain available as validation data.
+- input data revision update to rev4.141 that includes major update of LPJmL data (LPJmL version 5)
+- switch for pasture spillover that was previously introduced as a separat module (`dynRegPastrTau_apr26`), which is now deleted
+- switches (`s14_use_gsadapt` and `s14_gsadapt2tau`) and functionality to include yield trend of growing period adaptation to climate change and account for the costs in `13_tc`
 - **14_yields, 17_production, 70_livestock, 71_disagg_lvst** starting values in the first time step for regional crop production and for regional and cluster livestock production, which speeds up the 1995 solve.
 - **inputdata** updated to rev4.139, which contains only an update to mrdrivers to version 7.3.1 and GDPuc version 1.7.4. The GDPuc update brings in updated World Bank’s World Development Indicators data.
 - **29_cropland** Fallow land is functional: missing fallow is priced by a two-tier penalty (long and short fallow threshold) that fades towards scenario targets, and fallow is initialised as the residual of the land initialisation. Default `s29_fallow_max` 0 -> 0.8, so fallow exists in the default and base-year croparea falls below the initialisation data.
@@ -29,6 +34,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **scripts** update and requirement checks moved from `start.R`/`output.R` into `updatesAndRequirements()`.
   
 ### added
+- **14_yields** Added `gsadapt_dynPastrTau_jul26` realization that enforces lower bound for tau for growing period adaptation when gsadapt switch is activated
+- **scripts/start/projects** added start script for AGRIMATE project
 - **29_cropland** New switch `s29_fallow_fix` (default 0 = off) pins the fallow share to the share observed in the land initialisation data, instead of letting the fallow penalties determine it.
 - **39_landconversion** Switches `s39_expansioncost_upwards_convergence`, `s39_expansioncost_downwards_convergence`, `s39_contractionreward_downwards_convergence` and `s39_convergence_year` (and their `_past` counterparts for pasture) select whether cost factors below 1, cost factors above 1 and reward factors move to their neutral value after the historical period, and by when. No recalibration needed.
 - **scripts/calibration/landconversion_cost.R** Settings `cfg$expansion_cost_multiplier_during_contraction(_past)` fix the expansion cost calibration factor in region-timesteps with historical land contraction (`"off"` by default, `"costMax"` or a number), so that the reward alone calibrates these region-timesteps. Requires recalibration.
@@ -42,11 +49,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **scripts/output/extra** `crop_rotations_validation.R` compares base-year croparea and fallow per cluster against the croparea initialisation data.
 - **30_croparea** Added realizations `penalties_sep26` and `rules_sep26`, which split the former `detail_apr24` into its penalty-based and hard-constraint-based rotation implementations. `penalties_sep26` is the new default.
 - **30_croparea** The switches `c30_rotation_rules` and `c30_rotation_incentives` are replaced by a single `c30_rotation_policy`, which selects the rule thresholds in `rules_sep26` and the penalty levels in `penalties_sep26`. Both realizations offer a `none` policy, and `agroforestry` is added as a new policy. `penalties_sep26` restricts the rule set to the rules that carry a penalty and uses a single fixed set of thresholds. Minimum-share rules are enforced for the first time. This changes results relative to `detail_apr24` and requires recalibration.
+- **14_yields** Added the `s14_extremes_risk` extremes switch, which reduces yields based on the average shift downwards due to heat, wet and dry spells.
 - **59_som** added switches `s59_scm_mode` (SCM target as share of crop area (0, default) or as absolute area (1)), `s59_scm_reference_year` (reference year whose cropland area defines the absolute target, only used in absolute mode) and `s59_scm_max_share_per_cell` (maximum SCM share per cell, 1 disables the limit). SCM can now also be applied on fallow land (representing improved fallows), which changes results relative to develop for scenarios with a non-zero SCM target; the default run is unaffected because SCM is off by default.
 - **59_som** added input files `f59_ch5_F_MG_2019`, `f59_ch5_F_I_2019`, `f59_ch5_F_LU_2019_fallow` and `f59_trost_F_IRR`, provided with the regular input data revision (`*_magpie.tgz`) and replacing `f59_ch5_F_MG`, `f59_ch5_F_I`, `f59_ch5_F_IRR` and `ch5_F_LU_2019_fallow` which came from additional data.
 - **29_cropland** added switches `s29_treecover_mode` (treecover target as share of cropland (0, default) or as absolute area (1)) and `s29_treecover_reference_year` (reference year whose cropland area defines the absolute target, only used in absolute mode).
 
 ### removed
+- **14_yields** Removed the `dynRegPastrTau_apr26` and `managementcalib_aug19` realizations and merged them into one common realization gsadapt_dynPastrTau_jul26
 - **17_production** removed switch `c17_prod_init`; cluster crop production is always initialised in the first time step.
 - **30_croparea** Removed the `simple_apr24` realization, the bioenergy tree (betr) target machinery including the `s30_betr_*` switches, and `i30_rotation_rules`.
 - **30_croparea** Removed the `detail_apr24` realization and its switch `s30_implementation`, superseded by `penalties_sep26` (`s30_implementation = 0`) and `rules_sep26` (`s30_implementation = 1`).

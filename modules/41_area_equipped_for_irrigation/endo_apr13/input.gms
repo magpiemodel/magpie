@@ -5,8 +5,6 @@
 *** |  MAgPIE License Exception, version 1.0 (see LICENSE file).
 *** |  Contact: magpie@pik-potsdam.de
 
-$setglobal c41_initial_irrigation_area  LUH3
-
 scalars
 s41_AEI_depreciation Depreciation rate in capital value of irrigation infrastructure (USD17PPP per USD17PPP) / 0 /
 ;
@@ -17,9 +15,11 @@ $include "./modules/41_area_equipped_for_irrigation/endo_apr13/input/f41_c_irrig
 $offdelim
 ;
 
-table
-f41_irrig(t_ini41,j,aei41) Available area equipped for irrigation [AVL] (mio. ha)
+parameter
+f41_irrig(t_ini41,j) Available area equipped for irrigation [AVL] (mio. ha)
+/
 $ondelim
-$include "./modules/41_area_equipped_for_irrigation/input/avl_irrig.cs3"
+$include "./modules/41_area_equipped_for_irrigation/input/avl_irrig.cs2b"
 $offdelim
+/
 ;

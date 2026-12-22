@@ -55,32 +55,32 @@ sets
       VEN, VGB, VIR, VNM, VUT, WLF, WSM, YEM, ZAF, ZMB, ZWE /
 
   j number of LPJ cells
-    / CAZ_1*CAZ_5,
-      CHA_6*CHA_25,
-      EUR_26*EUR_37,
-      IND_38*IND_49,
-      JPN_50*JPN_56,
-      LAM_57*LAM_89,
-      MEA_90*MEA_114,
-      NEU_115*NEU_122,
-      OAS_123*OAS_138,
-      REF_139*REF_150,
-      SSA_151*SSA_182,
-      USA_183*USA_200 /
+    / CAZ_1*CAZ_12,
+      CHA_13*CHA_30,
+      EUR_31*EUR_42,
+      IND_43*IND_56,
+      JPN_57*JPN_64,
+      LAM_65*LAM_98,
+      MEA_99*MEA_116,
+      NEU_117*NEU_126,
+      OAS_127*OAS_152,
+      REF_153*REF_162,
+      SSA_163*SSA_185,
+      USA_186*USA_200 /
 
   cell(i,j) number of LPJ cells per region i
-    / CAZ . (CAZ_1*CAZ_5)
-      CHA . (CHA_6*CHA_25)
-      EUR . (EUR_26*EUR_37)
-      IND . (IND_38*IND_49)
-      JPN . (JPN_50*JPN_56)
-      LAM . (LAM_57*LAM_89)
-      MEA . (MEA_90*MEA_114)
-      NEU . (NEU_115*NEU_122)
-      OAS . (OAS_123*OAS_138)
-      REF . (REF_139*REF_150)
-      SSA . (SSA_151*SSA_182)
-      USA . (USA_183*USA_200) /
+    / CAZ . (CAZ_1*CAZ_12)
+      CHA . (CHA_13*CHA_30)
+      EUR . (EUR_31*EUR_42)
+      IND . (IND_43*IND_56)
+      JPN . (JPN_57*JPN_64)
+      LAM . (LAM_65*LAM_98)
+      MEA . (MEA_99*MEA_116)
+      NEU . (NEU_117*NEU_126)
+      OAS . (OAS_127*OAS_152)
+      REF . (REF_153*REF_162)
+      SSA . (SSA_163*SSA_185)
+      USA . (USA_186*USA_200) /
 
   i_to_iso(i,iso) mapping regions to iso countries
     / CAZ . (AUS, CAN, HMD, NZL, SPM)
