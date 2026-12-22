@@ -67,6 +67,8 @@ $ondelim
 $include "./modules/30_croparea/input/f30_croparea_w_initialisation.cs3"
 $offdelim
 ;
+*Remove negative values that may enter due to rounding processes
+fm_croparea(t_past,j,w,kcr)$(fm_croparea(t_past,j,w,kcr)<0) = 0;
 
 ********* CROP-ROTATIONAL CONSTRAINT *******************************************
 

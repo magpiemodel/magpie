@@ -29,7 +29,6 @@ cfg$force_replace <- TRUE
 
 cfg$gms$factor_costs <- "sticky_labor"
 cfg$input["calibration"] <- "calibration_H12_sticky_feb18_dynamic_30Nov21.tgz"
-cfg$gms$c17_prod_init <- "off"
 
 cfg$gms$labor_prod <- "exo"
 cfg$gms$c37_labor_rcp <- "rcp119"

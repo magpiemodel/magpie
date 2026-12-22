@@ -68,3 +68,8 @@ else
  );
 
 *' @stop
+
+* Starting value for the first solve
+if (ord(t) = 1,
+  vm_prod_reg.l(i,kli) = f70_hist_prod_livst(t,i,kli,"dm");
+);

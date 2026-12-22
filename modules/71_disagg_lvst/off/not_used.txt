@@ -6,3 +6,4 @@ vm_prod,input,questionnaire
 vm_prod_reg,input,questionnaire
 pm_land_start,input,questionnaire
 pcm_land,input,questionnaire
+pm_yields_semi_calib,input,questionnaire
