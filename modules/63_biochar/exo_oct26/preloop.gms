@@ -25,10 +25,15 @@ p63_region_BC_shr(t_all,i) = sum(i_to_iso(i,iso), p63_country_dummy(iso) * im_po
 * Option 2: countries are weighted by available cropland area `pm_avl_cropland_iso`
 * This option is used only for the stylized allocation of a global biochar target
 * to regions according to area-based weighting.
-p63_region_BC_avl_land_shr(i) =  sum(i_to_iso(i,iso), p63_country_dummy(iso) *
-  pm_avl_cropland_iso(iso)) / sum(i_to_iso(i,iso), pm_avl_cropland_iso(iso));
+* Only divide if the denominator is larger than zero. Otherwise a region
+* without cropland, or selected countries without cropland, would cause a
+* division by zero (all shares then stay zero).
+p63_region_BC_avl_land_shr(i)$(sum(i_to_iso(i,iso), pm_avl_cropland_iso(iso)) > 0)
+  = sum(i_to_iso(i,iso), p63_country_dummy(iso) * pm_avl_cropland_iso(iso))
+    / sum(i_to_iso(i,iso), pm_avl_cropland_iso(iso));
 p63_effective_land_share(i) = p63_region_BC_avl_land_shr(i) * sum(cell(i,j), pm_land_start(j,"crop"));
-p63_effective_land_share(i) = p63_effective_land_share(i) / sum(i2, p63_effective_land_share(i2));
+p63_effective_land_share(i)$(sum(i2, p63_effective_land_share(i2)) > 0)
+  = p63_effective_land_share(i) / sum(i2, p63_effective_land_share(i2));
 
 
 ****** Trajectory for stylized biochar scenarios
