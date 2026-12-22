@@ -86,16 +86,18 @@ p63_biochar_prod_glo(t,bc_plant63) = sum(i, i63_biochar_prod(t,i,bc_plant63));
 * Separate superregional solves cannot coordinate a global production target,
 * as the global production equation would force every region to meet the full
 * world target on its own. For nlp_par, the global target is therefore
-* allocated to regions proportional to their effective cropland area (the same
-* area-based weighting as the stylized scenario) and imposed regionally. The
-* global total is preserved, but the regional distribution is fixed before the
-* solve instead of being chosen by the model, so results may differ from a
-* joint solve.
+* allocated to regions proportional to their cropland area and imposed
+* regionally. The country selection is not used here: it determines the amount
+* of the target (and is inactive in coupling mode), while a global target is
+* placed freely by the model. Cropland area is always positive, so no nonzero
+* target can be lost in this allocation. The global total is preserved, but
+* the regional distribution is fixed before the solve instead of being chosen
+* by the model, so results may differ from a joint solve.
 $ifthen.nlp_par "%optimization%" == "nlp_par"
   if (s63_biochar_prod_level = 0,
-    display "63_biochar: nlp_par active - allocating global biochar target to regions by effective cropland share";
-    i63_biochar_prod(t,i,bc_plant63) =
-        p63_biochar_prod_glo(t,bc_plant63) * p63_effective_land_share(i);
+    display "63_biochar: nlp_par active - allocating global biochar target to regions by regional cropland area";
+    i63_biochar_prod(t,i,bc_plant63) = p63_biochar_prod_glo(t,bc_plant63)
+        * sum(cell(i,j), pm_land_start(j,"crop")) / sum((i2,cell(i2,j2)), pm_land_start(j2,"crop"));
     s63_biochar_prod_level = 1;
   );
 $endif.nlp_par
