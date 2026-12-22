@@ -46,14 +46,15 @@
       vm_land(j2,"crop") * f30_rotation_rules(rotamin_red30)
       - sum((rota_kcr30(rotamin_red30,kcr),w), vm_area(j2,kcr,w));
 
-*' The following maximum constraint avoids over-specialization in irrigated systems.
+*' The following maximum constraint avoids over-specialization in irrigated systems:
+*' irrigated area of a crop group above a share of the total irrigated area is penalized.
 *' No minimum constraint is included for irrigated areas for computational
 *' reasons. Minimum constraints just need to be met on total areas.
 
   q30_rotation_max_irrig(j2,rotamax_red30) ..
     v30_penalty_max_irrig(j2,rotamax_red30) =g=
       sum((rota_kcr30(rotamax_red30,kcr)), vm_area(j2,kcr,"irrigated"))
-      - vm_AEI(j2) * f30_rotation_rules(rotamax_red30);
+      - sum(kcr, vm_area(j2,kcr,"irrigated")) * f30_rotation_rules(rotamax_red30);
 
 *' The carbon stocks of the above ground carbon pools are calculated based on croparea and related carbon density.
 

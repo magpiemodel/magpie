@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### changed
+- **30_croparea** `penalties_sep26`: the maximum rotational constraint on irrigated land (`q30_rotation_max_irrig`) is expressed relative to the total irrigated area instead of the area equipped for irrigation (`vm_AEI`). Idle equipped area no longer raises the irrigated rotation allowance. Module 30 no longer uses `vm_AEI`; the `not_used.txt` of `rules_sep26` is deleted. This changes results.
+- **41_area_equipped_for_irrigation** Initial area equipped for irrigation is the physical irrigated croparea excluding fallow (as used for the croparea initialisation) that is irrigated at least once in the previous 20 years, so it is consistent with the initial irrigated croparea. Switch `c41_initial_irrigation_area` and set `aei41` removed; input file `avl_irrig.cs3` replaced by `avl_irrig.cs2b`; `vm_AEI` renamed to `v41_AEI` (output `ov41_AEI`), as module 30 no longer uses it (requires input data created with the updated mrmagpie `calcAreaEquippedForIrrigation`). LUH3 and Mehta et al. (2024) remain available as validation data.
 - input data revision update to rev4.141 that includes major update of LPJmL data (LPJmL version 5)
 - switch for pasture spillover that was previously introduced as a separat module (`dynRegPastrTau_apr26`), which is now deleted
 - switches (`s14_use_gsadapt` and `s14_gsadapt2tau`) and functionality to include yield trend of growing period adaptation to climate change and account for the costs in `13_tc`

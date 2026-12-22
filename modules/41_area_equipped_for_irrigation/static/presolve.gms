@@ -6,6 +6,6 @@
 *** |  Contact: magpie@pik-potsdam.de
 
 *' Area equipped for irrigation in initialization year
-vm_AEI.fx(j) = f41_irrig("y1995",j,"%c41_initial_irrigation_area%");
+v41_AEI.fx(j) = f41_irrig("y1995",j);
 
 vm_cost_AEI.fx(i) = 0;

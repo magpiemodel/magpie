@@ -8,7 +8,8 @@
 
 *' @description This realization allows the model to endogenously decide on investments to deploy additional
 *' irrigation infrastructure, i.e. to increase the area equipped for irrigation (AEI).
-*' Initial values for AEI are areas that are irrigated in the initial time step in LUH3.
+*' Initial values for AEI are areas that are irrigated at least once in the 20 years before the initial time step
+*' (physical irrigated croparea excluding fallow land, as used for the croparea initialisation).
 *' Depreciation of AEI can be set via `s41_AEI_depreciation`.
 *' Irrigated crop production can only take place where irrigation infrastructure is present.
 *'
